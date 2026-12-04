@@ -1,7 +1,8 @@
 'use client'
 
 import React, { createContext, useContext, useReducer, useCallback, useEffect } from 'react'
-import type { Format, Product } from '@/data/products'
+import { DEFAULT_FORMAT, isValidFormat, products, type Format, type Product } from '@/data/products'
+import { isPromoActive, promoPrice } from '@/lib/promo'
 
 export interface CartItem {
   product: Product
@@ -87,6 +88,51 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
 
 const CART_STORAGE_KEY = 'huruf_cart'
 
+/**
+ * Remet d'aplomb un panier sauvegardé avant le passage au format unique
+ * (30 × 40 cm) : les anciens formats (40x60, 50x70) n'existent plus, et le
+ * paiement les refuserait. Ces lignes sont rattachées au format actuel avec le
+ * prix du catalogue ; si le même tableau se retrouve en double, les quantités
+ * sont additionnées (10 max par ligne, comme côté serveur).
+ * Les lignes déjà valides sont laissées telles quelles.
+ */
+function migrateSavedItems(saved: unknown[]): CartItem[] {
+  const result = new Map<string, CartItem>()
+
+  for (const entry of saved) {
+    if (typeof entry !== 'object' || entry === null) continue
+    const item = entry as CartItem
+
+    // Produit retiré du catalogue : on l'écarte (le paiement répondrait "Produit introuvable").
+    const product = products.find((p) => p.id === item.product?.id)
+    if (!product) continue
+
+    let migrated = item
+    if (!isValidFormat(item.format)) {
+      const base = item.isLot
+        ? product.prices[DEFAULT_FORMAT].lot3
+        : product.prices[DEFAULT_FORMAT].single
+      migrated = {
+        ...item,
+        product,
+        format: DEFAULT_FORMAT,
+        unitPrice: isPromoActive() ? promoPrice(base) : base,
+      }
+    }
+
+    const key = `${migrated.product.id}-${migrated.format}-${migrated.isLot}`
+    const existing = result.get(key)
+    result.set(
+      key,
+      existing
+        ? { ...existing, quantity: Math.min(10, existing.quantity + migrated.quantity) }
+        : migrated
+    )
+  }
+
+  return Array.from(result.values())
+}
+
 interface CartContextValue {
   items: CartItem[]
   isOpen: boolean
@@ -110,7 +156,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY)
       const items = saved ? JSON.parse(saved) : []
-      dispatch({ type: 'HYDRATE', payload: Array.isArray(items) ? items : [] })
+      dispatch({ type: 'HYDRATE', payload: Array.isArray(items) ? migrateSavedItems(items) : [] })
     } catch {
       // Navigation privée / stockage bloqué / données corrompues : on repart d'un panier vide.
       dispatch({ type: 'HYDRATE', payload: [] })

@@ -6,7 +6,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { Check, ShoppingBag, ArrowLeft, Mail, Lock, RotateCcw, Package } from 'lucide-react'
-import { getProductBySlug, FORMATS, type Format, products } from '@/data/products'
+import { getProductBySlug, FORMATS, DEFAULT_FORMAT, products } from '@/data/products'
 import { useCart } from '@/context/CartContext'
 import Button from '@/components/Button'
 import Lightbox, { LightboxTrigger } from '@/components/Lightbox'
@@ -37,13 +37,13 @@ interface PageProps {
   params: { slug: string }
 }
 
-const FORMAT_ORDER: Format[] = ['30x40', '40x60', '50x70']
-
 export default function ProductPageClient({ params }: PageProps) {
   const product = getProductBySlug(params.slug)
   if (!product) notFound()
 
-  const [selectedFormat, setSelectedFormat] = useState<Format>('40x60')
+  // Un seul format est proposé (30 × 40 cm) : plus de sélecteur.
+  // Pour en rouvrir d'autres, repasser en useState et remettre le sélecteur.
+  const selectedFormat = DEFAULT_FORMAT
   const [isLot, setIsLot] = useState(false)
   const [qty, setQty] = useState(1)
   const [activeImg, setActiveImg] = useState(0)
@@ -231,7 +231,7 @@ export default function ProductPageClient({ params }: PageProps) {
                 <div className="mb-8 bg-night-deep border border-gold/15 p-6">
                   <p className="font-playfair text-pearl text-lg mb-2">Prix sur demande</p>
                   <p className="font-cormorant text-pearl/55 text-base leading-relaxed mb-5">
-                    Ce pack duo est vendu à un tarif personnalisé selon le format souhaité. Contactez-nous pour recevoir un devis sous 48h.
+                    Ce pack duo est vendu à un tarif personnalisé. Contactez-nous pour recevoir un devis sous 48h.
                   </p>
                   <Link href="/contact">
                     <Button variant="outline" size="md" fullWidth>
@@ -278,47 +278,16 @@ export default function ProductPageClient({ params }: PageProps) {
                     </p>
                   </div>
 
-                  {!product.isBundle && (
-                    <div className="mb-7">
-                      <p className="font-cormorant text-pearl/60 text-sm tracking-widest uppercase mb-3">Format</p>
-                      <div className="flex gap-3 flex-wrap">
-                        {FORMAT_ORDER.map((fmt) => (
-                          <button
-                            key={fmt}
-                            onClick={() => setSelectedFormat(fmt)}
-                            className={`px-5 py-2.5 border font-cormorant text-sm tracking-wider transition-all duration-300 ${
-                              selectedFormat === fmt
-                                ? 'border-gold bg-gold/10 text-gold'
-                                : 'border-gold/20 text-pearl/60 hover:border-gold/50'
-                            }`}
-                          >
-                            {FORMATS[fmt]}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {product.isBundle && (
-                    <div className="mb-7">
-                      <p className="font-cormorant text-pearl/60 text-sm tracking-widest uppercase mb-3">Format du pack</p>
-                      <div className="flex gap-3 flex-wrap">
-                        {FORMAT_ORDER.map((fmt) => (
-                          <button
-                            key={fmt}
-                            onClick={() => setSelectedFormat(fmt)}
-                            className={`px-5 py-2.5 border font-cormorant text-sm tracking-wider transition-all duration-300 ${
-                              selectedFormat === fmt
-                                ? 'border-gold bg-gold/10 text-gold'
-                                : 'border-gold/20 text-pearl/60 hover:border-gold/50'
-                            }`}
-                          >
-                            {FORMATS[fmt]}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  {/* ── Format (un seul : 30 × 40 cm) ── */}
+                  <div className="mb-7 flex items-center justify-between">
+                    <p className="font-cormorant text-pearl/60 text-sm tracking-widest uppercase">
+                      {product.isBundle ? 'Format du pack' : 'Format'}
+                    </p>
+                    <p className="font-cormorant text-gold text-sm">
+                      {FORMATS[selectedFormat]}
+                      {product.isBundle && ' par tableau'}
+                    </p>
+                  </div>
 
                   {!product.isBundle && (
                     <div className="mb-7">
@@ -573,8 +542,8 @@ export default function ProductPageClient({ params }: PageProps) {
                   a: "Les commandes sont expédiées sous 3 à 5 jours ouvrés. La livraison en France métropolitaine prend ensuite 2 à 4 jours. Vous recevez un email de suivi dès l'expédition.",
                 },
                 {
-                  q: "Quelle est la différence entre les formats ?",
-                  a: "Le 30×40 cm est idéal pour une petite surface ou un bureau. Le 40×60 cm est notre format le plus populaire — parfait au-dessus d'un canapé ou dans un couloir. Le 50×70 cm crée un effet statement dans un salon ou une chambre.",
+                  q: "Quel est le format des tableaux ?",
+                  a: "Tous nos tableaux sont proposés au format 30 × 40 cm, livrés encadrés et prêts à accrocher. Un format polyvalent, qui trouve sa place dans une entrée, un couloir, au-dessus d'une commode ou sur un bureau — seul ou en composition de plusieurs tableaux.",
                 },
                 {
                   q: "Puis-je retourner mon tableau si je ne suis pas satisfait ?",

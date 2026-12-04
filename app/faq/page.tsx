@@ -4,7 +4,7 @@ import FAQClient from './FAQClient'
 export const metadata: Metadata = {
   title: 'FAQ — Questions Fréquentes sur nos Tableaux',
   description:
-    'Toutes les réponses à vos questions sur les tableaux Hurûf Paris : livraison, retours, formats, cadres, commandes sur mesure et paiement sécurisé.',
+    'Toutes les réponses à vos questions sur les tableaux Hurûf Paris : livraison, retours, format, cadres, commandes sur mesure et paiement sécurisé.',
   keywords: ['FAQ calligraphie arabe', 'questions tableau islamique', 'livraison tableau arabe', 'retour tableau'],
   alternates: { canonical: '/faq' },
   openGraph: {

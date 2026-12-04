@@ -4,7 +4,7 @@ import SurMesureClient from './SurMesureClient'
 export const metadata: Metadata = {
   title: 'Commande Sur Mesure — Calligraphie Arabe Personnalisée',
   description:
-    'Commandez votre tableau de calligraphie arabe sur mesure. Choisissez le mot, le style, le format. Tracé à la main, encadré, livré en France. Devis gratuit sous 48h.',
+    'Commandez votre tableau de calligraphie arabe sur mesure. Choisissez le mot et le style. Tracé à la main, encadré, livré en France. Devis gratuit sous 48h.',
   keywords: [
     'calligraphie arabe sur mesure',
     'tableau personnalisé arabe',

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import type { Product } from '@/data/products'
+import { DEFAULT_FORMAT, FORMATS, type Product } from '@/data/products'
 import { isPromoActive, promoPrice, formatPrice, PROMO_DISCOUNT } from '@/lib/promo'
 
 interface Props {
@@ -16,7 +16,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
 
   const mainImage = product.images[0]
-  const startingPrice = product.prices['40x60'].single
+  const startingPrice = product.prices[DEFAULT_FORMAT].single
   const promoActive = isPromoActive()
   const discountedPrice = promoPrice(startingPrice)
 
@@ -92,7 +92,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
                 ) : (
                   <>
                     <p className="font-cormorant text-pearl/40 text-xs tracking-widest uppercase mb-0.5">
-                      40 × 60 cm
+                      {FORMATS[DEFAULT_FORMAT]}
                     </p>
                     {promoActive ? (
                       <div className="text-right">

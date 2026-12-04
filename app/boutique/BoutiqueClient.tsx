@@ -1,21 +1,11 @@
 'use client'
 
-import { useState } from 'react'
 import { motion } from 'framer-motion'
 import ProductCard from '@/components/ProductCard'
 import { SectionDivider } from '@/components/IslamicOrnament'
-import { products, type Format } from '@/data/products'
-
-const ALL_FORMATS: { value: Format | 'all'; label: string }[] = [
-  { value: 'all', label: 'Tous les formats' },
-  { value: '30x40', label: '30 × 40 cm' },
-  { value: '40x60', label: '40 × 60 cm' },
-  { value: '50x70', label: '50 × 70 cm' },
-]
+import { products } from '@/data/products'
 
 export default function BoutiquePage() {
-  const [activeFormat, setActiveFormat] = useState<Format | 'all'>('all')
-
   const singles = products.filter((p) => !p.isBundle)
   const bundles = products.filter((p) => p.isBundle)
 
@@ -52,30 +42,6 @@ export default function BoutiquePage() {
           </motion.p>
         </div>
       </section>
-
-      {/* Filtres */}
-      <div className="sticky top-[60px] z-30 bg-night/95 backdrop-blur-md border-b border-gold/10 py-3">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 -mx-1 px-1">
-            <span className="font-cormorant text-pearl/35 text-xs tracking-widest uppercase flex-shrink-0 mr-1 hidden sm:block">
-              Format :
-            </span>
-            {ALL_FORMATS.map(({ value, label }) => (
-              <button
-                key={value}
-                onClick={() => setActiveFormat(value)}
-                className={`flex-shrink-0 px-4 py-2 font-cormorant text-sm tracking-wide uppercase border transition-all duration-300 whitespace-nowrap ${
-                  activeFormat === value
-                    ? 'border-gold bg-gold/10 text-gold'
-                    : 'border-gold/20 text-pearl/50 hover:border-gold/40 hover:text-pearl/80'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* ───── Tableaux simples ───── */}
       <section className="pt-14 pb-6 bg-night">

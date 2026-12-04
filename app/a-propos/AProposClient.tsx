@@ -173,7 +173,7 @@ export default function AProposPage() {
             <div className="mt-8 grid grid-cols-3 gap-4 border-t border-gold/10 pt-6">
               {[
                 { num: '9', label: 'compositions' },
-                { num: '3', label: 'formats disponibles' },
+                { num: '30 × 40', label: 'cm · format unique' },
                 { num: '100%', label: 'encadré inclus' },
               ].map(({ num, label }) => (
                 <div key={label} className="text-center">

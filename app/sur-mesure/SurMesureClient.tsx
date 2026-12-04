@@ -14,7 +14,7 @@ const schema = z.object({
   prenom: z.string().min(2, 'Prénom requis'),
   email: z.string().email('Email invalide'),
   mot: z.string().min(1, 'Veuillez indiquer le mot souhaité'),
-  format: z.enum(['30x40', '40x60', '50x70', 'duo', 'autre']),
+  format: z.enum(['30x40', 'duo']),
   message: z.string().optional(),
 })
 
@@ -59,7 +59,7 @@ export default function SurMesurePage() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { format: '40x60' },
+    defaultValues: { format: '30x40' },
   })
 
   const onSubmit = async (data: FormData) => {
@@ -120,7 +120,7 @@ export default function SurMesurePage() {
           >
             Un mot qui vous tient à coeur, composé sur mesure pour vous.
             <br className="hidden md:block" />
-            Une composition exclusive, dans le format de votre choix.
+            Une composition exclusive, encadrée au format 30 × 40 cm.
           </motion.p>
         </div>
       </section>
@@ -249,11 +249,8 @@ export default function SurMesurePage() {
                       Format désiré *
                     </label>
                     <select {...register('format')} className="luxury-input bg-night">
-                      <option value="30x40">30 × 40 cm — Format intimiste</option>
-                      <option value="40x60">40 × 60 cm — Le plus demandé</option>
-                      <option value="50x70">50 × 70 cm — Format imposant</option>
-                      <option value="duo">Format Duo (deux tableaux assortis)</option>
-                      <option value="autre">Autre format (à préciser ci-dessous)</option>
+                      <option value="30x40">30 × 40 cm — Un tableau</option>
+                      <option value="duo">Duo — deux tableaux assortis de 30 × 40 cm</option>
                     </select>
                   </div>
 

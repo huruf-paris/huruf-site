@@ -18,7 +18,7 @@ export default function CGVPage() {
             Conditions Générales de Vente
           </h1>
           <div className="w-12 h-px bg-gold/30 mx-auto" />
-          <p className="font-cormorant text-pearl/30 text-sm mt-4">Dernière mise à jour : juin 2025</p>
+          <p className="font-cormorant text-pearl/30 text-sm mt-4">Dernière mise à jour : décembre 2026</p>
         </div>
 
         <div className="space-y-10 font-cormorant text-pearl/70 text-lg leading-relaxed">
@@ -36,7 +36,7 @@ export default function CGVPage() {
               Les tableaux de calligraphie arabe proposés à la vente sont des oeuvres artisanales tracées à la main. Chaque oeuvre est unique — de légères variations par rapport aux photos peuvent exister, ce qui constitue la richesse de l'artisanat.
             </p>
             <p className="mt-3">
-              Les tableaux sont livrés encadrés, prêts à être accrochés. Les formats disponibles sont : 30 × 40 cm, 40 × 60 cm et 50 × 70 cm.
+              Les tableaux sont livrés encadrés, prêts à être accrochés. Le format disponible est : 30 × 40 cm.
             </p>
           </section>
 

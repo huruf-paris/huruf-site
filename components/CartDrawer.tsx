@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import { X, Trash2, ShoppingBag, Lock, Tag, Truck, RotateCcw, Plus } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
-import { FORMATS, products, type Format, type Product } from '@/data/products'
+import { FORMATS, DEFAULT_FORMAT, products, type Product } from '@/data/products'
 import Button from './Button'
 import { trackBeginCheckout } from '@/lib/analytics'
 import { isPromoActive, PROMO_CODE, PROMO_DISCOUNT } from '@/lib/promo'
@@ -69,7 +69,7 @@ export default function CartDrawer() {
     .filter((p): p is Product => !!p && !inCart.has(p.id))
     .slice(0, 2)
 
-  const SUGGEST_FORMAT: Format = '40x60'
+  const SUGGEST_FORMAT = DEFAULT_FORMAT
   const quickAdd = (product: Product) => {
     addItem({
       product,
