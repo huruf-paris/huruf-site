@@ -16,7 +16,7 @@ const FAQ_ITEMS = [
       },
       {
         q: 'Quel est le format des tableaux ?',
-        a: 'Tous nos tableaux sont proposés au format 30 × 40 cm, livrés encadrés et prêts à accrocher. Pour un mot ou une phrase de votre choix, rendez-vous sur notre page Commande sur mesure.',
+        a: 'Tous nos tableaux sont proposés au format 30 × 40 cm, livrés encadrés et prêts à accrocher.',
       },
       {
         q: 'Le cadre est-il inclus dans le prix ?',
@@ -41,7 +41,7 @@ const FAQ_ITEMS = [
       },
       {
         q: 'Est-il possible de commander un tableau personnalisé ?',
-        a: 'Oui ! Notre service "Sur mesure" vous permet de commander n\'importe quel mot, phrase ou calligraphie dans le style de votre choix, au format 30 × 40 cm. Rendez-vous sur la page Commande sur mesure pour recevoir un devis sous 48h.',
+        a: 'Nous ne réalisons plus de créations sur mesure. Tous les mots disponibles sont à découvrir dans notre boutique.',
       },
     ],
   },

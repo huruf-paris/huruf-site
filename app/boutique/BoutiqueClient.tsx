@@ -131,33 +131,6 @@ export default function BoutiquePage() {
         </div>
       </section>
 
-      <SectionDivider />
-
-      {/* Bloc sur mesure */}
-      <section className="py-16 px-6 bg-night">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, ease: 'easeOut' }}
-            className="text-center py-16 border border-gold/10"
-          >
-            <h2 className="font-playfair text-pearl text-2xl md:text-3xl font-light mb-3">
-              Vous cherchez un mot précis ?
-            </h2>
-            <p className="font-cormorant text-pearl/55 text-lg italic mb-8 max-w-md mx-auto">
-              Faites une commande sur mesure — nous composerons le mot de votre choix et vous enverrons un devis sous 48h.
-            </p>
-            <a
-              href="/sur-mesure"
-              className="inline-flex items-center gap-3 font-cormorant text-gold border border-gold/40 px-8 py-3.5 tracking-widest uppercase text-sm hover:bg-gold/5 hover:border-gold transition-all duration-300"
-            >
-              Demander une création personnalisée
-            </a>
-          </motion.div>
-        </div>
-      </section>
     </>
   )
 }

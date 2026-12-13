@@ -24,7 +24,7 @@ export default function MentionsLegalesPage() {
 
           <section>
             <h2 className="font-playfair text-pearl text-xl mb-4">1. Éditeur du site</h2>
-            <p>Le site huruf-site.vercel.app est édité par :</p>
+            <p>Le site www.huruf-paris.fr est édité par :</p>
             <div className="mt-4 bg-night-deep border border-gold/10 p-6 space-y-3">
               <p><span className="text-pearl/40 uppercase text-sm tracking-wider block mb-1">Raison sociale</span>Hurûf — حروف</p>
               <p><span className="text-pearl/40 uppercase text-sm tracking-wider block mb-1">SIRET</span>993 653 393 00013</p>

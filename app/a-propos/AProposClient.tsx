@@ -12,7 +12,7 @@ const TIMELINE = [
   },
   {
     year: '2026',
-    event: 'Ouverture des commandes sur mesure et de la boutique en ligne huruf-paris.fr.',
+    event: 'Ouverture de la boutique en ligne huruf-paris.fr.',
   },
 ]
 

@@ -9,7 +9,6 @@ import { useCart } from '@/context/CartContext'
 
 const links = [
   { href: '/boutique', label: 'Boutique' },
-  { href: '/sur-mesure', label: 'Sur mesure' },
   { href: '/a-propos', label: 'À propos' },
   { href: '/contact', label: 'Contact' },
 ]

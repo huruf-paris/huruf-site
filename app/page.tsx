@@ -111,7 +111,7 @@ const COLLECTIONS = [
   { title: 'Collection Dorée', desc: 'Fond doré, calligraphie noire', image: '/images/products/bismillah-dore-1.webp', href: '/boutique' },
   { title: 'Collection Minimaliste', desc: 'Épuré, sobre, élégant', image: '/images/products/sabr.png', href: '/boutique' },
   { title: 'Collection Aquarelle', desc: 'Douceur et couleurs', image: '/images/products/bismillah-aquarelle-1.webp', href: '/boutique' },
-  { title: 'Commande sur mesure', desc: 'Votre texte, votre style', image: '/images/products/duo-bismi-3.png', href: '/sur-mesure' },
+  { title: 'Packs Duo & Trio', desc: 'À composer sur votre mur', image: '/images/products/duo-bismi-3.png', href: '/boutique' },
 ]
 
 export default function HomePage() {
@@ -179,11 +179,6 @@ export default function HomePage() {
             <Link href="/boutique">
               <Button variant="primary" size="lg">
                 Découvrir la collection
-              </Button>
-            </Link>
-            <Link href="/sur-mesure">
-              <Button variant="ghost" size="lg">
-                Commande sur mesure
               </Button>
             </Link>
           </div>
@@ -413,11 +408,6 @@ export default function HomePage() {
               <Link href="/boutique">
                 <Button variant="primary" size="lg">
                   Choisir mon tableau
-                </Button>
-              </Link>
-              <Link href="/sur-mesure">
-                <Button variant="outline" size="lg">
-                  Créer mon tableau sur mesure
                 </Button>
               </Link>
             </div>

@@ -40,10 +40,15 @@ export async function POST(req: NextRequest) {
     const amountTotal = session.amount_total ? (session.amount_total / 100).toFixed(2) : '—'
     const orderRef = session.id.slice(-12).toUpperCase()
 
-    // Adresse de livraison
-    const shipping = session.shipping_details
+    // Adresse de livraison : les versions récentes de l'API Stripe la placent dans
+    // collected_information, les anciennes dans shipping_details.
+    const { collected_information } = session as Stripe.Checkout.Session & {
+      collected_information?: { shipping_details?: Stripe.Checkout.Session['shipping_details'] } | null
+    }
+    const shipping = collected_information?.shipping_details ?? session.shipping_details
     const adresseLivraison = shipping
       ? [
+          shipping.name,
           shipping.address?.line1,
           shipping.address?.line2,
           `${shipping.address?.postal_code} ${shipping.address?.city}`,

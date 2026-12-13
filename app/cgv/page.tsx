@@ -26,14 +26,14 @@ export default function CGVPage() {
           <section>
             <h2 className="font-playfair text-pearl text-xl mb-4">1. Objet</h2>
             <p>
-              Les présentes Conditions Générales de Vente (CGV) régissent l'ensemble des ventes conclues entre Hurûf (ci-après "le Vendeur") et tout client (ci-après "l'Acheteur") passant commande sur le site huruf-site.vercel.app.
+              Les présentes Conditions Générales de Vente (CGV) régissent l'ensemble des ventes conclues entre Hurûf (ci-après "le Vendeur") et tout client (ci-après "l'Acheteur") passant commande sur le site www.huruf-paris.fr.
             </p>
           </section>
 
           <section>
             <h2 className="font-playfair text-pearl text-xl mb-4">2. Produits</h2>
             <p>
-              Les tableaux de calligraphie arabe proposés à la vente sont des oeuvres artisanales tracées à la main. Chaque oeuvre est unique — de légères variations par rapport aux photos peuvent exister, ce qui constitue la richesse de l'artisanat.
+              Les tableaux de calligraphie arabe proposés à la vente sont des compositions conçues numériquement, imprimées sur papier d'art puis encadrées. De légères variations de couleur par rapport aux photos peuvent exister, selon l'écran utilisé et l'impression.
             </p>
             <p className="mt-3">
               Les tableaux sont livrés encadrés, prêts à être accrochés. Le format disponible est : 30 × 40 cm.

@@ -102,7 +102,6 @@ export default function Footer() {
             <ul className="space-y-3">
               {[
                 { href: '/boutique', label: 'Boutique' },
-                { href: '/sur-mesure', label: 'Commande sur mesure' },
                 { href: '/a-propos', label: 'À propos' },
                 { href: '/faq', label: 'FAQ' },
                 { href: '/contact', label: 'Contact' },

@@ -56,7 +56,6 @@ export const metadata: Metadata = {
     'tableau Sabr',
     'tableau Hubb',
     'tableau Subhanallah',
-    'calligraphie tracée à la main',
   ],
   authors: [{ name: 'Hurûf Paris' }],
   creator: 'Hurûf Paris',

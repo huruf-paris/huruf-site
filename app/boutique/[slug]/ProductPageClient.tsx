@@ -555,7 +555,7 @@ export default function ProductPageClient({ params }: PageProps) {
                 },
                 {
                   q: "Puis-je commander un tableau avec un mot personnalisé ?",
-                  a: "Oui ! Notre service sur mesure vous permet de commander la calligraphie du mot ou de la phrase de votre choix. Délai de création : 2 à 3 semaines. Demandez un devis gratuit sur notre page Sur Mesure.",
+                  a: "Nous ne réalisons plus de créations sur mesure. Tous les mots disponibles sont à découvrir dans notre boutique.",
                 },
               ].map(({ q, a }, i) => (
                 <details key={i} className="group py-5 cursor-pointer">
