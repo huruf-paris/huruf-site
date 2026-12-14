@@ -61,6 +61,7 @@ function resolveItems(raw: unknown): ResolvedItem[] {
     if (typeof i.id !== 'string') throw new Error('Produit manquant')
     const product = products.find((p) => p.id === i.id)
     if (!product) throw new Error('Produit introuvable')
+    if (product.outOfStock) throw new Error('Produit indisponible : rupture de stock')
 
     // ── Format ──
     if (typeof i.format !== 'string' || !VALID_FORMATS.includes(i.format as Format)) {

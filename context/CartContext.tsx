@@ -103,9 +103,9 @@ function migrateSavedItems(saved: unknown[]): CartItem[] {
     if (typeof entry !== 'object' || entry === null) continue
     const item = entry as CartItem
 
-    // Produit retiré du catalogue : on l'écarte (le paiement répondrait "Produit introuvable").
+    // Produit retiré du catalogue ou en rupture de stock : on l'écarte (le paiement le refuserait).
     const product = products.find((p) => p.id === item.product?.id)
-    if (!product) continue
+    if (!product || product.outOfStock) continue
 
     let migrated = item
     if (!isValidFormat(item.format)) {

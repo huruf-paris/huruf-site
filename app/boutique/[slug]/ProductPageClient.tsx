@@ -100,8 +100,10 @@ export default function ProductPageClient({ params }: PageProps) {
   // Produits liés — on prend les 3 suivants dans le catalogue (en bouclant),
   // pour que CHAQUE produit (y compris les packs) reçoive des liens internes.
   // Maillage homogène = meilleure découverte/indexation par Google.
-  const relatedStart = products.findIndex((p) => p.id === product.id)
-  const related = [1, 2, 3].map((k) => products[(relatedStart + k) % products.length])
+  // Les produits en rupture de stock ne sont pas proposés ici.
+  const relatedPool = products.filter((p) => !p.outOfStock || p.id === product.id)
+  const relatedStart = relatedPool.findIndex((p) => p.id === product.id)
+  const related = [1, 2, 3].map((k) => relatedPool[(relatedStart + k) % relatedPool.length])
 
   return (
     <>
@@ -116,6 +118,11 @@ export default function ProductPageClient({ params }: PageProps) {
               {(currentPrice * qty).toFixed(2).replace('.', ',')} €
             </p>
           </div>
+          {product.outOfStock ? (
+            <span className="flex-shrink-0 border border-pearl/25 text-pearl/60 font-cormorant text-sm tracking-widest uppercase px-5 py-3">
+              Rupture de stock
+            </span>
+          ) : (
           <button
             onClick={handleAddToCart}
             className="flex-shrink-0 bg-gold text-night font-cormorant text-sm tracking-widest uppercase px-5 py-3 flex items-center gap-2 hover:bg-gold/90 transition-colors duration-200"
@@ -132,6 +139,7 @@ export default function ProductPageClient({ params }: PageProps) {
               </>
             )}
           </button>
+          )}
         </div>
       )}
 
@@ -349,12 +357,32 @@ export default function ProductPageClient({ params }: PageProps) {
                         </p>
                       )}
                     </div>
-                    <div className="flex items-center gap-1.5 bg-teal/10 border border-teal/20 px-3 py-1.5">
-                      <span className="w-2 h-2 rounded-full bg-teal/70 animate-pulse" />
-                      <span className="font-cormorant text-teal/80 text-xs tracking-wide">En stock</span>
-                    </div>
+                    {product.outOfStock ? (
+                      <div className="flex items-center gap-1.5 bg-pearl/5 border border-pearl/20 px-3 py-1.5">
+                        <span className="w-2 h-2 rounded-full bg-pearl/40" />
+                        <span className="font-cormorant text-pearl/70 text-xs tracking-wide">Rupture de stock</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1.5 bg-teal/10 border border-teal/20 px-3 py-1.5">
+                        <span className="w-2 h-2 rounded-full bg-teal/70 animate-pulse" />
+                        <span className="font-cormorant text-teal/80 text-xs tracking-wide">En stock</span>
+                      </div>
+                    )}
                   </div>
 
+                  {product.outOfStock ? (
+                    <div className="border border-pearl/15 bg-night-deep p-5 text-center">
+                      <p className="font-playfair text-pearl text-lg mb-1">En rupture de stock</p>
+                      <p className="font-cormorant text-pearl/55 text-base leading-relaxed mb-4">
+                        Ce tableau n'est pas disponible pour le moment. Le reste de la collection est en stock.
+                      </p>
+                      <Link href="/boutique">
+                        <Button variant="outline" size="md" fullWidth>
+                          Voir les tableaux disponibles
+                        </Button>
+                      </Link>
+                    </div>
+                  ) : (
                   <Button variant="primary" size="lg" fullWidth onClick={handleAddToCart} loading={added}>
                     {added ? (
                       <span className="flex items-center gap-2">
@@ -368,6 +396,7 @@ export default function ProductPageClient({ params }: PageProps) {
                       </span>
                     )}
                   </Button>
+                  )}
 
                   {/* ── Réassurance ── */}
                   <div className="mt-3 flex items-center justify-center gap-6 flex-wrap border-t border-gold/10 pt-3">

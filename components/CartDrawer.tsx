@@ -66,7 +66,7 @@ export default function CartDrawer() {
   const inCart = new Set(items.map((i) => i.product.id))
   const suggestions = BESTSELLERS
     .map((id) => products.find((p) => p.id === id))
-    .filter((p): p is Product => !!p && !inCart.has(p.id))
+    .filter((p): p is Product => !!p && !p.outOfStock && !inCart.has(p.id))
     .slice(0, 2)
 
   const SUGGEST_FORMAT = DEFAULT_FORMAT

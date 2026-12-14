@@ -40,7 +40,7 @@ export async function GET() {
       <description>${description}</description>
       <link>${link}</link>
       <g:image_link>${imageLink}</g:image_link>${additional}
-      <g:availability>in_stock</g:availability>
+      <g:availability>${p.outOfStock ? 'out_of_stock' : 'in_stock'}</g:availability>
       <g:price>${price.toFixed(2)} EUR</g:price>
       <g:condition>new</g:condition>
       <g:brand>Hurûf Paris</g:brand>

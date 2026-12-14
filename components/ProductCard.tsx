@@ -37,7 +37,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
               alt={`Tableau calligraphie arabe — ${product.nameFr}`}
               fill
               className={`object-cover product-image transition-opacity duration-500 ${
-                imgLoaded ? 'opacity-100' : 'opacity-0'
+                !imgLoaded ? 'opacity-0' : product.outOfStock ? 'opacity-60' : 'opacity-100'
               }`}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               onLoad={() => setImgLoaded(true)}
@@ -50,8 +50,15 @@ export default function ProductCard({ product, index = 0 }: Props) {
               </div>
             )}
 
+            {/* Badge rupture de stock */}
+            {product.outOfStock && (
+              <div className="absolute bottom-3 left-3 z-10 bg-night/85 border border-pearl/25 text-pearl px-2.5 py-1 font-cormorant text-xs tracking-widest uppercase font-semibold">
+                Rupture de stock
+              </div>
+            )}
+
             {/* Badge promo */}
-            {promoActive && !product.prixSurDemande && (
+            {promoActive && !product.prixSurDemande && !product.outOfStock && (
               <div className="absolute top-3 right-3 bg-red-500 text-white px-2.5 py-1 font-cormorant text-xs tracking-widest uppercase font-semibold">
                 -{Math.round(PROMO_DISCOUNT * 100)}%
               </div>

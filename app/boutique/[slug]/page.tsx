@@ -90,7 +90,9 @@ export default function ProductPage({ params }: PageProps) {
       name: FORMATS[DEFAULT_FORMAT],
       priceCurrency: 'EUR',
       price: product.prices[DEFAULT_FORMAT].single.toFixed(2),
-      availability: 'https://schema.org/InStock',
+      availability: product.outOfStock
+        ? 'https://schema.org/OutOfStock'
+        : 'https://schema.org/InStock',
       url: `https://www.huruf-paris.fr/boutique/${product.slug}`,
       seller: { '@type': 'Organization', name: 'Hurûf Paris' },
       shippingDetails: {

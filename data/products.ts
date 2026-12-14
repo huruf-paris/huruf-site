@@ -30,6 +30,12 @@ export interface Product {
   bundleSize?: 2 | 3
   /** Prix sur demande (duo) */
   prixSurDemande?: boolean
+  /**
+   * true = rupture de stock : le produit reste visible mais ne peut plus être
+   * commandé (fiche, panier, paiement, flux Google et Pinterest suivent).
+   * Pour le remettre en vente : supprimer la ligne dans le produit concerné.
+   */
+  outOfStock?: boolean
   prices: Record<Format, FormatPrice>
 }
 
@@ -343,6 +349,7 @@ export const products: Product[] = [
     featured: false,
     isBundle: true,
     bundleSize: 3,
+    outOfStock: true,
     prices: {
       '30x40': { single: 89.99, lot3: 89.99 },
     },
