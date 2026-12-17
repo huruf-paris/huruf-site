@@ -479,3 +479,31 @@ footer a{text-decoration:none}
  .contact{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
  .form .two{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- mouvement 2 : passages entre pages, recul de caméra, apparitions (maquette v2) ---------- */
+/* barre d'achat collée : sort en 0,2 s (courbe de sortie), entre en 0,3 s (courbe d'entrée) */
+.sticky-buy{transition:transform .2s var(--e-in)}
+.sticky-buy.on{transition:transform .3s var(--e-out)}
+/* passages entre pages (components/PageTransitions.tsx) et changement de bois (fiche) */
+.top{view-transition-name:top}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+html.vt-page::view-transition-old(root){animation:90ms var(--e-in) both vt-out}
+html.vt-page::view-transition-new(root){animation:210ms var(--e-out) 90ms both vt-in}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}
+::view-transition-group(pic){animation-duration:.38s;animation-timing-function:var(--e-std)}
+::view-transition-old(pic),::view-transition-new(pic){height:100%;object-fit:cover;animation-duration:.38s}
+::view-transition-group(gal){animation-duration:.34s}
+::view-transition-old(gal),::view-transition-new(gal){animation-duration:.34s;animation-timing-function:var(--e-std)}
+/* au défilement : recul de caméra sur l'image des lots, les cartes montent */
+@keyframes recul{from{transform:scale(1.16)}to{transform:none}}
+@keyframes monte{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+ /* l'image est dans un cadre en overflow:hidden : la frise se lit sur le cadre, pas sur l'image */
+ .lots-img{view-timeline-name:--lots}
+ .lots-img img{transform-origin:46% 30%;animation:recul linear both;animation-timeline:--lots;animation-range:entry 0% cover 55%}
+ /* rangées défilantes entières, jamais leurs enfants (leur frise serait la rangée elle-même) */
+ .grid .card,.hscroll,.reels,.revs{animation:monte linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+ .grid .card:nth-child(2n){animation-range:entry 12% entry 92%}
+}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

@@ -5,6 +5,7 @@ import { CartProvider } from '@/context/CartContext'
 import UIProvider from '@/components/UIProvider'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import PageTransitions from '@/components/PageTransitions'
 import CookieBanner from '@/components/CookieBanner'
 import Analytics from '@/components/Analytics'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo'
@@ -157,6 +158,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main id="main">{children}</main>
             <Footer />
             <CookieBanner />
+            <PageTransitions />
           </UIProvider>
         </CartProvider>
         <Analytics />

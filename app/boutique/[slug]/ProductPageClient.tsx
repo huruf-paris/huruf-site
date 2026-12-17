@@ -6,6 +6,7 @@
  * inclus, la livraison, les deux teintes de bois et « Ajouter au panier ».
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
 import Icon from '@/components/Icon'
@@ -28,7 +29,8 @@ import {
 import { WOODS, WOOD_KEYS, filmPoster } from '@/data/site'
 import { trackAddToCart, trackViewItem } from '@/lib/analytics'
 import { eur } from '@/lib/format'
-import { MOTION, reducedMotion } from '@/lib/motion'
+import { MOTION, canViewTransition, reducedMotion } from '@/lib/motion'
+import { SLIDE_SIZES, preloadImage } from '@/lib/preload'
 
 type Item = { t: 'img'; src: string } | { t: 'film'; k: FilmKey }
 
@@ -37,8 +39,6 @@ function itemsFor(p: Product, w: Wood): Item[] {
   if (p.film) list.splice(Math.min(2, list.length), 0, { t: 'film', k: p.film })
   return list
 }
-
-const SLIDE_SIZES = '(max-width: 899px) 420px, (max-width: 1180px) 52vw, 600px'
 
 export default function ProductPageClient({ product: p, related }: { product: Product; related: Product[] }) {
   const { addItem } = useCart()
@@ -57,6 +57,8 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
   const slidesRef = useRef<HTMLDivElement>(null)
   const thumbsRef = useRef<HTMLDivElement>(null)
   const buyRef = useRef<HTMLDivElement>(null)
+  const galRef = useRef<HTMLDivElement>(null)
+  const woodTurn = useRef(0)
   const swapTimer = useRef<ReturnType<typeof setTimeout>>()
   const items = itemsFor(p, galleryWood)
   const count = items.length
@@ -129,8 +131,40 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
   const pickWood = (nw: Wood) => {
     if (nw === wood) return
     setWood(nw)
+    const turn = ++woodTurn.current
     if (!p.gallery || reducedMotion()) {
       setGalleryWood(nw)
+      return
+    }
+    // Fondu enchaîné : les rendus noyer et bois naturel ont le même cadrage, seul le cadre change.
+    // On attend la 1re photo du nouveau bois (350 ms au plus), puis la galerie seule passe en fondu.
+    if (canViewTransition()) {
+      const first = galleryOf(p, nw)[0]
+      const swap = () => {
+        flushSync(() => {
+          setGalleryWood(nw)
+          setIdx(0)
+        })
+        if (slidesRef.current) slidesRef.current.scrollLeft = 0
+      }
+      const run = () => {
+        if (turn !== woodTurn.current) return
+        const g = galRef.current
+        if (!g || !g.isConnected) return swap()
+        g.style.setProperty('view-transition-name', 'gal')
+        const clear = () => g.style.removeProperty('view-transition-name')
+        try {
+          const t = document.startViewTransition(swap)
+          t.ready.catch(() => undefined)
+          t.updateCallbackDone.catch(() => undefined)
+          t.finished.then(clear, clear)
+        } catch {
+          clear()
+          swap()
+        }
+      }
+      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait).then(run)
+      else run()
       return
     }
     setFading(true)
@@ -193,7 +227,7 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
           Tous les tableaux
         </Link>
         <div className={`pp${tall ? ' tall' : ''}`} data-slug={p.slug}>
-          <div className="gal">
+          <div className="gal" ref={galRef}>
             <div className="gal-in">
               <div
                 className={`slides${fading ? ' fading' : ''}`}

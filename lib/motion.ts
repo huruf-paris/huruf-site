@@ -21,8 +21,16 @@ export const MOTION = {
   demoBackToNoyer: 2300,
   /** Double appui pour zoomer */
   doubleTap: 320,
+  /** Attente maximale d'une image avant un fondu (bois, carte qui devient la fiche) */
+  imageWait: 350,
+  /** Passage entre deux pages : au-delà, la page change sans attendre (Chrome abandonne vers 4 s) */
+  pageWait: 2500,
 } as const
 
 /** Vrai si la personne a demandé moins d'animations dans son téléphone. */
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Passages en fondu possibles : navigateur compatible (View Transitions) et animations non réduites. */
+export const canViewTransition = () =>
+  typeof document !== 'undefined' && 'startViewTransition' in document && !reducedMotion()
