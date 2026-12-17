@@ -50,6 +50,6 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     // Toutes les routes sauf les fichiers statiques Next.js
-    '/((?!_next/static|_next/image|favicon.ico|images/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|images/|films/).*)',
   ],
 }

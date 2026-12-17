@@ -146,7 +146,7 @@ export async function POST(req: NextRequest) {
                     <div style="width: 24px; height: 24px; background: #c9a84c; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 14px; font-size: 11px; color: #0d0d0d; font-weight: bold; text-align: center; line-height: 24px;">1</div>
                     <div>
                       <p style="font-size: 14px; color: #1a1a1a; margin: 0 0 3px; font-weight: bold;">Préparation de votre commande</p>
-                      <p style="font-size: 13px; color: #888; margin: 0;">Votre tableau est imprimé sur papier d'art et encadré avec soin.</p>
+                      <p style="font-size: 13px; color: #888; margin: 0;">Votre tableau est imprimé en haute définition chez un imprimeur professionnel, puis mis dans son cadre.</p>
                     </div>
                   </div>
                   <div style="display: flex; align-items: flex-start; margin-bottom: 14px;">

@@ -1,16 +1,23 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getProductBySlug, products, DEFAULT_FORMAT, FORMATS } from '@/data/products'
+import {
+  getProductBySlug,
+  priceOf,
+  products,
+  relatedProducts,
+  DEFAULT_FORMAT,
+  FORMATS,
+  type Product,
+} from '@/data/products'
+import { pageMeta, SITE_URL, SITE_NAME } from '@/lib/seo'
 import ProductPageClient from './ProductPageClient'
 
 interface PageProps {
   params: { slug: string }
 }
 
-export async function generateStaticParams() {
-  return products.map((product) => ({
-    slug: product.slug,
-  }))
+export function generateStaticParams() {
+  return products.map((product) => ({ slug: product.slug }))
 }
 
 /** Coupe proprement au dernier mot entier avant maxLength (jamais en plein milieu d'un mot). */
@@ -18,108 +25,89 @@ function truncateAtWord(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text
   const cut = text.slice(0, maxLength)
   const lastSpace = cut.lastIndexOf(' ')
-  return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trim()
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trim().replace(/[,.;:]$/, '')}…`
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const product = getProductBySlug(params.slug)
-  if (!product) return {}
+const price2 = (p: Product) => priceOf(p).toFixed(2).replace('.', ',')
 
-  const price = product.prices[DEFAULT_FORMAT].single
-  // Translittération pure (ex. "Allahu Akbar") plutôt que le nom complet
-  // (ex. "Allahu Akbar — Édition Dorée") : titre plus court, jamais tronqué
-  // par Google (~60 car. max), et concentré sur le mot-clé réellement recherché.
-  const title = `${product.transliteration} — Tableau Calligraphie Arabe`
-  // Description coupée à ~150 car. pour rester sous la limite d'affichage Google
-  // (~155-160 car.) et ne jamais être tronquée en plein milieu de phrase.
-  const description = `${truncateAtWord(product.description, 100)}… ${price.toFixed(2).replace('.', ',')} € — ${FORMATS[DEFAULT_FORMAT]}, cadre inclus, livraison offerte.`
+/** Toutes les photos du produit (rendus du studio d'abord), sans doublon. */
+function allImages(p: Product): string[] {
+  return [p.cover, ...(p.gallery?.noyer ?? []), ...(p.gallery?.naturel ?? []), ...p.images].filter(
+    (src, i, a) => a.indexOf(src) === i
+  )
+}
 
-  return {
-    title,
+/** Nom du produit pour Google : « Sabr, la patience », « Trio Chukr · Sabr · Hubb » */
+const schemaName = (p: Product) =>
+  p.isBundle ? p.name : `${p.name}, ${p.subtitle.charAt(0).toLowerCase()}${p.subtitle.slice(1)}`
+
+export function generateMetadata({ params }: PageProps): Metadata {
+  const p = getProductBySlug(params.slug)
+  if (!p) return {}
+  const ending = p.outOfStock
+    ? ` ${FORMATS[DEFAULT_FORMAT]}, épuisé pour le moment.`
+    : ` ${price2(p)} €, ${FORMATS[DEFAULT_FORMAT]}, cadre inclus, livraison offerte.`
+  const description = `${truncateAtWord(p.description, 158 - ending.length)}${ending}`
+  return pageMeta({
+    title: p.seoTitle,
     description,
-    keywords: [
-      `tableau ${product.transliteration}`,
-      `calligraphie ${product.transliteration}`,
-      `${product.meaning} calligraphie`,
-      'tableau arabe encadré',
-      'décoration islamique',
-      'art calligraphie arabe',
-      'Hurûf Paris',
-    ],
-    alternates: {
-      canonical: `/boutique/${product.slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      url: `https://www.huruf-paris.fr/boutique/${product.slug}`,
-      siteName: 'Hurûf Paris',
-      locale: 'fr_FR',
-      images: product.images[0]
-        ? [
-            {
-              url: `https://www.huruf-paris.fr${product.images[0]}`,
-              width: 800,
-              height: 1000,
-              alt: `${product.nameFr} — Calligraphie arabe Hurûf Paris`,
-            },
-          ]
-        : [],
-    },
-  }
+    path: `/boutique/${p.slug}`,
+    image: { url: p.cover, width: 720, height: 900, alt: `${schemaName(p)}, tableau de calligraphie arabe encadré` },
+  })
 }
 
 export default function ProductPage({ params }: PageProps) {
   const product = getProductBySlug(params.slug)
   if (!product) notFound()
 
-  // Schema.org JSON-LD pour le produit (un seul format vendu → une seule offre)
+  const url = `${SITE_URL}/boutique/${product.slug}`
+  // Données pour Google (un seul format vendu → une seule offre). Pas de note ni d'avis ici.
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.nameFr,
-    description: product.description,
-    image: product.images.map((img) => `https://www.huruf-paris.fr${img}`),
-    brand: {
-      '@type': 'Brand',
-      name: 'Hurûf Paris',
-    },
+    name: schemaName(product),
+    description: [
+      product.description,
+      product.calligraphyDescription,
+      product.isBundle
+        ? `${product.bundleSize} tableaux 30 × 40 cm, livrés dans leur cadre en bois, teinte noyer ou naturelle.`
+        : 'Tableau 30 × 40 cm livré dans son cadre en bois, teinte noyer ou naturelle.',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    image: allImages(product)
+      .slice(0, 8)
+      .map((src) => `${SITE_URL}${src}`),
+    sku: product.id,
+    brand: { '@type': 'Brand', name: SITE_NAME },
     offers: {
       '@type': 'Offer',
       name: FORMATS[DEFAULT_FORMAT],
       priceCurrency: 'EUR',
-      price: product.prices[DEFAULT_FORMAT].single.toFixed(2),
-      availability: product.outOfStock
-        ? 'https://schema.org/OutOfStock'
-        : 'https://schema.org/InStock',
-      url: `https://www.huruf-paris.fr/boutique/${product.slug}`,
-      seller: { '@type': 'Organization', name: 'Hurûf Paris' },
+      price: priceOf(product).toFixed(2),
+      itemCondition: 'https://schema.org/NewCondition',
+      availability: product.outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      url,
+      seller: { '@type': 'Organization', name: SITE_NAME },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
-        shippingRate: {
-          '@type': 'MonetaryAmount',
-          value: '0',
-          currency: 'EUR',
-        },
-        shippingDestination: {
-          '@type': 'DefinedRegion',
-          addressCountry: 'FR',
-        },
+        shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'EUR' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'FR' },
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
-          handlingTime: {
-            '@type': 'QuantitativeValue',
-            minValue: 1,
-            maxValue: 3,
-            unitCode: 'DAY',
+          businessDays: {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: [
+              'https://schema.org/Monday',
+              'https://schema.org/Tuesday',
+              'https://schema.org/Wednesday',
+              'https://schema.org/Thursday',
+              'https://schema.org/Friday',
+            ],
           },
-          transitTime: {
-            '@type': 'QuantitativeValue',
-            minValue: 2,
-            maxValue: 5,
-            unitCode: 'DAY',
-          },
+          // Expédition sous 3 à 5 jours ouvrés, puis 3 à 5 jours ouvrés de transport (CGV)
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 5, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 5, unitCode: 'DAY' },
         },
       },
       hasMerchantReturnPolicy: {
@@ -128,18 +116,15 @@ export default function ProductPage({ params }: PageProps) {
         returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
         merchantReturnDays: 14,
         returnMethod: 'https://schema.org/ReturnByMail',
-        returnFees: 'https://schema.org/FreeReturn',
+        returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
       },
     },
   }
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <ProductPageClient params={params} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ProductPageClient product={product} related={relatedProducts(product)} />
     </>
   )
 }

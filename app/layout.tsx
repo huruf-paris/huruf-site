@@ -1,69 +1,75 @@
-import type { Metadata } from 'next'
-import { Playfair_Display, Cormorant_Garamond, Amiri } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Cormorant_Garamond, Alegreya_Sans, Amiri } from 'next/font/google'
 import '@/styles/globals.css'
 import { CartProvider } from '@/context/CartContext'
-import Navbar from '@/components/Navbar'
+import UIProvider from '@/components/UIProvider'
+import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import CartDrawer from '@/components/CartDrawer'
-import CustomCursor from '@/components/CustomCursor'
-import PageTransition from '@/components/PageTransition'
 import CookieBanner from '@/components/CookieBanner'
-import AnnouncementBar from '@/components/AnnouncementBar'
-import EmailPopup from '@/components/EmailPopup'
-import ChatWidget from '@/components/ChatWidget'
+import Analytics from '@/components/Analytics'
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo'
+import { SOCIALS, CONTACT_EMAIL } from '@/data/site'
 
-const playfair = Playfair_Display({
+// Polices servies par le site lui-même (pas d'appel à Google Fonts dans le navigateur)
+const serif = Cormorant_Garamond({
   subsets: ['latin'],
-  variable: '--font-playfair',
+  weight: ['500', '600'],
+  variable: '--font-serif',
   display: 'swap',
 })
 
-const cormorant = Cormorant_Garamond({
+// Italique : seulement pour les avis, chargée quand elle sert
+const serifItalic = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  style: ['normal', 'italic'],
-  variable: '--font-cormorant',
+  weight: ['500'],
+  style: ['italic'],
+  variable: '--font-serif-i',
+  display: 'swap',
+  preload: false,
+})
+
+const sans = Alegreya_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-sans',
   display: 'swap',
 })
 
-const amiri = Amiri({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-amiri',
+// Arabe : seulement sur les tableaux, chargée quand elle sert
+const arabic = Amiri({
+  subsets: ['arabic'],
+  weight: ['700'],
+  variable: '--font-ar',
   display: 'swap',
+  preload: false,
 })
+
+const DESCRIPTION =
+  'Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre en bois, teinte noyer ou naturelle. Dès 34,99 €, livraison offerte.'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Hurûf Paris — Tableaux de Calligraphie Arabe Encadrés',
-    template: '%s | Hurûf Paris',
+    default: 'Hurûf Paris : tableaux de calligraphie arabe encadrés',
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Hurûf Paris : tableaux de calligraphie arabe imprimés sur papier d'art, encadrés et livrés en Europe. Salam, Sabr, Hubb, Subhanallah — des compositions uniques pour votre intérieur. Livraison offerte.",
+  description: DESCRIPTION,
   keywords: [
     'calligraphie arabe',
     'tableau calligraphie arabe',
-    'décoration islamique',
-    'art islamique',
     'tableau arabe encadré',
-    'cadeau islamique',
-    'calligraphie islamique',
-    'tableau musulman',
-    'art arabe Paris',
-    'décoration murale arabe',
+    'décoration islamique',
+    'cadeau musulman',
+    'tableau islamique',
     'tableau Salam',
     'tableau Sabr',
     'tableau Hubb',
+    'tableau Bismillah',
     'tableau Subhanallah',
   ],
-  authors: [{ name: 'Hurûf Paris' }],
-  creator: 'Hurûf Paris',
-  publisher: 'Hurûf Paris',
-  metadataBase: new URL('https://www.huruf-paris.fr'),
-  alternates: {
-    canonical: '/',
-  },
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   icons: {
     icon: [
       { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
@@ -72,19 +78,19 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
-    title: 'Hurûf Paris — Tableaux de Calligraphie Arabe Encadrés',
-    description: "Tableaux de calligraphie arabe encadrés et livrés en Europe. Livraison offerte.",
+    title: 'Hurûf Paris : tableaux de calligraphie arabe encadrés',
+    description: DESCRIPTION,
     locale: 'fr_FR',
     type: 'website',
-    siteName: 'Hurûf Paris',
-    url: 'https://www.huruf-paris.fr',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Hurûf Paris — Calligraphie Arabe Encadrée' }],
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hurûf Paris — Calligraphie Arabe Encadrée',
-    description: 'Tableaux de calligraphie arabe encadrés. Livraison offerte en Europe.',
-    images: ['/og-image.jpg'],
+    title: 'Hurûf Paris : tableaux de calligraphie arabe encadrés',
+    description: DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
   },
   robots: {
     index: true,
@@ -106,18 +112,20 @@ export const metadata: Metadata = {
   },
 }
 
-export const viewport = {
+export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#ffffff',
 }
 
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Hurûf Paris',
-  url: 'https://www.huruf-paris.fr',
-  logo: 'https://www.huruf-paris.fr/images/logo.png',
-  description: "Tableaux de calligraphie arabe imprimés sur papier d'art, encadrés et livrés en France.",
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/images/logo.png`,
+  description: 'Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre en bois.',
   address: {
     '@type': 'PostalAddress',
     streetAddress: '60 Rue François Ier',
@@ -127,54 +135,31 @@ const organizationSchema = {
   },
   contactPoint: {
     '@type': 'ContactPoint',
-    email: 'contact@huruf-paris.fr',
+    email: CONTACT_EMAIL,
     contactType: 'customer service',
     availableLanguage: 'French',
   },
-  sameAs: [
-    'https://www.instagram.com/huruf.paris',
-    'https://www.pinterest.fr/hurufparis',
-    'https://www.facebook.com/huruf.paris',
-  ],
+  sameAs: [SOCIALS.instagram, SOCIALS.tiktok, SOCIALS.pinterest],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${playfair.variable} ${cormorant.variable} ${amiri.variable}`}>
-      <head>
-        {/* Google Analytics GA4 */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-DEXY3DE20Q" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-DEXY3DE20Q');
-            `,
-          }}
-        />
-      </head>
+    <html lang="fr" className={`${serif.variable} ${serifItalic.variable} ${sans.variable} ${arabic.variable}`}>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
+        <a className="skip" href="#main">
+          Aller au contenu
+        </a>
+        <div className="bar-top">Livraison offerte · Retour sous 14 jours</div>
         <CartProvider>
-          <CustomCursor />
-          <div className="fixed top-0 left-0 right-0 z-50 flex flex-col">
-            <AnnouncementBar />
-            <Navbar />
-          </div>
-          <CartDrawer />
-          <PageTransition>
-            <main>{children}</main>
-          </PageTransition>
-          <Footer />
-          <CookieBanner />
-          <EmailPopup />
-          <ChatWidget />
+          <UIProvider>
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+            <CookieBanner />
+          </UIProvider>
         </CartProvider>
+        <Analytics />
       </body>
     </html>
   )

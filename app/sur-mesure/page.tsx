@@ -1,44 +1,36 @@
-import { Metadata } from 'next'
 import Link from 'next/link'
-import Button from '@/components/Button'
+import ProductCard from '@/components/ProductCard'
+import Promises from '@/components/Promises'
+import { homeProducts, listedProducts } from '@/data/products'
+import { pageMeta } from '@/lib/seo'
 
-// Les commandes sur mesure sont arrêtées. L'ancien formulaire reste dans
-// ./SurMesureClient.tsx si le service reprend un jour.
-export const metadata: Metadata = {
-  title: 'Commande sur mesure — service arrêté',
+export const metadata = pageMeta({
+  title: 'Tableaux sur mesure',
   description:
-    'Hurûf Paris ne prend plus de commandes sur mesure. Découvrez notre collection de tableaux de calligraphie arabe encadrés.',
-  alternates: { canonical: '/sur-mesure' },
-  openGraph: {
-    title: 'Commande sur mesure — Hurûf Paris',
-    description: 'Nous ne prenons plus de commandes sur mesure. Découvrez notre collection.',
-    url: 'https://www.huruf-paris.fr/sur-mesure',
-    siteName: 'Hurûf Paris',
-    locale: 'fr_FR',
-    type: 'website',
-  },
-}
+    'Nous ne faisons plus de tableaux sur mesure. Voici nos tableaux de calligraphie arabe, 30 × 40 cm, cadre en bois inclus et livraison offerte.',
+  path: '/sur-mesure',
+})
 
 export default function SurMesurePage() {
+  const extra = listedProducts().filter((p) => p.id === 'salam' || p.id === 'bismillah-dore')
+  const six = [...homeProducts(), ...extra].slice(0, 6)
   return (
-    <div className="min-h-screen bg-night pt-40 pb-20">
-      <div className="max-w-2xl mx-auto px-6 py-16 text-center">
-        <p className="font-cormorant text-gold/50 text-xs tracking-[0.4em] uppercase mb-4">
-          Commande sur mesure
-        </p>
-        <h1 className="font-playfair text-pearl text-3xl md:text-5xl font-light leading-tight mb-6">
-          Nous ne prenons plus de commandes sur mesure
-        </h1>
-        <div className="w-12 h-px bg-gold/30 mx-auto mb-8" />
-        <p className="font-cormorant text-pearl/65 text-xl italic leading-relaxed mb-10">
-          Toute notre collection reste disponible, encadrée au format 30 × 40 cm et prête à accrocher.
-        </p>
-        <Link href="/boutique">
-          <Button variant="primary" size="lg">
-            Découvrir la collection
-          </Button>
+    <div className="wrap page">
+      <div className="page-head">
+        <h1>Tableaux sur mesure</h1>
+        <p className="sub">Nous ne faisons plus de sur-mesure. Voici nos tableaux, cadre inclus.</p>
+      </div>
+      <div className="grid" style={{ marginTop: 22 }}>
+        {six.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+      <div className="more">
+        <Link className="btn ghost" href="/boutique">
+          Voir tous les tableaux
         </Link>
       </div>
+      <Promises />
     </div>
   )
 }

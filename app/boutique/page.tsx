@@ -1,29 +1,13 @@
-import { Metadata } from 'next'
-import BoutiqueClient from './BoutiqueClient'
+import ShopView from '@/components/ShopView'
+import { pageMeta } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Boutique — Tableaux de Calligraphie Arabe Encadrés',
+export const metadata = pageMeta({
+  title: 'Tous les tableaux de calligraphie arabe',
   description:
-    "Découvrez notre collection de tableaux de calligraphie arabe : Salam, Sabr, Hubb, Subhanallah, Allahu Akbar. Imprimés sur papier d'art, encadrés, livrés en France. Livraison offerte.",
-  keywords: [
-    'boutique calligraphie arabe',
-    'tableau islamique encadré',
-    'acheter tableau arabe',
-    'décoration islamique Paris',
-    'Salam Sabr Hubb tableau',
-    'calligraphie arabe encadrée',
-  ],
-  alternates: { canonical: '/boutique' },
-  openGraph: {
-    title: 'Boutique Hurûf Paris — Calligraphie Arabe Encadrée',
-    description: "Collection de tableaux de calligraphie arabe imprimés sur papier d'art et encadrés. Livraison offerte en France.",
-    url: 'https://www.huruf-paris.fr/boutique',
-    siteName: 'Hurûf Paris',
-    locale: 'fr_FR',
-    type: 'website',
-  },
-}
+    'Sabr, Hubb, Hulm, Salam, Bismillah, Subhanallah, Allahu Akbar : tableaux de calligraphie arabe 30 × 40 cm, cadre en bois inclus (noyer ou naturel). Livraison offerte.',
+  path: '/boutique',
+})
 
 export default function BoutiquePage() {
-  return <BoutiqueClient />
+  return <ShopView initial="tous" />
 }

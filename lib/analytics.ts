@@ -1,135 +1,111 @@
 /**
- * Hurûf Paris — Google Analytics 4 e-commerce events
+ * Hurûf Paris : Google Analytics 4 (visites et événements de vente).
  * Référence : https://developers.google.com/analytics/devguides/collection/ga4/ecommerce
+ *
+ * Rien n'est envoyé sans l'accord donné dans le bandeau cookies
+ * (voir lib/consent.ts et components/Analytics.tsx).
  */
+import { getConsent } from './consent'
 
 declare global {
   interface Window {
-    gtag: (...args: unknown[]) => void
-    dataLayer: unknown[]
+    gtag?: (...args: unknown[]) => void
+    dataLayer?: unknown[]
+    __hurufGa?: boolean
   }
 }
 
-const GA_ID = 'G-DEXY3DE20Q'
+export const GA_ID = 'G-DEXY3DE20Q'
 
-/** Envoie un événement GA4 de manière sécurisée */
-function sendEvent(eventName: string, params: Record<string, unknown>) {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return
-  window.gtag('event', eventName, params)
+/**
+ * Prépare gtag (file d'attente) une seule fois, après accord.
+ * Le script de Google, chargé ensuite, lit cette file dans l'ordre.
+ */
+export function initGtag() {
+  if (typeof window === 'undefined' || window.__hurufGa) return
+  if (getConsent() !== 'granted') return
+  window.dataLayer = window.dataLayer || []
+  window.gtag = function gtag() {
+    // gtag attend l'objet `arguments` lui-même, pas un tableau
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments)
+  }
+  window.gtag('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  })
+  window.gtag('js', new Date())
+  window.gtag('config', GA_ID)
+  window.__hurufGa = true
 }
 
-/** Formatte un prix en nombre décimal (ex: 47.99) */
+function sendEvent(eventName: string, params: Record<string, unknown>) {
+  if (typeof window === 'undefined' || getConsent() !== 'granted') return
+  initGtag()
+  window.gtag?.('event', eventName, params)
+}
+
+/** Formate un prix en nombre décimal (ex : 47.99) */
 const fmt = (price: number) => Math.round(price * 100) / 100
 
-// ─────────────────────────────────────────────
-// view_item — quand un client voit une page produit
-// ─────────────────────────────────────────────
-export function trackViewItem(params: {
-  productId: string
-  productName: string
-  format: string
-  price: number
-  category?: string
-}) {
-  sendEvent('view_item', {
-    currency: 'EUR',
-    value: fmt(params.price),
-    items: [
-      {
-        item_id: params.productId,
-        item_name: params.productName,
-        item_category: params.category ?? 'Calligraphie arabe',
-        item_variant: params.format,
-        price: fmt(params.price),
-        quantity: 1,
-      },
-    ],
-  })
-}
-
-// ─────────────────────────────────────────────
-// add_to_cart — quand un client ajoute au panier
-// ─────────────────────────────────────────────
-export function trackAddToCart(params: {
+export interface TrackedItem {
   productId: string
   productName: string
   format: string
   price: number
   quantity: number
-  isLot: boolean
+  isLot?: boolean
   frameColor?: string
-}) {
-  sendEvent('add_to_cart', {
+}
+
+const variantOf = (i: TrackedItem) =>
+  `${i.format}${i.isLot ? ' · Lot de 3' : ''}${i.frameColor ? ` · ${i.frameColor}` : ''}`
+
+const toGaItem = (i: TrackedItem) => ({
+  item_id: i.productId,
+  item_name: i.productName,
+  item_category: 'Calligraphie arabe',
+  item_variant: variantOf(i),
+  price: fmt(i.price),
+  quantity: i.quantity,
+})
+
+/** view_item : un client voit une fiche produit */
+export function trackViewItem(params: { productId: string; productName: string; format: string; price: number }) {
+  sendEvent('view_item', {
     currency: 'EUR',
-    value: fmt(params.price * params.quantity),
-    items: [
-      {
-        item_id: params.productId,
-        item_name: params.productName,
-        item_category: 'Calligraphie arabe',
-        item_variant: `${params.format}${params.isLot ? ' — Lot de 3' : ''}${params.frameColor ? ` · ${params.frameColor}` : ''}`,
-        price: fmt(params.price),
-        quantity: params.quantity,
-      },
-    ],
+    value: fmt(params.price),
+    items: [toGaItem({ ...params, quantity: 1 })],
   })
 }
 
-// ─────────────────────────────────────────────
-// begin_checkout — quand le client clique "Payer"
-// ─────────────────────────────────────────────
-export function trackBeginCheckout(params: {
-  items: Array<{
-    productId: string
-    productName: string
-    format: string
-    price: number
-    quantity: number
-    isLot: boolean
-  }>
-  total: number
-}) {
+/** add_to_cart : un client ajoute au panier */
+export function trackAddToCart(item: TrackedItem) {
+  sendEvent('add_to_cart', {
+    currency: 'EUR',
+    value: fmt(item.price * item.quantity),
+    items: [toGaItem(item)],
+  })
+}
+
+/** begin_checkout : le client clique « Commander » (total remise comprise) */
+export function trackBeginCheckout(params: { items: TrackedItem[]; total: number }) {
   sendEvent('begin_checkout', {
     currency: 'EUR',
     value: fmt(params.total),
-    items: params.items.map((item) => ({
-      item_id: item.productId,
-      item_name: item.productName,
-      item_category: 'Calligraphie arabe',
-      item_variant: `${item.format}${item.isLot ? ' — Lot de 3' : ''}`,
-      price: fmt(item.price),
-      quantity: item.quantity,
-    })),
+    items: params.items.map(toGaItem),
   })
 }
 
-// ─────────────────────────────────────────────
-// purchase — quand la commande est confirmée
-// ─────────────────────────────────────────────
-export function trackPurchase(params: {
-  transactionId: string
-  items: Array<{
-    productId: string
-    productName: string
-    format: string
-    price: number
-    quantity: number
-    isLot: boolean
-  }>
-  total: number
-}) {
+/** purchase : la commande est payée (montant réel, remise comprise) */
+export function trackPurchase(params: { transactionId: string; items: TrackedItem[]; total: number }) {
   sendEvent('purchase', {
     transaction_id: params.transactionId,
     currency: 'EUR',
     value: fmt(params.total),
     shipping: 0,
-    items: params.items.map((item) => ({
-      item_id: item.productId,
-      item_name: item.productName,
-      item_category: 'Calligraphie arabe',
-      item_variant: `${item.format}${item.isLot ? ' — Lot de 3' : ''}`,
-      price: fmt(item.price),
-      quantity: item.quantity,
-    })),
+    items: params.items.map(toGaItem),
   })
 }
