@@ -139,6 +139,8 @@ nav.main{display:none}
 .reels{display:grid;grid-auto-flow:column;grid-auto-columns:44%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:0 var(--pad)}
 .reels::-webkit-scrollbar{display:none}
 .reel{scroll-snap-align:start;margin:0}
+/* l'aimantation garde la marge de gauche (sinon la 1re carte colle au bord de l'écran) */
+.reels,.revs,.hscroll{scroll-padding-inline:var(--pad)}
 .reel button{display:block;position:relative;width:100%;aspect-ratio:9/16;border:0;padding:0;border-radius:3px;overflow:hidden;background:var(--sable2);cursor:pointer}
 .reel button img{width:100%;height:100%;object-fit:cover}
 .reel .pi{position:absolute;left:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;color:var(--encre)}
