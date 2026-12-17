@@ -27,6 +27,7 @@ const FAQ: { id: string; title: string; items: QA[] }[] = [
         'Le cadre est-il inclus dans le prix ?',
         'Oui. Chaque tableau arrive dans son cadre en bois. Vous choisissez la teinte : noyer ou bois naturel, au même prix.',
       ],
+      ['Le tableau est-il prêt à accrocher ?', 'Oui. Il arrive encadré, avec son attache.'],
       [
         'Quels styles de calligraphie inspirent vos compositions ?',
         'Les grands styles classiques : le Naskh (lisible et élégant), le Thuluth (monumental), le Diwani (fluide et orné) et le Riqa’a (simple et naturel). Le style est choisi selon le mot.',
@@ -65,7 +66,7 @@ const FAQ: { id: string; title: string; items: QA[] }[] = [
     items: [
       [
         'Dans quels pays livrez-vous ?',
-        'Nous livrons dans toute l’Europe : France, Belgique, Suisse, Luxembourg, Monaco, Allemagne, Espagne, Italie, Pays-Bas, et plus. Pour toute autre destination, contactez-nous directement.',
+        'Nous livrons en France, en Belgique, en Suisse, au Luxembourg et à Monaco. Pour une autre destination, écrivez-nous avant de commander.',
       ],
       [
         'Quel est le délai de livraison ?',

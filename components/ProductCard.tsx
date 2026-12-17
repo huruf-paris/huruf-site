@@ -1,25 +1,42 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import Icon from './Icon'
 import { useUI } from './UIProvider'
 import { useCart } from '@/context/CartContext'
-import { DEFAULT_FORMAT, FORMATS, priceOf, type Product } from '@/data/products'
+import { DEFAULT_FORMAT, FORMATS, galleryOf, priceOf, type Product } from '@/data/products'
 import { WOODS } from '@/data/site'
 import { trackAddToCart } from '@/lib/analytics'
+import { shownCardImage } from '@/lib/cardImage'
 import { eur } from '@/lib/format'
 import { MOTION } from '@/lib/motion'
+
+/** Ordinateur avec souris : seul cas où la 2e photo apparaît au survol */
+const HOVER = '(hover: hover) and (pointer: fine)'
 
 export default function ProductCard({ product: p, priority = false }: { product: Product; priority?: boolean }) {
   const { addItem } = useCart()
   const { fly, toast } = useUI()
   const [ok, setOk] = useState(false)
-  const img = useRef<HTMLImageElement>(null)
+  const ph = useRef<HTMLAnchorElement>(null)
   const price = priceOf(p)
   const href = `/boutique/${p.slug}`
   const showAr = !p.isBundle
+  // 2e photo (même cadre noyer que la première), seulement si le tableau en a une
+  const second = galleryOf(p, 'noyer').find((src) => src !== p.cover)
+  const [hover, setHover] = useState(false)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    if (!second) return
+    const mq = window.matchMedia(HOVER)
+    const update = () => setHover(mq.matches)
+    update()
+    mq.addEventListener?.('change', update)
+    return () => mq.removeEventListener?.('change', update)
+  }, [second])
 
   const add = () => {
     addItem({ product: p, format: DEFAULT_FORMAT, isLot: false, quantity: 1, unitPrice: price, frameColor: WOODS.noyer.label })
@@ -31,7 +48,7 @@ export default function ProductCard({ product: p, priority = false }: { product:
       quantity: 1,
       frameColor: WOODS.noyer.label,
     })
-    fly(img.current)
+    fly(shownCardImage(ph.current))
     toast(`${p.name} ajouté · cadre noyer`)
     setOk(true)
     setTimeout(() => setOk(false), MOTION.addedReset)
@@ -40,15 +57,18 @@ export default function ProductCard({ product: p, priority = false }: { product:
   return (
     <article className="card">
       <div className="media">
-        <Link className="ph" href={href} aria-label={`${p.name}, ${p.subtitle}, ${eur(price)}`}>
-          <Image
-            ref={img}
-            src={p.cover}
-            alt=""
-            fill
-            sizes="(max-width: 899px) 50vw, 280px"
-            priority={priority}
-          />
+        <Link ref={ph} className="ph" href={href} aria-label={`${p.name}, ${p.subtitle}, ${eur(price)}`}>
+          <Image src={p.cover} alt="" fill sizes="(max-width: 899px) 50vw, 280px" priority={priority} />
+          {hover && second && (
+            <Image
+              className={`alt${ready ? ' ready' : ''}`}
+              src={second}
+              alt=""
+              fill
+              sizes="280px"
+              onLoad={() => setReady(true)}
+            />
+          )}
           {p.isBundle && p.bundleSize && <span className="lot">Lot de {p.bundleSize}</span>}
         </Link>
         <button

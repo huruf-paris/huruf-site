@@ -70,8 +70,8 @@ export default function ProductPage({ params }: PageProps) {
       product.description,
       product.calligraphyDescription,
       product.isBundle
-        ? `${product.bundleSize} tableaux 30 × 40 cm, livrés dans leur cadre en bois, teinte noyer ou naturelle.`
-        : 'Tableau 30 × 40 cm livré dans son cadre en bois, teinte noyer ou naturelle.',
+        ? `${product.bundleSize} tableaux 30 × 40 cm, livrés dans leur cadre en bois, teinte noyer ou naturelle, prêts à accrocher.`
+        : 'Tableau 30 × 40 cm livré dans son cadre en bois, teinte noyer ou naturelle, prêt à accrocher.',
     ]
       .filter(Boolean)
       .join(' '),

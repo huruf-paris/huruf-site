@@ -213,9 +213,11 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
 
   const mid = p.name.length > 14
   const tall = p.name.length > 30
+  // « Prêt à accrocher » une seule fois sur la page : dans la ligne du premier écran pour un tableau
+  // seul ; pour un lot, cette ligne passerait sur deux lignes, il va donc dans la liste ci-dessous.
   const points = [
     lot ? `${lot} tableaux 30 × 40 cm, cadres inclus` : '30 × 40 cm, cadre inclus',
-    'Cadre en bois, teinte noyer ou naturelle',
+    lot ? 'Cadres en bois, teinte noyer ou naturelle, prêts à accrocher' : 'Cadre en bois, teinte noyer ou naturelle',
     'Impression haute définition chez un imprimeur professionnel',
   ]
 
@@ -325,7 +327,7 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
             <ul className="facts">
               <li>
                 <Icon name="cadre" />
-                {lot ? `${lot} tableaux 30 × 40 cm · cadres en bois inclus` : '30 × 40 cm · cadre en bois inclus'}
+                {lot ? `${lot} tableaux 30 × 40 cm · cadres en bois inclus` : '30 × 40 cm · cadre en bois inclus, prêt à accrocher'}
               </li>
               <li>
                 <Icon name="truck" />

@@ -1,14 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { rateLimit } from '@/lib/rateLimit'
-import { products, FORMATS, type Format } from '@/data/products'
+import { products, FORMATS, type Format, type Product, type Wood } from '@/data/products'
 import { aovDiscountActive, aovPercent } from '@/lib/aov'
+import { orderDetail, orderName, stripeImageUrl, woodLabel, woodOf } from '@/lib/order'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2024-06-20',
 })
 
 const VALID_FORMATS = Object.keys(FORMATS) as Format[]
+
+/** Pays de livraison acceptés (les mêmes que la FAQ et les CGV). */
+const COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] = [
+  'FR',
+  'BE',
+  'CH',
+  'LU',
+  'MC',
+]
 
 /**
  * Coupon Stripe réutilisable pour la remise multi-tableaux.
@@ -29,6 +39,9 @@ async function getAovCoupon(): Promise<string> {
   return id
 }
 
+/** Panier refusé : le message est montré tel quel au client (réponse 400). */
+class CartError extends Error {}
+
 /**
  * Article résolu côté serveur. Le prix N'EST JAMAIS lu depuis le client :
  * on identifie le produit par son `id` + `format` + `isLot`, puis on
@@ -36,64 +49,75 @@ async function getAovCoupon(): Promise<string> {
  * toute manipulation du montant payé depuis le navigateur.
  */
 interface ResolvedItem {
-  name: string
+  product: Product
   format: Format
   isLot: boolean
   quantity: number
   unitPrice: number
-  image?: string
-  frameColor?: string
+  wood: Wood
 }
 
 function resolveItems(raw: unknown): ResolvedItem[] {
   if (!Array.isArray(raw) || raw.length === 0) {
-    throw new Error('Panier invalide')
+    throw new CartError('Votre panier est vide.')
   }
   if (raw.length > 20) {
-    throw new Error('Trop d\'articles dans le panier')
+    throw new CartError("Trop d'articles dans le panier (20 lignes au plus).")
   }
 
-  return raw.map((entry, index) => {
-    if (typeof entry !== 'object' || entry === null) throw new Error(`Article ${index} invalide`)
+  return raw.map((entry) => {
+    if (typeof entry !== 'object' || entry === null) throw new CartError('Panier illisible. Rechargez la page.')
     const i = entry as Record<string, unknown>
 
     // ── Produit (identifié par id, jamais par le prix client) ──
-    if (typeof i.id !== 'string') throw new Error('Produit manquant')
-    const product = products.find((p) => p.id === i.id)
-    if (!product) throw new Error('Produit introuvable')
-    if (product.outOfStock) throw new Error('Produit indisponible : rupture de stock')
+    const product = typeof i.id === 'string' ? products.find((p) => p.id === i.id) : undefined
+    if (!product) throw new CartError("Un article du panier n'existe plus. Retirez-le pour continuer.")
+    if (product.outOfStock) {
+      throw new CartError(`${product.name} est épuisé pour le moment. Retirez-le du panier pour continuer.`)
+    }
 
     // ── Format ──
     if (typeof i.format !== 'string' || !VALID_FORMATS.includes(i.format as Format)) {
-      throw new Error('Format invalide')
+      throw new CartError(`${product.name} : ce format n'est plus vendu. Retirez-le du panier puis ajoutez-le de nouveau.`)
     }
     const format = i.format as Format
 
-    // ── Lot ──
-    const isLot = Boolean(i.isLot)
+    // ── Ancien « lot de 3 du même tableau » (anciens paniers seulement ; un lot reste un lot) ──
+    const isLot = Boolean(i.isLot) && !product.isBundle
 
     // ── Quantité ──
     if (typeof i.quantity !== 'number' || i.quantity < 1 || i.quantity > 10 || !Number.isInteger(i.quantity)) {
-      throw new Error('Quantité invalide')
+      throw new CartError('Quantité invalide : de 1 à 10 par article.')
     }
 
     // ── PRIX : recalculé côté serveur depuis le catalogue ──
     const unitPrice = isLot ? product.prices[format].lot3 : product.prices[format].single
     if (typeof unitPrice !== 'number' || unitPrice <= 0) {
-      throw new Error('Prix indisponible')
+      throw new CartError(`${product.name} n'a pas de prix pour le moment. Retirez-le du panier pour continuer.`)
     }
 
     return {
-      name: product.nameFr,
+      product,
       format,
       isLot,
       quantity: i.quantity,
       unitPrice,
-      image: product.images[0],
-      frameColor: typeof i.frameColor === 'string' ? i.frameColor.slice(0, 30) : undefined,
+      // Bois du cadre : « Noyer » ou « Bois naturel ». Les anciens cadres (noir, doré, blanc)
+      // deviennent le noyer, comme dans le panier ; le client le voit avant de payer.
+      wood: woodOf(i.frameColor),
     }
   })
 }
+
+/** Résumé lisible de la commande (tableau de bord Stripe) : « Hubb · L’amour, cadre noyer ×1 ; … » */
+const summaryOf = (items: ResolvedItem[]) =>
+  items
+    .map((i) => {
+      const cadre = `${i.product.isBundle || i.isLot ? 'cadres' : 'cadre'} ${woodLabel(i.wood).toLowerCase()}`
+      return `${orderName(i.product)}${i.isLot ? ', lot de 3' : ''}, ${cadre} ×${i.quantity}`
+    })
+    .join(' ; ')
+    .slice(0, 480)
 
 export async function POST(req: NextRequest) {
   // ── Rate limiting : 5 tentatives de paiement / minute par IP ──
@@ -115,6 +139,16 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // ── Panier : vérifié avant tout appel à Stripe ──
+  let items: ResolvedItem[]
+  try {
+    const body = (await req.json()) as { items?: unknown }
+    items = resolveItems(body?.items)
+  } catch (err) {
+    const message = err instanceof CartError ? err.message : 'Panier illisible. Rechargez la page.'
+    return NextResponse.json({ error: message }, { status: 400 })
+  }
+
   // ── Vérification clé Stripe ──
   if (!process.env.STRIPE_SECRET_KEY) {
     console.error('STRIPE_SECRET_KEY manquante')
@@ -122,20 +156,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json()
-    const items = resolveItems(body.items)
-
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = items.map((item) => ({
       price_data: {
         currency: 'eur',
         product_data: {
-          name: item.isLot
-            ? `${item.name} — Lot de 3 (${FORMATS[item.format]})${item.frameColor ? ` · Cadre ${item.frameColor}` : ''}`
-            : `${item.name} — ${FORMATS[item.format]}${item.frameColor ? ` · Cadre ${item.frameColor}` : ''}`,
-          images: item.image ? [`${siteUrl}${item.image}`] : [],
+          // « Hubb · L’amour », puis « Cadre noyer · 30 × 40 cm » (pas de tiret long, pas d'emoji)
+          name: orderName(item.product),
+          description: orderDetail(item.product, item.wood, item.isLot, item.format),
+          // Rendu du studio dans le bois choisi s'il existe, sinon la photo principale (JPEG, https)
+          images: [stripeImageUrl(item.product, item.wood)],
+          // Lu par le webhook pour les mails de commande
           metadata: {
+            product_id: item.product.id,
+            bois: woodLabel(item.wood),
             format: item.format,
             isLot: String(item.isLot),
           },
@@ -147,6 +182,7 @@ export async function POST(req: NextRequest) {
 
     // ── Remise automatique multi-tableaux (nb d'articles calculé serveur) ──
     const totalQty = items.reduce((sum, item) => sum + item.quantity, 0)
+    const summary = summaryOf(items)
 
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       payment_method_types: ['card'],
@@ -154,18 +190,17 @@ export async function POST(req: NextRequest) {
       mode: 'payment',
       locale: 'fr',
       shipping_address_collection: {
-        allowed_countries: ['FR', 'BE', 'CH', 'LU', 'MC'],
+        allowed_countries: COUNTRIES,
       },
+      // Téléphone demandé pour la livraison (il figure dans la notification de commande)
+      phone_number_collection: { enabled: true },
       shipping_options: [
         {
+          // Pas d'estimation de date : la promesse porte sur l'expédition, pas sur la réception
           shipping_rate_data: {
             type: 'fixed_amount',
             fixed_amount: { amount: 0, currency: 'eur' },
-            display_name: 'Livraison offerte',
-            delivery_estimate: {
-              minimum: { unit: 'business_day', value: 3 },
-              maximum: { unit: 'business_day', value: 5 },
-            },
+            display_name: 'Livraison offerte, expédiée sous 3 à 5 jours ouvrés',
           },
         },
       ],
@@ -174,6 +209,12 @@ export async function POST(req: NextRequest) {
       metadata: {
         source: 'huruf-site',
         ip: ip.slice(0, 45), // anonymisé
+        articles: summary,
+      },
+      // Visible dans les paiements du tableau de bord Stripe
+      payment_intent_data: {
+        description: `Commande Hurûf Paris : ${summary}`.slice(0, 500),
+        metadata: { articles: summary },
       },
       // Expire après 3h (au lieu des 24h par défaut) : assez court pour qu'une
       // relance panier-abandonné (voir /api/webhook) reste pertinente, assez
@@ -181,8 +222,8 @@ export async function POST(req: NextRequest) {
       expires_at: Math.floor(Date.now() / 1000) + 3 * 60 * 60,
     }
 
-    // Remise auto si éligible ; sinon champ code promo. Si le coupon échoue,
-    // on NE casse PAS le paiement (repli sans remise).
+    // Remise auto si éligible ; sinon champ code promo (HURUF10). Si le coupon
+    // échoue, on NE casse PAS le paiement (repli sans remise).
     let discountApplied = false
     if (aovDiscountActive(totalQty)) {
       try {
@@ -200,20 +241,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url })
   } catch (err) {
-    // Ne pas exposer les détails d'erreur en production
-    const message = err instanceof Error ? err.message : 'Erreur inconnue'
-    const isValidationError =
-      message.includes('invalide') ||
-      message.includes('manquant') ||
-      message.includes('introuvable') ||
-      message.includes('indisponible') ||
-      message.includes('Trop')
-
+    // Ne pas exposer les détails d'erreur
     console.error('Checkout error:', err)
-
-    return NextResponse.json(
-      { error: isValidationError ? message : 'Erreur lors de la création du paiement' },
-      { status: isValidationError ? 400 : 500 }
-    )
+    return NextResponse.json({ error: 'Erreur lors de la création du paiement' }, { status: 500 })
   }
 }

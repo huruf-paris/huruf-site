@@ -7,6 +7,9 @@ import { CONSENT_OPEN_EVENT, getConsent, setConsent } from '@/lib/consent'
 /**
  * Bandeau cookies. Google Analytics n'est chargé qu'après « Accepter ».
  * « Refuser » refuse vraiment : rien n'est chargé ni envoyé.
+ * Compact et en haut de l'écran sur téléphone, en bas à gauche sur ordinateur :
+ * il ne cache jamais le prix, le choix du bois ni « Ajouter au panier », et le
+ * reste de la page fonctionne sans le fermer. Les deux boutons ont le même poids.
  */
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false)
@@ -28,14 +31,14 @@ export default function CookieBanner() {
   return (
     <div className="consent" id="consent" role="region" aria-label="Cookies">
       <p>
-        Nous aimerions compter les visites avec Google Analytics. Rien n’est mesuré sans votre accord.{' '}
+        Pouvons-nous mesurer les visites avec Google Analytics ?{' '}
         <Link href="/mentions-legales#cookies">En savoir plus</Link>
       </p>
       <div className="two">
         <button className="btn ghost" type="button" data-consent="denied" onClick={() => choose('denied')}>
           Refuser
         </button>
-        <button className="btn" type="button" data-consent="granted" onClick={() => choose('granted')}>
+        <button className="btn ghost" type="button" data-consent="granted" onClick={() => choose('granted')}>
           Accepter
         </button>
       </div>

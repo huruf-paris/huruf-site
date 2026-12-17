@@ -86,7 +86,7 @@ export default function MentionsLegalesPage() {
             Pour exercer ces droits : <Mail />
           </p>
           <p>
-            Les données collectées (nom, adresse, email) sont utilisées uniquement pour le traitement et l’expédition
+            Les données collectées (nom, adresse, email, téléphone) sont utilisées uniquement pour le traitement et l’expédition
             des commandes, et pour répondre aux messages envoyés depuis la page Nous écrire. Elles ne sont jamais
             revendues à des tiers. Le paiement est géré par Stripe : nous ne voyons jamais vos données bancaires.
           </p>

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { galleryOf, getProductBySlug } from '@/data/products'
+import { shownCardImage } from '@/lib/cardImage'
 import { MOTION, canViewTransition } from '@/lib/motion'
 import { SLIDE_SIZES, preloadImage } from '@/lib/preload'
 
@@ -65,10 +66,14 @@ function shownSlide(): HTMLImageElement | null {
   return best.querySelector('img')
 }
 
-/** Carte (ou image des lots) du produit, si elle est à l'écran */
+/** Photo visible de la carte (ou de l'image des lots) du produit, si elle est à l'écran */
 function cardImage(slug: string): HTMLImageElement | null {
-  const sel = `.card a.ph[href="/boutique/${slug}"] img, a.lots-img[href="/boutique/${slug}"] img`
-  return Array.from(document.querySelectorAll<HTMLImageElement>(sel)).find(inView) ?? null
+  const sel = `.card a.ph[href="/boutique/${slug}"], a.lots-img[href="/boutique/${slug}"]`
+  for (const a of Array.from(document.querySelectorAll(sel))) {
+    const img = shownCardImage(a)
+    if (img && inView(img)) return img
+  }
+  return null
 }
 
 /** Une transition est en cours (sécurité : jamais plus de 5 s, pour ne jamais bloquer les liens) */
@@ -184,8 +189,9 @@ export default function PageTransitions() {
       const href = url.pathname + url.search
       const slug = productSlug(url.pathname)
       const card = a.closest('.card')
+      // La photo visible grandit : la 2e photo si elle est affichée au survol, sinon la première
       const tapped = slug
-        ? ((card ? card.querySelector('.ph img') : a.matches('.lots-img') ? a.querySelector('img') : null) as HTMLElement | null)
+        ? (card ? shownCardImage(card.querySelector('.ph')) : a.matches('.lots-img') ? a.querySelector('img') : null)
         : null
       s.busy = true
       s.busySince = Date.now()

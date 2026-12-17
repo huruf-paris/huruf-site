@@ -24,15 +24,22 @@ export async function GET(req: NextRequest) {
 
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2024-06-20' })
-    const session = await stripe.checkout.sessions.retrieve(id, { expand: ['line_items'] })
+    const session = await stripe.checkout.sessions.retrieve(id)
     if (session.payment_status !== 'paid' || typeof session.amount_total !== 'number') {
       return NextResponse.json({ error: 'Commande non payée' }, { status: 404 })
     }
-    const items = (session.line_items?.data ?? []).map((li) => ({
-      name: li.description ?? '',
-      quantity: li.quantity ?? 1,
-      price: Math.round(li.amount_total / (li.quantity || 1)) / 100,
-    }))
+    const lineItems = await stripe.checkout.sessions.listLineItems(id, { limit: 100, expand: ['data.price.product'] })
+    const items = lineItems.data.map((li) => {
+      const prod = li.price?.product
+      const meta = prod && typeof prod === 'object' && 'metadata' in prod ? prod.metadata : {}
+      return {
+        id: meta.product_id || li.description || '',
+        name: li.description ?? '',
+        wood: meta.bois || '',
+        quantity: li.quantity ?? 1,
+        price: Math.round(li.amount_total / (li.quantity || 1)) / 100,
+      }
+    })
     return NextResponse.json({ value: session.amount_total / 100, currency: session.currency, items })
   } catch {
     return NextResponse.json({ error: 'Commande inconnue' }, { status: 404 })

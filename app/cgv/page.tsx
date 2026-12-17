@@ -60,8 +60,7 @@ export default function CGVPage() {
           <h2>5. Livraison</h2>
           <div className="dl">
             <p>
-              <span>Zones de livraison</span>Toute l’Europe (France, Belgique, Suisse, Luxembourg, Monaco, Allemagne,
-              Espagne, Italie, Pays-Bas...)
+              <span>Zones de livraison</span>France, Belgique, Suisse, Luxembourg et Monaco
             </p>
             <p>
               <span>Délai d’expédition</span>3 à 5 jours ouvrés après confirmation du paiement

@@ -95,6 +95,12 @@ nav.main{display:none}
 .card .media{position:relative}
 .card .ph{display:block;position:relative;aspect-ratio:4/5;background:var(--sable2);overflow:hidden;border-radius:3px}
 .card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 2e photo au survol : ordinateur avec souris seulement (rien sur écran tactile), fondu court */
+.card .ph .alt{opacity:0}
+@media (hover:hover) and (pointer:fine){
+ .card .ph .alt{transition:opacity var(--d-state) var(--e-std)}
+ .card:hover .ph .alt.ready{opacity:1}
+}
 .card .lot{position:absolute;left:8px;top:8px;background:#fff;color:var(--encre);font:700 12px/1 var(--sans);padding:6px 8px;border-radius:3px}
 .card .add{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:var(--encre);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.14);cursor:pointer;transition:transform var(--d-press) var(--e-std),background-color var(--d-hover)}
 .card .add:active{transform:scale(.92)}
@@ -327,11 +333,14 @@ footer a{text-decoration:none}
 .fly{position:fixed;z-index:90;border-radius:3px;object-fit:cover;pointer-events:none}
 
 /* bandeau cookies : refuser est aussi simple qu'accepter */
-.consent{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:35;background:#fff;border:1px solid var(--trait);border-radius:8px;box-shadow:0 8px 30px rgba(16,22,19,.16);padding:14px 14px 12px;display:grid;gap:10px;max-width:520px}
-.consent p{font-size:14.5px;line-height:1.4;color:var(--texte2)}
-.consent p a{color:var(--encre)}
-.consent .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.consent .btn{min-height:44px;font-size:15px}
+/* bandeau cookies : en haut sur téléphone, par-dessus l'en-tête seulement (jamais sur le prix ni sur le bouton d'achat) */
+.consent{position:fixed;top:0;left:0;right:0;z-index:35;background:#fff;border-bottom:1px solid var(--trait);box-shadow:0 6px 18px rgba(16,22,19,.10);padding:calc(7px + env(safe-area-inset-top)) 12px 7px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.consent p{font-size:13.5px;line-height:1.3;color:var(--texte2)}
+.consent p a{color:var(--encre);white-space:nowrap}
+.consent .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.consent .btn{min-height:42px;padding:0 11px;font-size:14.5px}
+/* petits écrans (375 px) : le texte tient en 3 lignes serrées, le bandeau ne dépasse pas sur le lien « Tous les tableaux » */
+@media (max-width:389px){.consent{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}.consent p{font-size:13px;line-height:1.25}}
 
 /* pages de texte (questions, conditions, mentions, à propos, contact) */
 .page{padding-top:22px;padding-bottom:56px}
@@ -345,6 +354,7 @@ footer a{text-decoration:none}
 .prose p+p{margin-top:10px}
 .prose ul{padding-left:20px;margin:8px 0}
 .prose a{color:var(--encre)}
+.prose a.btn{color:#fff;text-decoration:none}
 .dl{display:grid;border-top:1px solid var(--trait);margin-top:6px}
 .dl p{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--trait);font-size:16px}
 .dl p+p{margin-top:0}
@@ -357,14 +367,6 @@ footer a{text-decoration:none}
 .about{display:grid;gap:26px;margin-top:18px}
 .about-fig{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:3px;background:var(--sable2)}
 .about-fig img{object-fit:cover}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:16px 0;margin-top:22px;text-align:center}
-.stats b{display:block;font:600 28px/1 var(--serif);color:var(--encre)}
-.stats span{display:block;margin-top:6px;font-size:13.5px;color:var(--texte2)}
-.cols2{display:grid;gap:18px;margin-top:10px}
-.cols2 h3{font-size:22px;margin-bottom:6px}
-.timeline{list-style:none;padding:0;margin:8px 0 0;border-top:1px solid var(--trait)}
-.timeline li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--trait);font-size:16.5px}
-.timeline b{font-family:var(--serif);font-size:20px;color:var(--encre)}
 
 /* contact */
 .contact{display:grid;gap:30px;margin-top:20px}
@@ -471,11 +473,11 @@ footer a{text-decoration:none}
  .sticky-buy{display:none}
  .pp-end{padding-bottom:64px}
  .toast{max-width:420px}
- .consent{left:24px;right:auto;bottom:24px}
+ .consent{top:auto;left:24px;right:auto;bottom:24px;width:360px;grid-template-columns:1fr;gap:10px;border:1px solid var(--trait);border-radius:8px;box-shadow:0 8px 30px rgba(16,22,19,.16);padding:14px}
+ .consent p{font-size:14.5px;line-height:1.4}
  .page{padding-top:40px;padding-bottom:72px}
  .page-head h1{font-size:52px}
  .about{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}
- .cols2{grid-template-columns:1fr 1fr;gap:30px}
  .contact{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
  .form .two{grid-template-columns:1fr 1fr}
 }

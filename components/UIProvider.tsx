@@ -92,8 +92,11 @@ export default function UIProvider({ children }: { children: React.ReactNode }) 
   }, [])
 
   const toast = useCallback((text: string) => {
-    const header = document.getElementById('top')
-    const top = Math.max(8, Math.round((header?.getBoundingClientRect().bottom ?? 62) + 10))
+    // Sous l'en-tête, ou sous le bandeau cookies s'il est en haut de l'écran (téléphone)
+    const header = document.getElementById('top')?.getBoundingClientRect().bottom ?? 62
+    const banner = document.getElementById('consent')?.getBoundingClientRect()
+    const below = banner && banner.top < 40 ? Math.max(header, banner.bottom) : header
+    const top = Math.max(8, Math.round(below + 10))
     setToastState({ text, on: true, top })
     clearTimeout(toastTimer.current)
     toastTimer.current = setTimeout(() => setToastState((t) => ({ ...t, on: false })), MOTION.toast)

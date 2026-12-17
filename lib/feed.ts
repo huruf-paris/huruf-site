@@ -23,8 +23,8 @@ function feedImages(p: Product): string[] {
 
 function feedDescription(p: Product, fmt: Format): string {
   const frame = p.isBundle
-    ? `${p.bundleSize} tableaux ${FORMATS[fmt]}, livrés dans leur cadre en bois, teinte noyer ou naturelle.`
-    : `Tableau ${FORMATS[fmt]} livré dans son cadre en bois, teinte noyer ou naturelle.`
+    ? `${p.bundleSize} tableaux ${FORMATS[fmt]}, livrés dans leur cadre en bois, teinte noyer ou naturelle, prêts à accrocher.`
+    : `Tableau ${FORMATS[fmt]} livré dans son cadre en bois, teinte noyer ou naturelle, prêt à accrocher.`
   return [
     p.description,
     p.calligraphyDescription,

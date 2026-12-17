@@ -1,64 +1,55 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { CONTACT_EMAIL } from '@/data/site'
 import { pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
   title: 'À propos',
   description:
-    'Hurûf veut dire « lettres » en arabe. Une marque née à Paris en 2025 : des tableaux de calligraphie arabe encadrés, 30 × 40 cm, pour la maison.',
+    'Hurûf veut dire « lettres » en arabe. Des tableaux de calligraphie arabe, 30 × 40 cm, cadre en bois inclus, imprimés chez un imprimeur professionnel. Livraison offerte.',
   path: '/a-propos',
 })
 
+/* Page courte : uniquement des faits vrais (pas de date, pas d'histoire, pas de chiffres). */
 export default function AProposPage() {
   return (
     <div className="wrap page">
       <div className="page-head">
-        <h1>À propos de Hurûf</h1>
-        <p className="sub">Hurûf vient du mot arabe qui veut dire « lettres ». Tout commence par une lettre.</p>
+        <h1>À propos</h1>
+        <p className="sub">Hurûf veut dire « lettres » en arabe.</p>
       </div>
 
       <div className="about">
         <div className="prose">
-          <h2>L’histoire de la marque</h2>
+          <h2>Des mots en calligraphie arabe</h2>
           <p>
-            Hurûf est née d’une conviction simple : la calligraphie arabe est l’un des arts les plus raffinés du monde,
-            et pourtant elle reste absente de la plupart des intérieurs. Trop souvent réservée aux mosquées ou aux
-            livres, elle méritait d’entrer dans les maisons.
-          </p>
-          <p>
-            Fondée en novembre 2025 à Paris, la marque propose des compositions de calligraphie arabe conçues
-            numériquement, dans la tradition des grands styles classiques. Chaque tableau est imprimé en haute
-            définition chez un imprimeur professionnel et livré dans son cadre en bois.
-          </p>
-          <p>
-            Que vous lisiez l’arabe ou non, ces compositions parlent un langage que tout le monde comprend : la beauté
-            de la lettre arabe.
+            Hurûf Paris vend des tableaux de calligraphie arabe pour la maison. Chaque tableau porte un mot ou une expression : Sabr, la
+            patience. Hubb, l’amour. Salam, la paix. Chaque fiche donne le mot en arabe, sa transcription et son sens.
           </p>
 
-          <h2>Du dessin à votre mur</h2>
+          <h2>Le tableau</h2>
           <p>
-            Chaque composition s’inspire des grands styles de la calligraphie arabe : Naskh, Thuluth, Diwani, Riqa’a.
-            Un travail de formes, de proportions et d’équilibre, fidèle à cette tradition.
+            Format 30 × 40 cm, cadre en bois inclus, en noyer ou en bois naturel. Le tableau est imprimé en haute
+            définition chez un imprimeur professionnel, puis mis dans son cadre. Il arrive prêt à accrocher.
           </p>
+
+          <h2>Livraison et retour</h2>
           <p>
-            Une fois terminée, la composition est imprimée en haute définition chez un imprimeur professionnel, puis
-            mise dans son cadre en bois, en noyer ou en bois naturel. Le tableau est expédié sous 3 à 5 jours ouvrés,
-            avec la livraison offerte.
+            Expédition sous 3 à 5 jours ouvrés. Livraison offerte en France, en Belgique, en Suisse, au Luxembourg et à
+            Monaco. Vous avez 14 jours après la réception pour nous retourner un tableau.
           </p>
-          <div className="stats">
-            <p>
-              <b>9</b>
-              <span>compositions</span>
-            </p>
-            <p>
-              <b>30 × 40</b>
-              <span>cm, format unique</span>
-            </p>
-            <p>
-              <b>100 %</b>
-              <span>cadre inclus</span>
-            </p>
-          </div>
+
+          <h2>Nous écrire</h2>
+          <p>
+            Une question sur un tableau ou sur une commande : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>,
+            ou la page <Link href="/contact">Nous écrire</Link>.
+          </p>
+
+          <p className="page-links">
+            <Link className="btn" href="/boutique">
+              Voir les tableaux
+            </Link>
+          </p>
         </div>
         <div className="about-fig">
           <Image
@@ -68,49 +59,6 @@ export default function AProposPage() {
             sizes="(max-width: 899px) 100vw, 480px"
           />
         </div>
-      </div>
-
-      <div className="prose">
-        <h2>L’art de la calligraphie arabe</h2>
-        <div className="cols2">
-          <div>
-            <h3>Une histoire de 14 siècles</h3>
-            <p>
-              La calligraphie arabe naît avec l’islam au VIIe siècle. Elle devient vite l’art majeur du monde
-              islamique, sur les mosquées, les manuscrits et les palais. Les maîtres calligraphes comptaient parmi les
-              plus grands artistes de leur époque.
-            </p>
-          </div>
-          <div>
-            <h3>Six grands styles</h3>
-            <p>
-              Kufique, Naskh, Thuluth, Diwani, Riqa’a, Nasta’liq. Chaque style a ses règles, ses proportions et son
-              caractère. En maîtriser un seul demande des années de pratique avec la plume de roseau.
-            </p>
-          </div>
-        </div>
-
-        <h2>Notre parcours</h2>
-        <ul className="timeline">
-          <li>
-            <b>2025</b>
-            <span>Fondation de Hurûf à Paris.</span>
-          </li>
-          <li>
-            <b>2025</b>
-            <span>Première collection : des tableaux de calligraphie arabe encadrés.</span>
-          </li>
-          <li>
-            <b>2026</b>
-            <span>Ouverture de la boutique en ligne huruf-paris.fr.</span>
-          </li>
-        </ul>
-
-        <p className="page-links">
-          <Link className="btn" href="/boutique">
-            Voir les tableaux
-          </Link>
-        </p>
       </div>
     </div>
   )
