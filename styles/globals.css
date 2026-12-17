@@ -332,7 +332,7 @@ footer a{text-decoration:none}
 .consent .btn{min-height:44px;font-size:15px}
 
 /* pages de texte (questions, conditions, mentions, à propos, contact) */
-.page{padding:22px 0 56px}
+.page{padding-top:22px;padding-bottom:56px}
 .page-head{max-width:720px;margin-bottom:8px}
 .page-head h1{font-size:40px}
 .page-head .sub{margin-top:10px}
@@ -379,7 +379,7 @@ footer a{text-decoration:none}
 .sent h2{font-size:28px}
 
 /* pages simples : merci, page introuvable, erreur */
-.center-page{min-height:56vh;display:grid;place-items:center;text-align:center;padding:48px 0}
+.center-page{min-height:56vh;display:grid;place-items:center;text-align:center;padding-top:48px;padding-bottom:48px}
 .center-page .box{max-width:480px;display:grid;gap:14px;justify-items:center}
 .center-page h1{font-size:38px}
 .center-page .sub{font-size:17px}
@@ -470,7 +470,7 @@ footer a{text-decoration:none}
  .pp-end{padding-bottom:64px}
  .toast{max-width:420px}
  .consent{left:24px;right:auto;bottom:24px}
- .page{padding:40px 0 72px}
+ .page{padding-top:40px;padding-bottom:72px}
  .page-head h1{font-size:52px}
  .about{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}
  .cols2{grid-template-columns:1fr 1fr;gap:30px}

@@ -5,7 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import Icon from './Icon'
 import { useCart, lineKey, MAX_QTY } from '@/context/CartContext'
-import { FORMATS } from '@/data/products'
+import { FORMATS, showsWood } from '@/data/products'
+import { woodFromLabel } from '@/data/site'
 import { AOV_MIN_ITEMS, aovPercent } from '@/lib/aov'
 import { cartTotals, startCheckout } from '@/lib/checkout'
 import { eur } from '@/lib/format'
@@ -46,10 +47,13 @@ export function CartLines({ onNavigate, big = false }: { onNavigate?: () => void
       {items.map((l) => {
         const k = lineKey(l)
         const p = l.product
+        // Photo de la ligne : celle du cadre choisi quand le studio l'a
+        const w = woodFromLabel(l.frameColor)
+        const img = w === 'naturel' && showsWood(p, 'naturel') && p.gallery?.naturel?.[0] ? p.gallery.naturel[0] : p.cover
         return (
           <div className="line" key={k}>
             <div className="lim">
-              <Image src={p.cover} alt="" fill sizes={big ? '90px' : '72px'} />
+              <Image src={img} alt="" fill sizes={big ? '90px' : '72px'} />
             </div>
             <div>
               <h3>
@@ -58,7 +62,9 @@ export function CartLines({ onNavigate, big = false }: { onNavigate?: () => void
                 </Link>
               </h3>
               <small>
-                {l.isLot ? 'Lot de 3 · ' : ''}Cadre {l.frameColor.toLowerCase()} · {FORMATS[l.format]}
+                {p.isBundle && p.bundleSize
+                  ? `Cadres ${l.frameColor.toLowerCase()} · ${p.bundleSize} × ${FORMATS[l.format]}`
+                  : `${l.isLot ? 'Lot de 3 · ' : ''}Cadre ${l.frameColor.toLowerCase()} · ${FORMATS[l.format]}`}
               </small>
               <div className="qty">
                 <button type="button" data-cq="-1" aria-label={`Retirer un ${p.name}`} onClick={() => updateQuantity(k, l.quantity - 1)}>

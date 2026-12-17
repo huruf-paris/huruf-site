@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, memo, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Icon from '../Icon'
 
@@ -15,6 +15,16 @@ import Icon from '../Icon'
  */
 const VIDEO_HTML =
   '<video id="heroFilm" muted autoplay loop playsinline preload="auto" aria-label="Film : le tableau Hubb dans son cadre noyer, un buffet arrive et le décor se pose"><source src="/films/accueil.mp4" type="video/mp4"></video>'
+
+/**
+ * Boîte de la vidéo, à part et figée : quand le bouton pause change d'icône,
+ * React ne doit pas réécrire la vidéo (sinon elle repartirait du début).
+ */
+const VideoBox = memo(
+  forwardRef<HTMLDivElement>(function VideoBox(_props, ref) {
+    return <div className="vwrap" ref={ref} dangerouslySetInnerHTML={{ __html: VIDEO_HTML }} />
+  })
+)
 
 export default function HeroFilm() {
   const box = useRef<HTMLDivElement>(null)
@@ -60,7 +70,7 @@ export default function HeroFilm() {
   return (
     <div className="hero-film">
       <Image src="/films/accueil.webp" alt="" fill priority sizes="(max-width: 899px) 100vw, 560px" />
-      <div className="vwrap" ref={box} dangerouslySetInnerHTML={{ __html: VIDEO_HTML }} />
+      <VideoBox ref={box} />
       <button
         className="pausebtn"
         type="button"
