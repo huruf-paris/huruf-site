@@ -10,7 +10,7 @@ import {
   type Product,
 } from '@/data/products'
 import { OFFER, offerAt, priceNow } from '@/lib/aov'
-import { fitSentences, offerTerms } from '@/lib/productLd'
+import { crumbs, fitSentences, offerTerms } from '@/lib/productLd'
 import { pageMeta, SITE_URL, SITE_NAME } from '@/lib/seo'
 import { plain } from '@/lib/format'
 import ProductPageClient from './ProductPageClient'
@@ -100,9 +100,11 @@ export default async function ProductPage({ params }: PageProps) {
     },
   }
 
+  const path = crumbs({ name: 'Tableaux encadrés', path: '/boutique' }, product)
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, path]) }} />
       <ProductPageClient product={product} related={relatedProducts(product)} />
     </>
   )

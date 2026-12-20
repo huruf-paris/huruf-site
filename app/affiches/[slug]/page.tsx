@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PAPER, getAffiche, postersOf, shownAffiches, startPrice } from '@/data/affiches'
+import { PAPER, getAffiche, postersOf, selection, shownAffiches, startPrice } from '@/data/affiches'
 import { FORMATS, formatsOf, hrefOf, priceOf, type Product } from '@/data/products'
 import { eur, plain } from '@/lib/format'
-import { fitSentences, offerTerms } from '@/lib/productLd'
+import { crumbs, fitSentences, offerTerms } from '@/lib/productLd'
 import { pageMeta, SITE_NAME, SITE_URL } from '@/lib/seo'
 import AffichePageClient from './AffichePageClient'
 
@@ -31,10 +31,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   })
 }
 
-/** « Complétez votre mur » : les autres affiches, ou les autres lots, la même famille d'abord */
+/**
+ * « Complétez votre mur » : les autres affiches, ou les autres lots, la même famille d'abord. On part de celles
+ * qui suivent dans la page des affiches : chaque fiche en montre d'autres, et aucune n'est oubliée.
+ */
 function around(p: Product): Product[] {
   const same = (x: Product) => x.poster?.family === p.poster?.family
-  const list = shownAffiches().filter((x) => x.id !== p.id && Boolean(x.isBundle) === Boolean(p.isBundle))
+  const all = selection()
+  const at = all.findIndex((x) => x.id === p.id)
+  const list = [...all.slice(at + 1), ...all.slice(0, at)].filter((x) => Boolean(x.isBundle) === Boolean(p.isBundle))
   return [...list.filter(same), ...list.filter((x) => !same(x))].slice(0, 8)
 }
 
@@ -68,9 +73,11 @@ export default async function AffichePage({ params }: PageProps) {
     })),
   }
 
+  const path = crumbs({ name: 'Affiches sans cadre', path: '/affiches' }, p)
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, path]) }} />
       <AffichePageClient product={p} parts={postersOf(p)} related={around(p)} />
     </>
   )

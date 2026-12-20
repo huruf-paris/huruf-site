@@ -1,3 +1,4 @@
+import { getAffiche } from './affiches'
 import { priceOf, products, type Product, type Wood } from './products'
 import { getPair, photosOf, type ReadyPair } from './pairs'
 import { nextMoment, orderLine } from './moments'
@@ -21,6 +22,8 @@ export interface Idea {
   /** Un duo (data/pairs.ts) ou un article du catalogue */
   pair?: string
   product?: string
+  /** Les affiches sans cadre de la même idée : un simple lien sous le tableau, jamais mélangées avec lui */
+  posters?: string[]
   /** Moments de l'année (data/moments.ts) : la date limite pour commander s'affiche, puis s'efface d'elle-même */
   moments?: string[]
 }
@@ -44,6 +47,7 @@ const IDEAS: Idea[] = [
     line: 'Merci, pour la patience et l’amour.',
     text: 'On les remercie rarement avec des mots. Chukr, Sabr et Hubb : la gratitude, la patience et l’amour, en trois tableaux assortis pour le mur du salon.',
     product: 'trio-chukr-sabr-hubb',
+    posters: ['alhamdulillah', 'doua'],
   },
   {
     id: 'mariage',
@@ -52,6 +56,7 @@ const IDEAS: Idea[] = [
     line: 'L’amour, et la patience.',
     text: 'Hubb, l’amour, et Sabr, la patience. Les deux mots que l’on souhaite à ceux qui commencent une vie ensemble.',
     pair: 'hubb-sabr',
+    posters: ['waw', 'duo-hubb-rahma'],
   },
   {
     id: 'naissance',
@@ -60,6 +65,7 @@ const IDEAS: Idea[] = [
     line: 'L’amour et le rêve, dans sa chambre.',
     text: 'Les petits vêtements ne vont plus au bout de trois mois. Hubb, l’amour, et Hulm, le rêve, restent au mur de la chambre.',
     pair: 'hubb-hulm',
+    posters: ['nour'],
   },
   {
     id: 'maison',
@@ -68,6 +74,7 @@ const IDEAS: Idea[] = [
     line: 'La paix, dès la porte d’entrée.',
     text: 'Des cartons dans le couloir et des murs encore vides. Salam, la paix, est le premier mot que l’on se dit en ouvrant la porte.',
     product: 'salam',
+    posters: ['darna', 'ahlan-wa-sahlan'],
   },
   {
     id: 'ramadan-aid',
@@ -76,6 +83,7 @@ const IDEAS: Idea[] = [
     line: 'Le mur du salon, prêt à recevoir.',
     text: 'On prépare la maison, la table, les proches arrivent. Bismillah, Subhanallah et Allahu Akbar : trois tableaux aux tons d’aquarelle, déjà assortis.',
     product: 'trio-aquarelle',
+    posters: ['ramadan', 'alhamdulillah-nuit'],
     moments: ['ramadan', 'aid'],
   },
   {
@@ -85,6 +93,7 @@ const IDEAS: Idea[] = [
     line: 'Sabr, quand on ne sait pas quoi dire.',
     text: 'Une maladie, un deuil, une longue attente : on ne trouve pas toujours les mots. Sabr veut dire la patience. L’offrir, c’est dire que l’on est là.',
     product: 'sabr',
+    posters: ['yusr', 'hasbunallah'],
   },
   {
     id: 'omra',
@@ -93,6 +102,7 @@ const IDEAS: Idea[] = [
     line: 'Les mots du voyage, à la maison.',
     text: 'On accueille un proche qui rentre de La Mecque, de la Omra ou du Hajj. Allahu Akbar, « Dieu est le plus grand » : des mots répétés là-bas, à garder ici sous les yeux.',
     product: 'allah-akbar-dore',
+    posters: ['makkah'],
   },
   {
     id: 'etudes',
@@ -101,10 +111,12 @@ const IDEAS: Idea[] = [
     line: 'La patience et le rêve, face au bureau.',
     text: 'Sabr, la patience, pour les soirs de révision. Hulm, le rêve, pour se souvenir pourquoi.',
     pair: 'sabr-hulm',
+    posters: ['tawfiq', 'kun-fayakun'],
   },
 ]
 
-export interface ReadyIdea extends Idea {
+export interface ReadyIdea extends Omit<Idea, 'posters'> {
+  posters: Product[]
   products: Product[]
   /** Noms des tableaux : « Hubb et Sabr » */
   names: string
@@ -120,14 +132,15 @@ export interface ReadyIdea extends Idea {
 const ready = (idea: Idea, day: string, now: number): ReadyIdea | undefined => {
   const moment = idea.moments && nextMoment(idea.moments, day)
   const order = moment && orderLine(moment)
+  const posters = (idea.posters ?? []).flatMap((slug) => getAffiche(slug) ?? [])
   if (idea.pair) {
     const duo = getPair(idea.pair, now)
-    return duo && { ...idea, order, duo, products: duo.products, names: duo.products.map((p) => p.name).join(' et '), price: duo.price, was: duo.was, pieces: duo.pieces }
+    return duo && { ...idea, posters, order, duo, products: duo.products, names: duo.products.map((p) => p.name).join(' et '), price: duo.price, was: duo.was, pieces: duo.pieces }
   }
   const p = products.find((x) => x.id === idea.product && !x.outOfStock)
   if (!p) return undefined
   const { now: price, was } = priceNow(priceOf(p, now), now)
-  return { ...idea, order, products: [p], names: p.name, price, was, pieces: p.bundleSize ?? 1 }
+  return { ...idea, posters, order, products: [p], names: p.name, price, was, pieces: p.bundleSize ?? 1 }
 }
 
 /** Les idées dont les tableaux sont en stock, la saison d'abord. */

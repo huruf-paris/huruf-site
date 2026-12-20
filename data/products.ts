@@ -29,6 +29,8 @@ export type FilmKey = 'accueil' | 'montage' | 'journee' | 'trio' | 'tournante'
 /** Ce qu'une affiche sans cadre a en plus (data/affiches.ts) */
 export interface PosterInfo {
   family: 'mots' | 'versets' | 'verger'
+  /** Image qui n'est pas entièrement dessinée par nous : la fiche dit d'où elle vient (data/affiches.ts, ORIGINS) */
+  origin?: 'fruits' | 'tissus'
   /** Titre de l'explication, sur la fiche */
   look: string
   /** Ce que raconte le dessin, en deux ou trois phrases */

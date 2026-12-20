@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import Link from 'next/link'
 import { useNow } from './NowProvider'
 import AddButton from './AddButton'
 import Photos from './Photos'
 import Price, { Cut } from './Price'
 import WoodPicker from './WoodPicker'
-import { priceOf, showsWood, type Wood } from '@/data/products'
+import { hrefOf, priceOf, showsWood, type Wood } from '@/data/products'
 import { SHIP_ZONE, WOODS } from '@/data/site'
 import { ideaPhotos, type ReadyIdea } from '@/data/ideas'
 import { perPiece } from '@/data/pairs'
@@ -65,6 +65,19 @@ export default function GiftSection({ idea, priority = false }: { idea: ReadyIde
             </Link>
           ))}
         </p>
+        {idea.posters.length > 0 && (
+          <p className="gift-posters">
+            En affiche, sans cadre&nbsp;:{' '}
+            {idea.posters.map((p, i) => (
+              <Fragment key={p.id}>
+                {i > 0 && ', '}
+                <Link className="lnk" href={hrefOf(p)}>
+                  {p.name}
+                </Link>
+              </Fragment>
+            ))}
+          </p>
+        )}
       </div>
     </section>
   )

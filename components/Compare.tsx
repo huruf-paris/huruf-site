@@ -1,4 +1,5 @@
 import Icon from './Icon'
+import { ORIGINS } from '@/data/affiches'
 import type { PosterInfo } from '@/data/products'
 import { SHIP_ZONE } from '@/data/site'
 
@@ -12,11 +13,11 @@ const ROWS: [string, string, string][] = [
 ]
 
 /**
- * Les affiches : pas de comparaison, seulement ce qui est compris. Le verger n'est pas dessiné par nous :
- * ses fruits viennent d'aquarelles du domaine public, et on le dit.
+ * Les affiches : pas de comparaison, seulement ce qui est compris. Les fruits du verger et les tissus
+ * d'Ahlan wa sahlan ne sont pas dessinés par nous : ils viennent du domaine public, et on le dit.
  */
-const posterRows = (family: PosterInfo['family']): [string, string][] => [
-  family === 'verger' ? ['Les fruits', 'aquarelles anciennes'] : ['Le dessin', 'créé chez Hurûf'],
+const posterRows = (origin: PosterInfo['origin']): [string, string][] => [
+  origin ? ORIGINS[origin].row : ['Le dessin', 'créé chez Hurûf'],
   ['Le papier', 'photo 200 g, mat'],
   ['Votre taille', 'son propre fichier'],
   ['Livraison', `offerte ${SHIP_ZONE}`],
@@ -46,7 +47,7 @@ export default function Compare({ poster }: { poster?: PosterInfo }) {
       </thead>
       <tbody>
         {poster
-          ? posterRows(poster.family).map(([what, us]) => (
+          ? posterRows(poster.origin).map(([what, us]) => (
               <tr key={what}>
                 <th scope="row">{what}</th>
                 <Yes>{us}</Yes>

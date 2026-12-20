@@ -1,4 +1,4 @@
-import { PAPER } from '@/data/affiches'
+import { ORIGINS, PAPER } from '@/data/affiches'
 import { SHIP_ZONE } from '@/data/site'
 import type { Product } from '@/data/products'
 
@@ -16,10 +16,7 @@ const posterRows = (p: Product, pieces: number): Row[] => [
   ['Finition', `Mate, sans reflets. Un film protège ${pieces > 1 ? 'les affiches' : 'l’affiche'} des rayures et des frottements.`],
   ['Impression', `Haute définition, ${PAPER.where}`],
   ['Tailles', 'De 21 × 30 à 61 × 91 cm, tailles courantes : un cadre acheté en magasin convient, sans rien découper.'],
-  [
-    'Dessin',
-    `${p.poster?.look}. ${p.poster?.family === 'verger' ? 'Composé chez Hurûf, avec des aquarelles botaniques d’il y a environ un siècle.' : 'Créé chez Hurûf.'}`,
-  ],
+  ['Dessin', `${p.poster?.look}. ${p.poster?.origin ? ORIGINS[p.poster.origin].made : 'Créé chez Hurûf.'}`],
   SHIPPING,
 ]
 

@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
 import { shownAffiches } from '@/data/affiches'
-import { hrefOf, listedProducts } from '@/data/products'
+import { hrefOf, listedProducts, type Product } from '@/data/products'
 import { SITE_URL } from '@/lib/seo'
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -26,8 +26,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/cgv', 0.3, 'yearly'),
   ]
 
+  // Une fiche, avec ses photos : Google Images les trouve plus vite
+  const sheet = (p: Product) => ({
+    ...page(hrefOf(p), 0.85, 'monthly'),
+    images: [...new Set([p.cover, ...p.images])].map((src) => `${SITE_URL}${src}`),
+  })
+
   // Les produits en rupture de stock ne sont pas listés (leur fiche reste accessible)
-  const productPages: MetadataRoute.Sitemap = [...listedProducts(), ...shownAffiches()].map((product) => page(hrefOf(product), 0.85, 'monthly'))
+  const productPages: MetadataRoute.Sitemap = [...listedProducts(), ...shownAffiches()].map(sheet)
 
   return [...staticPages, ...productPages]
 }

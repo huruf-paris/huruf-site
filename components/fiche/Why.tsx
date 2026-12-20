@@ -8,6 +8,7 @@
 import Compare from '../Compare'
 import Price from '../Price'
 import { useNow } from '../NowProvider'
+import { ORIGINS } from '@/data/affiches'
 import type { Product } from '@/data/products'
 import { lastOrderDay, nextMoment } from '@/data/moments'
 import { offerAt } from '@/lib/aov'
@@ -41,11 +42,9 @@ const agree = (text: string, p: Product) => {
 const ours = (p: Product) =>
   !p.poster
     ? 'Tout est compris. Il ne manque qu’un clou.'
-    : p.poster.family !== 'verger'
-      ? 'Le dessin est à nous, du premier point au dernier.'
-      : p.isBundle
-        ? 'Nous les avons composées autour de fruits peints il y a environ un siècle.'
-        : 'Nous l’avons composée autour d’un fruit peint il y a environ un siècle.'
+    : p.poster.origin
+      ? ORIGINS[p.poster.origin][p.isBundle ? 'many' : 'one']
+      : 'Le dessin est à nous, du premier point au dernier.'
 
 export default function Why({ product: p, price, was, later }: Props) {
   const { now } = useNow()

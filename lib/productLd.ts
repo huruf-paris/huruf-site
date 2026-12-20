@@ -1,5 +1,7 @@
+import { hrefOf, type Product } from '@/data/products'
 import { shipRange } from './dates'
-import { SITE_NAME } from './seo'
+import { plain } from './format'
+import { SITE_NAME, SITE_URL } from './seo'
 
 /** Ce que les deux fiches, tableau et affiche, disent à Google de la même façon. */
 
@@ -25,6 +27,18 @@ export function fitSentences(text: string, maxLength: number): string {
   if (colon > 0 && colon < maxLength) return `${text.slice(0, colon).trim()}.`
   return truncateAtWord(text, maxLength)
 }
+
+/** Le fil d'Ariane d'une fiche : « Affiches sans cadre > Nour » (developers.google.com, « breadcrumb », lu le 20/12/2026) */
+export const crumbs = (list: { name: string; path: string }, p: Product) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Accueil', path: '' }, list, { name: plain(p.name), path: hrefOf(p) }].map((x, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: x.name,
+    item: `${SITE_URL}${x.path}`,
+  })),
+})
 
 /** Les conditions de vente dans les données pour Google : état, vendeur, livraison, retour (CGV, §5 et §6) */
 export const offerTerms = (poster = false) => ({

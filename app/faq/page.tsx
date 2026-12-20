@@ -58,7 +58,7 @@ const FAQ: { id: string; title: string; items: QA[] }[] = [
       ],
       [
         'D’où viennent les dessins ?',
-        'Ils sont à nous. Dans chaque mot, ce sont les points des lettres qui font le dessin : un soleil, des gouttes, des fleurs, des graines. Pour les fruits du Coran, les points sont des aquarelles botaniques d’il y a environ un siècle, du domaine public.',
+        'Ils sont à nous : chaque mot a son dessin, fait chez Hurûf. Il y a deux exceptions, écrites sur les fiches. Les fruits du Coran viennent d’aquarelles botaniques d’il y a environ un siècle. Et Ahlan wa sahlan réunit les photos de sept tissus anciens d’un musée. Tous sont dans le domaine public.',
       ],
     ],
   },

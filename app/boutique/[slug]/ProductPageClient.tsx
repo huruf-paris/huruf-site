@@ -124,7 +124,16 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
           Tous les tableaux
         </Link>
         <div className={`pp${tall ? ' tall' : ''}`} data-slug={p.slug}>
-          <Gallery name={p.name} label="Photos du tableau" items={itemsFor(p, galleryWood)} turn={galleryWood} fading={fading} slug={p.slug} outer={galRef} />
+          <Gallery
+            name={p.name}
+            first={`${p.name}, ${p.subtitle}\u00a0: calligraphie arabe encadrée, au mur`}
+            label="Photos du tableau"
+            items={itemsFor(p, galleryWood)}
+            turn={galleryWood}
+            fading={fading}
+            slug={p.slug}
+            outer={galRef}
+          />
 
           <div className="info">
             <div className="ttl">

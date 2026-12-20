@@ -104,6 +104,7 @@ export default function AffichePageClient({ product: p, parts, related }: Props)
         <div className="pp poster" data-slug={p.slug}>
           <Gallery
             name={p.nameFr}
+            first={`${p.nameFr}, ${p.subtitle}\u00a0: calligraphie arabe au mur`}
             label={p.isBundle ? 'Photos des affiches' : 'Photos de l’affiche'}
             note={p.isBundle ? 'Vendues sans cadre' : 'Vendue sans cadre'}
             items={p.images.map((src) => ({ t: 'img', src }))}

@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/seo'
 export const metadata = pageMeta({
   title: 'Affiches de calligraphie arabe sans cadre',
   description: plain(
-    `Nour, Rahma, Sabr, Hubb, Ayat al-Kursi, Makkah : affiches de calligraphie arabe sans cadre, en cinq tailles, dès ${eur(lowestAffiche())}. Duos, trios, lot de 4.`
+    `Alhamdulillah, Ramadan, Ayat al-Kursi, Sabr, Darna : affiches de calligraphie arabe sans cadre, en cinq tailles, dès ${eur(lowestAffiche())}. Duos, trios, lot de 4.`
   ),
   path: '/affiches',
   image: {

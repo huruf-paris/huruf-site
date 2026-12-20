@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import PosterCard from './PosterCard'
+import Rooms from './Rooms'
 import { useNow } from '../NowProvider'
 import Promises from '../Promises'
 import { AFFICHE_FAMILIES, selection, startPrice } from '@/data/affiches'
@@ -49,7 +50,7 @@ export default function AffichesView() {
           <div>
             <h1>Affiches sans cadre</h1>
             <p className="sub" id="shopCount">
-              {total(list)} · cinq tailles · sans cadre
+              {total(list)} · calligraphie arabe · cinq tailles
             </p>
             {family && <p className="sub offer-l">{family.sub}</p>}
           </div>
@@ -78,6 +79,7 @@ export default function AffichesView() {
           Les cadres des photos donnent une idée, ils ne sont pas fournis.
           {offerAt(now) && ' Prix barré d’un lot\u00a0: ses affiches achetées à l’unité.'}
         </p>
+        <Rooms />
         <Promises posters />
       </div>
       <div className="shop-end" />

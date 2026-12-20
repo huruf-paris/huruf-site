@@ -3,8 +3,11 @@ import PosterCard from '../affiches/PosterCard'
 import { getAffiche, lowestAffiche } from '@/data/affiches'
 import { eur } from '@/lib/format'
 
-/** Une affiche de chaque famille, et des lots : on voit tout de suite qu'il y a du choix */
-const PICK = ['nour', 'lot-verger', 'hubb', 'makkah', 'trio-nour-rahma-sabr', 'ayat-al-kursi', 'chukr', 'grenade']
+/** Des styles très différents, et des lots : on voit tout de suite qu'il y a du choix */
+const PICK = [
+  'alhamdulillah', 'nour', 'ramadan', 'ahlan-wa-sahlan', 'trio-nour-rahma-sabr',
+  'kun-fayakun', 'ayat-al-kursi', 'waw', 'lot-verger', 'makkah',
+]
 
 /** Après les tableaux encadrés, l'autre gamme, sans les mélanger : ces affiches existent seulement sans cadre */
 export default function Posters() {

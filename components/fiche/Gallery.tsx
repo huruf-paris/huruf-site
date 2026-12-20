@@ -14,6 +14,8 @@ export type Shot = { t: 'img'; src: string } | { t: 'film'; k: FilmKey }
 interface Props {
   /** Nom du tableau ou de l'affiche */
   name: string
+  /** Ce que montre la première photo, en une phrase : lu à voix haute, et par Google Images */
+  first?: string
   /** « Photos du tableau », « Photos de l'affiche » */
   label: string
   /** Mention posée dans un coin, sur toutes les photos : « Vendue sans cadre » */
@@ -29,7 +31,7 @@ interface Props {
 }
 
 /** Les photos d'une fiche : on glisse au doigt, on touche pour agrandir ; flèches et vignettes sur ordinateur. */
-export default function Gallery({ name, label, note, items, turn = '', fading = false, slug, outer }: Props) {
+export default function Gallery({ name, first, label, note, items, turn = '', fading = false, slug, outer }: Props) {
   const { openZoom, openFilm } = useUI()
   const slidesRef = useRef<HTMLDivElement>(null)
   const thumbsRef = useRef<HTMLDivElement>(null)
@@ -119,7 +121,7 @@ export default function Gallery({ name, label, note, items, turn = '', fading = 
               >
                 <Image
                   src={it.src}
-                  alt={`${name}, photo ${i + 1} sur ${count}`}
+                  alt={i === 0 && first ? first : `${name}, photo ${i + 1} sur ${count}`}
                   fill
                   sizes={SLIDE_SIZES}
                   quality={SLIDE_QUALITY}
