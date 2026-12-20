@@ -7,5 +7,5 @@ export const dynamic = 'force-static'
 export const revalidate = 3600
 
 export async function GET() {
-  return new Response(buildFeed(), { headers: FEED_HEADERS })
+  return new Response(buildFeed('google'), { headers: FEED_HEADERS })
 }

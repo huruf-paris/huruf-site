@@ -27,7 +27,7 @@ export default function Header() {
     ['/boutique', 'Tableaux', onShop],
     ['/boutique/lots', 'Lots', pathname === '/boutique/lots'],
     ['/affiches', 'Affiches sans cadre', pathname.startsWith('/affiches')],
-    ['/idees-cadeaux', 'Idées cadeaux', pathname === '/idees-cadeaux'],
+    ['/idees-cadeaux', 'Idées cadeaux', pathname.startsWith('/idees-cadeaux')],
     ['/#films', 'Films', false],
     ['/faq', 'Questions', pathname === '/faq'],
   ]

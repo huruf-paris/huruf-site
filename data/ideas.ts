@@ -6,8 +6,8 @@ import { priceNow } from '@/lib/aov'
 import { parisDay } from '@/lib/dates'
 
 /**
- * « À qui pensez-vous ? » : on part de la personne et du moment, le tableau vient après. Accueil et page
- * /idees-cadeaux.
+ * « À qui pensez-vous ? » : on part de la personne et du moment, le tableau vient après. Accueil, page
+ * /idees-cadeaux, et une page par idée (ses conseils sont dans data/cadeaux.ts).
  * Les textes ne promettent aucun effet, et ne disent rien de l'emballage.
  */
 export interface Idea {
@@ -153,5 +153,8 @@ export function readyIdeas(now: number): ReadyIdea[] {
 
 export const ideaPhotos = (i: ReadyIdea, wood: Wood) => photosOf(i.duo?.lot ? [i.duo.lot] : i.products, wood)
 
-/** Où mène la carte de l'accueil : la fiche d'un article, ou la section du duo */
-export const ideaHref = (i: ReadyIdea) => (i.duo ? `/idees-cadeaux#${i.id}` : `/boutique/${i.products[0].slug}`)
+/** Où mène la carte de l'accueil : la page de l'idée, avec le tableau, les conseils et les mots pour la carte (data/cadeaux.ts) */
+export const ideaHref = (i: ReadyIdea) => `/idees-cadeaux/${i.id}`
+
+/** Pour passer d'une idée à l'autre */
+export const IDEA_TABS = IDEAS.map(({ id, tab }) => ({ id, tab }))

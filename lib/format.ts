@@ -6,3 +6,11 @@ export const eurShort = (n: number) => (Math.round(n * 100) % 100 === 0 ? `${Mat
 
 /** Textes pour Google et les flux : les espaces insécables du site redeviennent des espaces normales */
 export const plain = (s: string) => s.replace(/\u00a0/g, ' ')
+
+/** Les espaces qui ne se coupent pas, mises d'un coup dans un long texte : « mot », « ? », « : », 30 × 40 cm, 9 mars */
+export const fr = (s: string) =>
+  s
+    .replace(/« /g, '«\u00a0')
+    .replace(/ (?=[»?!:;€%])/g, '\u00a0')
+    .replace(/(\d) (?=×|cm\b|m\b|jours\b|janvier\b|février\b|mars\b|mai\b)/g, '$1\u00a0')
+    .replace(/× (?=\d)/g, '×\u00a0')

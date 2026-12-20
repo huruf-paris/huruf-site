@@ -9,15 +9,18 @@ import Price, { Cut } from './Price'
 import WoodPicker from './WoodPicker'
 import { hrefOf, priceOf, showsWood, type Wood } from '@/data/products'
 import { SHIP_ZONE, WOODS } from '@/data/site'
-import { ideaPhotos, type ReadyIdea } from '@/data/ideas'
+import { ideaHref, ideaPhotos, type ReadyIdea } from '@/data/ideas'
 import { perPiece } from '@/data/pairs'
 import { percentAt } from '@/lib/aov'
 import { eur, eurShort } from '@/lib/format'
 
 const NB = ['', 'Un tableau', 'Deux tableaux', 'Trois tableaux']
 
-/** Une idée cadeau : la situation, le mot, le prix, et l'ajout au panier en un appui. */
-export default function GiftSection({ idea, priority = false }: { idea: ReadyIdea; priority?: boolean }) {
+/**
+ * Une idée cadeau : la situation, le mot, le prix, et l'ajout au panier en un appui. `alone` : sur la page de cette idée,
+ * où la situation est déjà le titre et où les affiches ont leur propre rangée.
+ */
+export default function GiftSection({ idea, priority = false, alone = false }: { idea: ReadyIdea; priority?: boolean; alone?: boolean }) {
   const { now } = useNow()
   const [wood, setWood] = useState<Wood>('noyer')
   const { products, pieces, duo } = idea
@@ -29,10 +32,10 @@ export default function GiftSection({ idea, priority = false }: { idea: ReadyIde
         <Photos srcs={ideaPhotos(idea, wood)} alts={products.map((p) => `${p.name}, calligraphie arabe encadrée`)} sizes="(max-width: 899px) 100vw, 560px" priority={priority} />
       </div>
       <div className="gift-txt">
-        <h2 id={`${idea.id}-t`}>{idea.title}</h2>
+        <h2 id={`${idea.id}-t`}>{alone ? idea.names : idea.title}</h2>
         <p>{idea.text}</p>
         <p className="gift-what">
-          <b>{idea.names}</b>
+          {!alone && <b>{idea.names}</b>}
           <span>
             {NB[pieces]} 30 × 40 cm, {pieces > 1 ? 'cadres inclus' : 'cadre inclus'}, livraison offerte {SHIP_ZONE}
           </span>
@@ -64,8 +67,13 @@ export default function GiftSection({ idea, priority = false }: { idea: ReadyIde
               Voir {p.isBundle ? 'le trio' : p.name}
             </Link>
           ))}
+          {!alone && (
+            <Link className="lnk" href={ideaHref(idea)}>
+              Conseils et mots pour la carte
+            </Link>
+          )}
         </p>
-        {idea.posters.length > 0 && (
+        {!alone && idea.posters.length > 0 && (
           <p className="gift-posters">
             En affiche, sans cadre&nbsp;:{' '}
             {idea.posters.map((p, i) => (

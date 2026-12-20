@@ -44,5 +44,8 @@ export const lastOrderDay = (m: Moment, poster?: unknown) => addDays(orderBefore
 export const nextMoment = (ids: string[], day: string, poster?: unknown): Moment | undefined =>
   MOMENTS.find((m) => ids.includes(m.id) && day >= m.from && day < orderBefore(m, poster))
 
+/** « 25 janvier » : le jour avant lequel il faut commander */
+export const orderDay = (m: Moment, poster?: unknown) => dayText(orderBefore(m, poster))
+
 /** « Pour le début du Ramadan, commandez avant le 25 janvier. » */
-export const orderLine = (m: Moment) => `${m.lead} ${dayText(orderBefore(m))}.`
+export const orderLine = (m: Moment) => `${m.lead} ${orderDay(m)}.`

@@ -1,35 +1,55 @@
 import Link from 'next/link'
-import ProductCard from '@/components/ProductCard'
+import Faq from '@/components/Faq'
 import Promises from '@/components/Promises'
-import { homeProducts, listedProducts } from '@/data/products'
+import WordFinder from '@/components/guide/WordFinder'
+import { fr } from '@/lib/format'
 import { pageMeta } from '@/lib/seo'
 
+/**
+ * On ne fait plus de sur-mesure depuis le 13/12/2026, mais des gens arrivent encore ici depuis Google : on le dit tout de
+ * suite, puis on les aide à trouver leur mot parmi ceux qui existent.
+ */
 export const metadata = pageMeta({
-  title: 'Tableaux sur mesure',
+  title: 'Votre mot en calligraphie arabe, déjà prêt',
   description:
-    'Nous ne faisons plus de tableaux sur mesure. Voici nos tableaux de calligraphie arabe, 30 × 40 cm, cadre en bois inclus et livraison offerte en Europe.',
+    'Vous cherchez une calligraphie arabe personnalisée ? Nous n’en faisons plus, mais votre mot est peut-être déjà prêt : patience, amour, paix, lumière… Tapez-le.',
   path: '/sur-mesure',
 })
 
+const QUESTIONS: [string, string][] = [
+  [
+    'Faites-vous les prénoms en calligraphie arabe ?',
+    'Non, plus maintenant. Mais Nour, Rahma et Tawfiq sont aussi des prénoms, et ces trois mots existent en affiche.',
+  ],
+  ['Puis-je changer la couleur ou la taille d’un modèle ?', 'Les couleurs, non. Les affiches sans cadre existent en cinq tailles, de 21 × 30 à 61 × 91 cm. Les tableaux encadrés font 30 × 40 cm, en noyer ou en bois naturel.'],
+  ['Comment être sûr de l’orthographe en arabe ?', 'Chaque mot est vérifié avant d’être mis en vente. Les versets sont comparés au texte du Coran, lettre par lettre.'],
+]
+
 export default function SurMesurePage() {
-  const extra = listedProducts().filter((p) => p.id === 'salam' || p.id === 'bismillah-dore')
-  const six = [...homeProducts(), ...extra].slice(0, 6)
   return (
-    <div className="wrap page">
+    <div className="wrap page guide">
       <div className="page-head">
-        <h1>Tableaux sur mesure</h1>
-        <p className="sub">Nous ne faisons plus de sur-mesure. Voici nos tableaux, cadre inclus.</p>
+        <h1>Le mot que vous cherchez</h1>
+        <p className="sub">{fr('Nous ne faisons plus de sur-mesure. Mais votre mot est peut-être déjà prêt : tapez-le.')}</p>
       </div>
-      <div className="grid" style={{ marginTop: 22 }}>
-        {six.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
-      <div className="more">
-        <Link className="btn ghost" href="/boutique">
-          Voir tous les tableaux
-        </Link>
-      </div>
+      <WordFinder />
+      <section className="sec tight" aria-labelledby="questionsT">
+        <div className="sec-head">
+          <h2 id="questionsT">Questions</h2>
+        </div>
+        <Faq items={QUESTIONS.map(([q, a]) => [fr(q), fr(a)])} />
+        <p className="page-links">
+          <Link className="lnk" href="/idees-cadeaux">
+            Choisir selon la personne
+          </Link>
+          <Link className="lnk" href="/boutique">
+            Tous les tableaux encadrés
+          </Link>
+          <Link className="lnk" href="/affiches">
+            Toutes les affiches sans cadre
+          </Link>
+        </p>
+      </section>
       <Promises />
     </div>
   )

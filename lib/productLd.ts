@@ -1,7 +1,9 @@
-import { hrefOf, type Product } from '@/data/products'
+import { PAPER } from '@/data/affiches'
+import { COLORS } from '@/data/mots'
+import { FORMATS, formatsOf, hrefOf, priceOf, type Product } from '@/data/products'
 import { shipRange } from './dates'
 import { plain } from './format'
-import { SITE_NAME, SITE_URL } from './seo'
+import { SITE_NAME, SITE_URL, trail } from './seo'
 
 /** Ce que les deux fiches, tableau et affiche, disent à Google de la même façon. */
 
@@ -28,17 +30,8 @@ export function fitSentences(text: string, maxLength: number): string {
   return truncateAtWord(text, maxLength)
 }
 
-/** Le fil d'Ariane d'une fiche : « Affiches sans cadre > Nour » (developers.google.com, « breadcrumb », lu le 20/12/2026) */
-export const crumbs = (list: { name: string; path: string }, p: Product) => ({
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [{ name: 'Accueil', path: '' }, list, { name: plain(p.name), path: hrefOf(p) }].map((x, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    name: x.name,
-    item: `${SITE_URL}${x.path}`,
-  })),
-})
+/** Le fil d'Ariane d'une fiche : « Affiches sans cadre > Nour » */
+export const crumbs = (list: { name: string; path: string }, p: Product) => trail(list, { name: plain(p.name), path: hrefOf(p) })
 
 /** Les conditions de vente dans les données pour Google : état, vendeur, livraison, retour (CGV, §5 et §6) */
 export const offerTerms = (poster = false) => ({
@@ -74,3 +67,53 @@ export const offerTerms = (poster = false) => ({
     returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
   },
 })
+
+/** Le nom d'une affiche pour Google : « Affiche Nour, la lumière », « Duo d'affiches : Hubb · Rahma » */
+export const posterName = (p: Product) =>
+  plain(p.isBundle ? p.nameFr : `${p.nameFr}, ${p.subtitle.charAt(0).toLowerCase()}${p.subtitle.slice(1)}`)
+
+/**
+ * Une affiche pour Google : le même dessin en cinq tailles, chacune avec son prix et son adresse
+ * (developers.google.com, « product variants », lu le 20/12/2026). Ni note ni avis : ceux de la boutique parlent
+ * des tableaux encadrés.
+ */
+export const posterLd = (p: Product, now: number) => {
+  const name = posterName(p)
+  const description = plain(
+    `${p.description} ${p.isBundle ? `${p.bundleSize} affiches livrées` : 'Affiche livrée'} sans cadre, sur papier photo mat 200 g, impression haute définition ${PAPER.where}.`
+  )
+  const url = `${SITE_URL}${hrefOf(p)}`
+  const brand = { '@type': 'Brand', name: SITE_NAME }
+  const colors = COLORS[p.slug]
+  const look = { material: 'Papier photo 200 g, finition mate', ...(colors && { color: colors.join(', ') }) }
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProductGroup',
+    name,
+    description,
+    url,
+    brand,
+    productGroupID: p.id,
+    variesBy: ['https://schema.org/size'],
+    image: p.images.map((src) => `${SITE_URL}${src}`),
+    ...look,
+    hasVariant: formatsOf(p).map((f) => ({
+      '@type': 'Product',
+      name: `${name}, ${FORMATS[f]}`,
+      description,
+      sku: `${p.id}-${f}`,
+      size: FORMATS[f],
+      ...look,
+      brand,
+      image: [`${SITE_URL}${p.cover}`, `${SITE_URL}/images/flux/${p.slug}.jpg`],
+      offers: {
+        '@type': 'Offer',
+        url: `${url}/${f}`,
+        priceCurrency: 'EUR',
+        price: priceOf(p, now, f).toFixed(2),
+        availability: 'https://schema.org/InStock',
+        ...offerTerms(true),
+      },
+    })),
+  }
+}

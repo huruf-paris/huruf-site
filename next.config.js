@@ -56,6 +56,11 @@ const nextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      {
+        // Les feuilles du calendrier à colorier : leur page de référence, pour Google (developers.google.com, « canonical », en-tête HTTP)
+        source: '/telechargements/:fichier*',
+        headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/calendrier-ramadan>; rel="canonical"' }],
+      },
     ]
   },
 }

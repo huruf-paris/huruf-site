@@ -13,6 +13,7 @@ import Words from '@/components/home/Words'
 import EmptyWall from '@/components/home/EmptyWall'
 import FromPrice from '@/components/home/FromPrice'
 import LastCall from '@/components/home/LastCall'
+import FreeCalendar from '@/components/home/FreeCalendar'
 import Posters from '@/components/home/Posters'
 import Compare from '@/components/Compare'
 import { homeFamilies, listedProducts } from '@/data/products'
@@ -128,6 +129,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <FreeCalendar />
 
       {/* L'autre gamme, après tout ce qui parle des tableaux encadrés */}
       <Posters />

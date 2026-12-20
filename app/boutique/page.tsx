@@ -1,13 +1,19 @@
 import ShopView from '@/components/ShopView'
+import { PaintingsGuide } from '@/components/guide/ShopGuide'
 import { pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
-  title: 'Tous les tableaux de calligraphie arabe',
+  title: 'Tableaux islam avec cadre, calligraphie arabe',
   description:
-    'Sabr, Hubb, Salam, Bismillah, Subhanallah, Allahu Akbar : tableaux de calligraphie arabe 30 × 40 cm, cadre en bois inclus. Livraison offerte en Europe.',
+    'Tableaux islam pour le salon, l’entrée ou la chambre : Sabr, Salam, Bismillah, Allahu Akbar en calligraphie arabe, cadre en bois inclus. Livraison offerte en Europe.',
   path: '/boutique',
 })
 
 export default function BoutiquePage() {
-  return <ShopView initial="tous" />
+  return (
+    <>
+      <ShopView initial="tous" />
+      <PaintingsGuide />
+    </>
+  )
 }

@@ -28,13 +28,36 @@ export default function Footer() {
                   <Link href="/boutique/lots">Lots de tableaux</Link>
                 </li>
                 <li>
-                  <Link href="/idees-cadeaux">Idées cadeaux</Link>
+                  <Link href="/sur-mesure">Trouver un mot</Link>
                 </li>
                 <li>
                   <Link href="/#films">Nos films</Link>
                 </li>
                 <li>
                   <Link href="/a-propos">À propos</Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h2>Idées</h2>
+              <ul>
+                <li>
+                  <Link href="/idees-cadeaux">Idées cadeaux</Link>
+                </li>
+                <li>
+                  <Link href="/idees-cadeaux/mariage">Cadeau de mariage</Link>
+                </li>
+                <li>
+                  <Link href="/idees-cadeaux/naissance">Cadeau de naissance</Link>
+                </li>
+                <li>
+                  <Link href="/idees-cadeaux/ramadan-aid">Cadeau pour l’Aïd</Link>
+                </li>
+                <li>
+                  <Link href="/decoration-ramadan">Décoration Ramadan</Link>
+                </li>
+                <li>
+                  <Link href="/calendrier-ramadan">Calendrier à colorier, gratuit</Link>
                 </li>
               </ul>
             </div>

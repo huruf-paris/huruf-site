@@ -1,12 +1,13 @@
 import AffichesView from '@/components/affiches/AffichesView'
+import { PostersGuide } from '@/components/guide/ShopGuide'
 import { getAffiche, lowestAffiche } from '@/data/affiches'
 import { eur, plain } from '@/lib/format'
 import { pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
-  title: 'Affiches de calligraphie arabe sans cadre',
+  title: 'Affiches islam en calligraphie arabe, sans cadre',
   description: plain(
-    `Alhamdulillah, Ramadan, Ayat al-Kursi, Sabr, Darna : affiches de calligraphie arabe sans cadre, en cinq tailles, dès ${eur(lowestAffiche())}. Duos, trios, lot de 4.`
+    `Affiches islam de la taille A4 au 50 × 70 et au 61 × 91 cm : Alhamdulillah, Ramadan, Ayat al-Kursi, Sabr, Nour. Sans cadre, dès ${eur(lowestAffiche())}. Duos et trios.`
   ),
   path: '/affiches',
   image: {
@@ -18,5 +19,10 @@ export const metadata = pageMeta({
 })
 
 export default function AffichesPage() {
-  return <AffichesView />
+  return (
+    <>
+      <AffichesView />
+      <PostersGuide />
+    </>
+  )
 }

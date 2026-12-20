@@ -53,29 +53,17 @@ const arabic = localFont({
   adjustFontFallback: 'Times New Roman',
 })
 
+const TITLE = 'Hurûf Paris : tableaux et affiches de calligraphie arabe'
 const DESCRIPTION =
-  'Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre en bois, teinte noyer ou naturelle. Dès 34,99 €, livraison offerte en Europe.'
+  'Tableaux islam en calligraphie arabe, livrés dans leur cadre en bois, et affiches sans cadre en cinq tailles. Dès 17,99 €, livraison offerte en Europe.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Hurûf Paris : tableaux de calligraphie arabe encadrés',
+    default: TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: DESCRIPTION,
-  keywords: [
-    'calligraphie arabe',
-    'tableau calligraphie arabe',
-    'tableau arabe encadré',
-    'décoration islamique',
-    'cadeau musulman',
-    'tableau islamique',
-    'tableau Salam',
-    'tableau Sabr',
-    'tableau Hubb',
-    'tableau Bismillah',
-    'tableau Subhanallah',
-  ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -87,7 +75,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
-    title: 'Hurûf Paris : tableaux de calligraphie arabe encadrés',
+    title: TITLE,
     description: DESCRIPTION,
     locale: 'fr_FR',
     type: 'website',
@@ -97,7 +85,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hurûf Paris : tableaux de calligraphie arabe encadrés',
+    title: TITLE,
     description: DESCRIPTION,
     images: [DEFAULT_OG_IMAGE.url],
   },
@@ -140,7 +128,7 @@ const organizationSchema = {
   name: SITE_NAME,
   url: SITE_URL,
   logo: `${SITE_URL}/images/logo.png`,
-  description: 'Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre en bois.',
+  description: 'Boutique en ligne de calligraphie arabe : tableaux de 30 × 40 cm livrés dans leur cadre en bois, et affiches sans cadre en cinq tailles.',
   address: {
     '@type': 'PostalAddress',
     streetAddress: '60 Rue François Ier',

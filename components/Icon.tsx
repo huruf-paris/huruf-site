@@ -85,6 +85,24 @@ const PATHS = {
       <path d="M4 7l8 6 8-6" />
     </>
   ),
+  share: (
+    <>
+      <path d="M12 14.5V4M8 7.5l4-4 4 4" />
+      <path d="M8 10.5H6v9.5h12v-9.5h-2" />
+    </>
+  ),
+  down: (
+    <>
+      <path d="M12 4v10.5M8 11l4 4 4-4" />
+      <path d="M5 19.5h14" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.8" cy="10.8" r="6.3" />
+      <path d="M15.5 15.5 20 20" />
+    </>
+  ),
 } as const
 
 export type IconName = keyof typeof PATHS

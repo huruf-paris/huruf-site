@@ -24,6 +24,7 @@ import BuyButton from '@/components/fiche/BuyButton'
 import Gallery, { type Shot } from '@/components/fiche/Gallery'
 import Deadline from '@/components/fiche/Deadline'
 import Details from '@/components/fiche/Details'
+import ForWhom from '@/components/fiche/ForWhom'
 import Tiles from '@/components/fiche/Tiles'
 import { optionsOf } from '@/components/fiche/options'
 import { useStickyBuy } from '@/components/fiche/useStickyBuy'
@@ -231,18 +232,7 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
           </>
         )}
 
-        {p.gift && p.place && (
-          <dl className="forwho">
-            <div>
-              <dt>À offrir</dt>
-              <dd>{p.gift}</dd>
-            </div>
-            <div>
-              <dt>Sa place</dt>
-              <dd>{p.place}</dd>
-            </div>
-          </dl>
-        )}
+        <ForWhom product={p} />
 
         <section className="sec">
           <div className="sec-head">

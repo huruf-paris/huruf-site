@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -23,8 +23,15 @@ export default function ContactForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ resolver: zodResolver(schema) })
+
+  // Une page peut proposer le sujet : /contact?sujet=… (components/guide/WordFinder.tsx)
+  useEffect(() => {
+    const sujet = new URLSearchParams(window.location.search).get('sujet')
+    if (sujet) setValue('sujet', sujet.slice(0, 200))
+  }, [setValue])
 
   const onSubmit = async (data: FormData) => {
     setSubmitError('')

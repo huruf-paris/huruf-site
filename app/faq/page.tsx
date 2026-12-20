@@ -88,7 +88,7 @@ const FAQ: { id: string; title: string; items: QA[] }[] = [
       ],
       [
         'Est-il possible de commander un tableau personnalisé ?',
-        'Nous ne réalisons plus de créations sur mesure. Tous les mots disponibles sont dans la boutique.',
+        'Nous ne réalisons plus de créations sur mesure. Tous nos mots sont réunis dans la page « Trouver un mot », en bas du site : tapez le vôtre, vous verrez tout de suite s’il existe.',
       ],
     ],
   },

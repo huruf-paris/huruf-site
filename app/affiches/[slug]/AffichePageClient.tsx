@@ -21,6 +21,7 @@ import BuyButton from '@/components/fiche/BuyButton'
 import Chooser from '@/components/fiche/Chooser'
 import Deadline from '@/components/fiche/Deadline'
 import Details from '@/components/fiche/Details'
+import ForWhom from '@/components/fiche/ForWhom'
 import Gallery from '@/components/fiche/Gallery'
 import Scene from '@/components/fiche/Scene'
 import Tiles from '@/components/fiche/Tiles'
@@ -46,13 +47,15 @@ interface Props {
   /** Lot : ses affiches, de gauche à droite */
   parts: Product[]
   related: Product[]
+  /** La taille demandée par l'adresse (/affiches/nour/50x70) : elle passe avant la dernière choisie */
+  size?: Format
 }
 
-export default function AffichePageClient({ product: p, parts, related }: Props) {
+export default function AffichePageClient({ product: p, parts, related, size }: Props) {
   const { now } = useNow()
   const sale = Boolean(offerAt(now))
   const percent = `−${percentAt(now, AOV_MIN_ITEMS, true)}\u00a0%`
-  const [format, setFormat] = useState<Format>(defaultFormat(p))
+  const [format, setFormat] = useState<Format>(size ?? defaultFormat(p))
   const options = useMemo(() => posterOptions(p, now, format), [p, now, format])
   // « Une » d'abord : on ne coche jamais d'avance un choix plus cher que l'affiche que l'on est venu voir
   const [picked, setSel] = useState(0)
@@ -67,11 +70,12 @@ export default function AffichePageClient({ product: p, parts, related }: Props)
 
   useEffect(() => {
     try {
-      setFormat(formatFor(p, sessionStorage.getItem(SIZE_KEY)))
+      if (size) sessionStorage.setItem(SIZE_KEY, size)
+      else setFormat(formatFor(p, sessionStorage.getItem(SIZE_KEY)))
     } catch {
       // stockage bloqué : on garde la taille proposée d'abord
     }
-  }, [p])
+  }, [p, size])
 
   const pick = (f: Format) => {
     setFormat(f)
@@ -84,8 +88,9 @@ export default function AffichePageClient({ product: p, parts, related }: Props)
 
   // Fiche vue (Google Analytics, seulement avec accord)
   useEffect(() => {
-    trackViewItem({ productId: p.id, productName: p.nameFr, format: FORMATS[defaultFormat(p)], price: priceOf(p, Date.now()) })
-  }, [p])
+    const f = size ?? defaultFormat(p)
+    trackViewItem({ productId: p.id, productName: p.nameFr, format: FORMATS[f], price: priceOf(p, Date.now(), f) })
+  }, [p, size])
 
   const deal =
     o.add.length > 1
@@ -183,16 +188,7 @@ export default function AffichePageClient({ product: p, parts, related }: Props)
         <Chooser product={p} options={options} sel={sel} onPick={setSel} variant={variant} hot={sale} />
         <Why product={p} price={options[0].total} was={options[0].was} />
 
-        <dl className="forwho">
-          <div>
-            <dt>À offrir</dt>
-            <dd>{p.gift}</dd>
-          </div>
-          <div>
-            <dt>Sa place</dt>
-            <dd>{p.place}</dd>
-          </div>
-        </dl>
+        <ForWhom product={p} />
 
         {alone.length > 0 && <Row title="Dans ce lot" sub="Chaque affiche se vend aussi seule." list={alone} />}
 

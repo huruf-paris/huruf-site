@@ -1,4 +1,5 @@
 import { ORIGINS, PAPER } from '@/data/affiches'
+import { COLORS, SPELLINGS } from '@/data/mots'
 import { SHIP_ZONE } from '@/data/site'
 import type { Product } from '@/data/products'
 
@@ -10,6 +11,9 @@ type Row = [string, string]
 
 const SHIPPING: Row = ['Livraison', `Offerte ${SHIP_ZONE}`]
 
+/** Chacun écrit le mot à sa façon : on reconnaît la sienne */
+const spelled = (p: Product): Row[] => (SPELLINGS[p.name] ? [['Aussi écrit', SPELLINGS[p.name]]] : [])
+
 const posterRows = (p: Product, pieces: number): Row[] => [
   ['Contenu', `${pieces > 1 ? `${pieces} affiches` : 'Une affiche'}, sans cadre`],
   ['Papier', PAPER.sheet],
@@ -17,6 +21,8 @@ const posterRows = (p: Product, pieces: number): Row[] => [
   ['Impression', `Haute définition, ${PAPER.where}`],
   ['Tailles', 'De 21 × 30 à 61 × 91 cm, tailles courantes : un cadre acheté en magasin convient, sans rien découper.'],
   ['Dessin', `${p.poster?.look}. ${p.poster?.origin ? ORIGINS[p.poster.origin].made : 'Créé chez Hurûf.'}`],
+  ...(COLORS[p.slug] ? [['Couleurs', COLORS[p.slug].join(', ')] as Row] : []),
+  ...spelled(p),
   SHIPPING,
 ]
 
@@ -29,6 +35,7 @@ const paintingRows = (p: Product, pieces: number): Row[] => {
     ['Impression', 'Haute définition, chez un imprimeur professionnel'],
     ...(p.calligraphyDescription && !p.isBundle ? [['Couleurs', p.calligraphyDescription.replace(/\.$/, '')] as Row] : []),
     ['Accrochage', many ? 'Attaches fournies, il ne manque que les clous' : 'Attache fournie, il ne manque qu’un clou'],
+    ...spelled(p),
     SHIPPING,
   ]
 }

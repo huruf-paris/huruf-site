@@ -38,3 +38,15 @@ export function pageMeta(opts: {
     },
   }
 }
+
+/** Le fil d'Ariane lu par Google : « Accueil > Idées cadeaux > Mariage » (developers.google.com, « breadcrumb », lu le 20/12/2026) */
+export const trail = (...steps: { name: string; path: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Accueil', path: '' }, ...steps].map((x, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: x.name,
+    item: `${SITE_URL}${x.path}`,
+  })),
+})

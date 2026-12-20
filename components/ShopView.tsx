@@ -40,9 +40,9 @@ export default function ShopView({ initial }: { initial: Filter }) {
       <div className="wrap">
         <div className="shop-top">
           <div>
-            <h1>{initial === 'lot' ? 'Les lots' : 'Tous les tableaux'}</h1>
+            <h1>{initial === 'lot' ? 'Les lots' : 'Tableaux islamiques'}</h1>
             <p className="sub" id="shopCount">
-              {nb(list.length, cur)} · 30 × 40 cm · cadre inclus
+              {nb(list.length, cur)} · calligraphie arabe · cadre inclus
             </p>
             {/* Pendant une offre, le bandeau du haut le dit déjà */}
             {cur === 'lot' && !offerAt(now) && (
