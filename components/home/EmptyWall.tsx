@@ -18,23 +18,27 @@ export default function EmptyWall() {
   const { now: price, was } = priceNow(priceOf(trio, now), now)
   return (
     <section className="lots" id="remise" data-item aria-labelledby="murT">
-      <Link className="lots-img" href={`/boutique/${trio.slug}`} tabIndex={-1} aria-hidden="true">
-        <Image src={trio.cover} alt="" fill sizes="(max-width: 899px) 100vw, 50vw" />
-      </Link>
-      <div className="lots-txt">
-        <h2 id="murT">Le mur est vide depuis des mois ?</h2>
-        <p>Trois tableaux assortis, une seule commande, et c’est fait.</p>
-        <p className="lots-p">
-          <Price now={price} was={was} />
-          <Cut now={price} was={was} />
-          <small>{eurShort(perPiece(price, 3))} le tableau, cadres compris</small>
-        </p>
-        <AddButton className="btn" products={[trio]} list="Mur vide" data-add-wall>
-          Ajouter les trois
-        </AddButton>
-        <Link className="lnk" href="/boutique/lots">
-          Voir tous les lots
+      <div className="lots-in">
+        <Link className="lots-img" href={`/boutique/${trio.slug}`} tabIndex={-1} aria-hidden="true">
+          <Image src={trio.cover} alt="" fill sizes="(max-width: 899px) 100vw, 552px" />
         </Link>
+        <div className="lots-txt">
+          <h2 id="murT">Le mur est vide depuis des mois ?</h2>
+          <p>Trois tableaux assortis, une seule commande, et c’est fait.</p>
+          <p className="lots-p">
+            <Price now={price} was={was} />
+            <Cut now={price} was={was} />
+            <small>{eurShort(perPiece(price, 3))} le tableau, cadres compris</small>
+          </p>
+          <div className="lots-go">
+            <AddButton className="btn" products={[trio]} list="Mur vide" data-add-wall>
+              Ajouter les trois
+            </AddButton>
+            <Link className="lnk" href="/boutique/lots">
+              Voir tous les lots
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   )
