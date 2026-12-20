@@ -18,12 +18,19 @@ declare global {
 export const GA_ID = 'G-DEXY3DE20Q'
 
 /**
+ * Stripe renvoie vers « commande confirmée » avec le numéro du paiement dans l'adresse. La page l'enlève tout de
+ * suite, puis prévient ici (app/commande-confirmee/page.tsx) : tant qu'il y est, rien n'est mesuré.
+ */
+export const CLEAN_EVENT = 'huruf:adresse'
+export const canMeasure = () => getConsent() === 'granted' && !window.location.search.includes('session_id=')
+
+/**
  * Prépare gtag (file d'attente) une seule fois, après accord.
  * Le script de Google, chargé ensuite, lit cette file dans l'ordre.
  */
 export function initGtag() {
   if (typeof window === 'undefined' || window.__hurufGa) return
-  if (getConsent() !== 'granted') return
+  if (!canMeasure()) return
   window.dataLayer = window.dataLayer || []
   window.gtag = function gtag() {
     // gtag attend l'objet `arguments` lui-même, pas un tableau
@@ -42,7 +49,7 @@ export function initGtag() {
 }
 
 function sendEvent(eventName: string, params: Record<string, unknown>) {
-  if (typeof window === 'undefined' || getConsent() !== 'granted') return
+  if (typeof window === 'undefined' || !canMeasure()) return
   initGtag()
   window.gtag?.('event', eventName, params)
 }
@@ -56,12 +63,12 @@ export interface TrackedItem {
   format: string
   price: number
   quantity: number
-  isLot?: boolean
   frameColor?: string
+  /** D'où vient l'ajout : « Duo fiche », « Panier », « Idées cadeaux »… (pour savoir ce qui fait vendre) */
+  list?: string
 }
 
-const variantOf = (i: TrackedItem) =>
-  `${i.format}${i.isLot ? ' · Lot de 3' : ''}${i.frameColor ? ` · ${i.frameColor}` : ''}`
+const variantOf = (i: TrackedItem) => `${i.format}${i.frameColor ? ` · ${i.frameColor}` : ''}`
 
 const toGaItem = (i: TrackedItem) => ({
   item_id: i.productId,
@@ -70,6 +77,7 @@ const toGaItem = (i: TrackedItem) => ({
   item_variant: variantOf(i),
   price: fmt(i.price),
   quantity: i.quantity,
+  ...(i.list ? { item_list_name: i.list } : {}),
 })
 
 /** view_item : un client voit une fiche produit */

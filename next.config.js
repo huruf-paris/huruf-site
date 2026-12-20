@@ -1,75 +1,53 @@
 /** @type {import('next').NextConfig} */
 
+const dev = process.env.NODE_ENV === 'development'
+
 const securityHeaders = [
   // Force HTTPS pendant 2 ans
-  {
-    key: 'Strict-Transport-Security',
-    value: 'max-age=63072000; includeSubDomains; preload',
-  },
-  // Empêche le clickjacking (iframe malveillante)
-  {
-    key: 'X-Frame-Options',
-    value: 'SAMEORIGIN',
-  },
-  // Empêche le sniffing de type MIME
-  {
-    key: 'X-Content-Type-Options',
-    value: 'nosniff',
-  },
-  // Contrôle les informations envoyées au referrer
-  {
-    key: 'Referrer-Policy',
-    value: 'strict-origin-when-cross-origin',
-  },
-  // Désactive les fonctionnalités navigateur inutiles
-  {
-    key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://js.stripe.com")',
-  },
-  // Précharge DNS pour la performance
-  {
-    key: 'X-DNS-Prefetch-Control',
-    value: 'on',
-  },
-  // Content Security Policy — autorise uniquement les ressources connues
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+  // Personne ne peut afficher le site à l'intérieur du sien
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  // Le navigateur ne devine pas le type d'un fichier
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  // Les autres sites ne reçoivent que le nom du site, jamais la page
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // Le site ne demande rien de tout ça
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+  { key: 'X-DNS-Prefetch-Control', value: 'on' },
+  // Seules sources acceptées : le site lui-même, et Google Analytics (chargé seulement après accord).
+  // Le paiement se fait sur la page de Stripe, rien de Stripe n'est chargé ici.
   {
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
-      // Scripts : Next.js nécessite unsafe-inline/eval + Stripe JS
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://checkout.stripe.com https://www.googletagmanager.com https://www.google-analytics.com",
-      // Styles : Tailwind + Framer Motion inline + Google Fonts
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      // Images : local + Unsplash + Google Analytics + Pinterest
-      "img-src 'self' data: blob: https://images.unsplash.com https://www.google-analytics.com https://www.googletagmanager.com https://i.pinimg.com https://media.canva.com",
-      // Polices Google Fonts
-      "font-src 'self' https://fonts.gstatic.com",
-      // Connexions API autorisées
-      "connect-src 'self' https://api.stripe.com https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com",
-      // Iframes Stripe (3DS, checkout)
-      "frame-src https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com",
-      // Interdit les plugins Flash/Java
+      // Next.js écrit de petits scripts dans la page ; « eval » ne sert qu'en développement
+      `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com",
+      "font-src 'self'",
+      "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com",
+      "frame-src 'none'",
+      "frame-ancestors 'self'",
       "object-src 'none'",
-      // Empêche l'injection de base href
       "base-uri 'self'",
-      // Les formulaires ne peuvent soumettre qu'au site lui-même
-      "form-action 'self' https://checkout.stripe.com",
+      "form-action 'self'",
     ].join('; '),
   },
 ]
 
 const nextConfig = {
+  // Ne dit pas avec quoi le site est fait
+  poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [390, 430, 640, 750, 828, 1080, 1200, 1920],
+    // Les seules qualités acceptées : cartes 75, photos des fiches 85, photo d'accueil 92
+    qualities: [75, 85, 92],
     minimumCacheTTL: 31536000,
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        pathname: '/**',
-      },
-    ],
+  },
+  // Le premier tableau Allahu Akbar, remplacé par deux éditions : Google garde encore sa vieille adresse
+  async redirects() {
+    return [{ source: '/boutique/allahu-akbar-grandeur', destination: '/boutique/allahu-akbar-fond-dore', permanent: true }]
   },
   async headers() {
     return [

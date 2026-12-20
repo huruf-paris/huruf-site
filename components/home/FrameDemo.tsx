@@ -6,7 +6,10 @@ import type { Wood } from '@/data/products'
 import { WOODS, WOOD_KEYS } from '@/data/site'
 import { MOTION, reducedMotion } from '@/lib/motion'
 
-/** « Le cadre est inclus » : une seule démonstration quand on arrive dessus, ensuite on touche. */
+/**
+ * « Le cadre est inclus » : une seule démonstration quand on arrive dessus, ensuite on touche.
+ * Les deux photos d'origine de Salam (salam-1 et salam-2), coupées au même endroit : seul le bois change.
+ */
 export default function FrameDemo() {
   const [wood, setWood] = useState<Wood>('noyer')
   const stage = useRef<HTMLDivElement>(null)
@@ -46,16 +49,16 @@ export default function FrameDemo() {
       <div className="stage-band">
         <div className="stage" id="stage" ref={stage}>
           <Image
-            src="/images/studio/f/sabr-noyer-3.webp"
-            alt="Sabr dans le cadre noyer"
+            src="/images/products/cadre-noyer.webp"
+            alt="Salam dans le cadre noyer"
             data-w="noyer"
             className={wood === 'noyer' ? undefined : 'off'}
             fill
             sizes="(max-width: 899px) 64vw, 340px"
           />
           <Image
-            src="/images/studio/f/sabr-naturel-3.webp"
-            alt="Sabr dans le cadre bois naturel"
+            src="/images/products/cadre-naturel.webp"
+            alt="Salam dans le cadre bois naturel"
             data-w="naturel"
             className={wood === 'naturel' ? undefined : 'off'}
             fill

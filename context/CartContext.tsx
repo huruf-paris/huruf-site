@@ -1,17 +1,16 @@
 'use client'
 
 import React, { createContext, useContext, useReducer, useCallback, useEffect, useMemo } from 'react'
-import { DEFAULT_FORMAT, isValidFormat, products, type Format, type Product } from '@/data/products'
-import { WOODS } from '@/data/site'
+import { findProduct } from '@/data/catalog'
+import { formatFor, priceOf, type Format, type Product } from '@/data/products'
+import { NO_FRAME, WOODS } from '@/data/site'
 
 export interface CartItem {
   product: Product
   format: Format
-  /** Ancien « lot de 3 du même tableau » : plus proposé, gardé pour les anciens paniers */
-  isLot: boolean
   quantity: number
   unitPrice: number
-  /** Teinte du cadre telle qu'elle part dans la commande : « Noyer » ou « Bois naturel » */
+  /** Teinte du cadre telle qu'elle part dans la commande : « Noyer », « Bois naturel », ou « Sans cadre » pour une affiche */
   frameColor: string
 }
 
@@ -19,8 +18,8 @@ export interface CartItem {
 export const MAX_QTY = 10
 
 /** Une ligne = un tableau + un format + une teinte de cadre */
-export const lineKey = (i: Pick<CartItem, 'format' | 'isLot' | 'frameColor'> & { product: { id: string } }) =>
-  `${i.product.id}-${i.format}-${i.isLot}-${i.frameColor}`
+export const lineKey = (i: Pick<CartItem, 'format' | 'frameColor'> & { product: { id: string } }) =>
+  `${i.product.id}-${i.format}-${i.frameColor}`
 
 interface CartState {
   items: CartItem[]
@@ -77,17 +76,14 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
 
 const CART_STORAGE_KEY = 'huruf_cart'
 
-/** Prix du catalogue (le paiement le recalcule de toute façon côté serveur). */
-const catalogPrice = (product: Product, isLot: boolean) =>
-  isLot ? product.prices[DEFAULT_FORMAT].lot3 : product.prices[DEFAULT_FORMAT].single
-
 /**
  * Remet d'aplomb un panier sauvegardé :
  * - produit retiré ou en rupture de stock : la ligne est écartée (le paiement la refuserait) ;
- * - ancien format (40x60, 50x70) : rattaché au 30 × 40 cm ;
+ * - format qui ne se vend pas pour ce produit (anciens tableaux 40x60, 50x70, affiches 30x40) : rattaché au format proposé d'abord ;
  * - anciennes teintes de cadre (noir, doré, blanc) : remplacées par le noyer,
- *   la teinte par défaut, qui s'affiche dans le panier avant le paiement ;
- * - prix : celui du catalogue actuel ;
+ *   la teinte par défaut, qui s'affiche dans le panier avant le paiement ; une affiche reste sans cadre ;
+ * - ancien « lot de 3 du même tableau », plus vendu : trois tableaux ;
+ * - prix : celui du catalogue actuel (le paiement le recalcule de toute façon) ;
  * - lignes identiques : quantités additionnées (10 au plus).
  */
 function migrateSavedItems(saved: unknown[]): CartItem[] {
@@ -95,20 +91,20 @@ function migrateSavedItems(saved: unknown[]): CartItem[] {
 
   for (const entry of saved) {
     if (typeof entry !== 'object' || entry === null) continue
-    const item = entry as Partial<CartItem> & { product?: { id?: string } }
+    const item = entry as Partial<CartItem> & { product?: { id?: string }; isLot?: boolean }
 
-    const product = products.find((p) => p.id === item.product?.id)
+    const product = findProduct(item.product?.id)
     if (!product || product.outOfStock) continue
 
-    const isLot = Boolean(item.isLot) && !product.isBundle
-    const quantity = Math.max(1, Math.min(MAX_QTY, Math.round(Number(item.quantity) || 1)))
+    const format = formatFor(product, item.format)
+    const pieces = item.isLot && !product.isBundle ? 3 : 1
+    const quantity = Math.max(1, Math.min(MAX_QTY, Math.round(Number(item.quantity) || 1) * pieces))
     const migrated: CartItem = {
       product,
-      format: isValidFormat(item.format) ? item.format : DEFAULT_FORMAT,
-      isLot,
+      format,
       quantity,
-      unitPrice: catalogPrice(product, isLot),
-      frameColor: item.frameColor === WOODS.naturel.label ? WOODS.naturel.label : WOODS.noyer.label,
+      unitPrice: priceOf(product, Date.now(), format),
+      frameColor: product.poster ? NO_FRAME : item.frameColor === WOODS.naturel.label ? WOODS.naturel.label : WOODS.noyer.label,
     }
 
     const key = lineKey(migrated)

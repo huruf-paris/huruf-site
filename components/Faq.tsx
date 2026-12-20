@@ -1,6 +1,6 @@
 import Icon from './Icon'
 
-/** Questions en accordéon. Les réponses sont toujours dans la page (lisibles par Google et ChatGPT). */
+/** Questions en accordéon. Les réponses sont toujours dans la page (lisibles par les moteurs de recherche). */
 export default function Faq({ items }: { items: [string, string | string[]][] }) {
   return (
     <div className="faq">

@@ -14,6 +14,7 @@ import CartDrawer from './CartDrawer'
 import type { FilmKey } from '@/data/products'
 import { FILMS, filmPoster, filmSrc } from '@/data/site'
 import { MOTION, reducedMotion } from '@/lib/motion'
+import { SLIDE_QUALITY } from '@/lib/preload'
 
 type Panel = 'menu' | 'cart' | null
 
@@ -46,7 +47,7 @@ export default function UIProvider({ children }: { children: React.ReactNode }) 
   const [toastState, setToastState] = useState<{ text: string; on: boolean; top: number }>({ text: '', on: false, top: 72 })
   const [bump, setBump] = useState(0)
   const opener = useRef<HTMLElement | null>(null)
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>()
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const anyOpen = panel !== null || film !== null || zoom !== null
 
@@ -238,7 +239,7 @@ function Zoom({ src, alt, onClose }: { src: string; alt: string; onClose: () => 
   const lastTap = useRef(0)
   const sc = useRef<HTMLDivElement>(null)
   // Grande version (jusqu'à 1920 px de large) préparée par Next.js
-  const { props } = getImageProps({ src, alt, fill: true, sizes: '(max-width: 899px) 230vw, 1600px', quality: 85 })
+  const { props } = getImageProps({ src, alt, fill: true, sizes: '(max-width: 899px) 230vw, 1600px', quality: SLIDE_QUALITY })
   const { style: _style, fill: _fill, ...imgProps } = props as typeof props & { fill?: unknown }
   void _style
   void _fill

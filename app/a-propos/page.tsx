@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { CONTACT_EMAIL } from '@/data/site'
+import { SHIP_SENTENCE } from '@/lib/dates'
 import { pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
   title: 'À propos',
   description:
-    'Hurûf veut dire « lettres » en arabe. Des tableaux de calligraphie arabe, 30 × 40 cm, cadre en bois inclus, imprimés chez un imprimeur professionnel. Livraison offerte.',
+    'Hurûf veut dire « lettres » en arabe. Des tableaux de calligraphie arabe de 30 × 40 cm, livrés dans leur cadre en bois. Livraison offerte en Europe.',
   path: '/a-propos',
 })
 
@@ -16,27 +17,27 @@ export default function AProposPage() {
     <div className="wrap page">
       <div className="page-head">
         <h1>À propos</h1>
-        <p className="sub">Hurûf veut dire « lettres » en arabe.</p>
+        <p className="sub">Hurûf veut dire « lettres » en arabe.</p>
       </div>
 
       <div className="about">
         <div className="prose">
           <h2>Des mots en calligraphie arabe</h2>
           <p>
-            Hurûf Paris vend des tableaux de calligraphie arabe pour la maison. Chaque tableau porte un mot ou une expression : Sabr, la
+            Hurûf Paris vend des tableaux de calligraphie arabe pour la maison. Chaque tableau porte un mot ou une expression : Sabr, la
             patience. Hubb, l’amour. Salam, la paix. Chaque fiche donne le mot en arabe, sa transcription et son sens.
           </p>
 
           <h2>Le tableau</h2>
           <p>
-            Format 30 × 40 cm, cadre en bois inclus, en noyer ou en bois naturel. Le tableau est imprimé en haute
+            Format 30 × 40 cm, cadre en bois inclus, en noyer ou en bois naturel. Le tableau est imprimé en haute
             définition chez un imprimeur professionnel, puis mis dans son cadre. Il arrive prêt à accrocher.
           </p>
 
           <h2>Livraison et retour</h2>
           <p>
-            Expédition sous 3 à 5 jours ouvrés. Livraison offerte en France, en Belgique, en Suisse, au Luxembourg et à
-            Monaco. Vous avez 14 jours après la réception pour nous retourner un tableau.
+            {SHIP_SENTENCE} La livraison est offerte en Europe. Vous avez 14 jours après la réception pour nous retourner
+            votre commande.
           </p>
 
           <h2>Nous écrire</h2>
@@ -53,8 +54,8 @@ export default function AProposPage() {
         </div>
         <div className="about-fig">
           <Image
-            src="/images/studio/s/hulm-matin.webp"
-            alt="Le tableau Hulm dans son cadre en bois naturel"
+            src="/images/products/hulm.png"
+            alt="Le tableau Hulm dans son cadre en bois"
             fill
             sizes="(max-width: 899px) 100vw, 480px"
           />

@@ -1,13 +1,17 @@
+import { Fragment } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Alegreya_Sans, Amiri } from 'next/font/google'
 import '@/styles/globals.css'
 import { CartProvider } from '@/context/CartContext'
+import NowProvider from '@/components/NowProvider'
+import TopBand from '@/components/TopBand'
 import UIProvider from '@/components/UIProvider'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import PageTransitions from '@/components/PageTransitions'
 import CookieBanner from '@/components/CookieBanner'
 import Analytics from '@/components/Analytics'
+import Compteur from '@/components/Compteur'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo'
 import { SOCIALS, CONTACT_EMAIL } from '@/data/site'
 
@@ -46,7 +50,7 @@ const arabic = Amiri({
 })
 
 const DESCRIPTION =
-  'Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre en bois, teinte noyer ou naturelle. Dès 34,99 €, livraison offerte.'
+  'Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre en bois, teinte noyer ou naturelle. Dès 34,99 €, livraison offerte en Europe.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -113,6 +117,12 @@ export const metadata: Metadata = {
   },
 }
 
+/**
+ * Le site est refait au plus toutes les heures : les offres datées et les moments de l'année restent
+ * justes dans le HTML, même pour Google. Dans le navigateur, components/NowProvider.tsx corrige à la minute.
+ */
+export const revalidate = 3600
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -151,17 +161,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#main">
           Aller au contenu
         </a>
-        <div className="bar-top">Livraison offerte · Retour sous 14 jours</div>
-        <CartProvider>
-          <UIProvider>
-            <Header />
-            <main id="main">{children}</main>
-            <Footer />
-            <CookieBanner />
-            <PageTransitions />
-          </UIProvider>
-        </CartProvider>
+        <NowProvider builtAt={Date.now()}>
+          <TopBand />
+          <CartProvider>
+            <UIProvider>
+              <CookieBanner />
+              <Header />
+              <main id="main">
+                {/* Ce Fragment nommé est utile : sans lui, si le code de app/error.tsx arrive un peu après le reste, React
+                    perd sa place dans <main> et refait toute la page (erreur 418, React 19 livré avec Next 15.5). */}
+                <Fragment key="page">{children}</Fragment>
+              </main>
+              <Footer />
+              <PageTransitions />
+            </UIProvider>
+          </CartProvider>
+        </NowProvider>
         <Analytics />
+        <Compteur />
       </body>
     </html>
   )

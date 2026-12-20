@@ -6,8 +6,8 @@
  * Imports relatifs (pas « @/ ») : ce fichier est aussi compilé seul pour
  * tester les mails hors de Next.
  */
-import { DEFAULT_FORMAT, FORMATS, showsWood, type Format, type Product, type Wood } from '../data/products'
-import { WOODS } from '../data/site'
+import { FORMATS, defaultFormat, showsWood, type Format, type Product, type Wood } from '../data/products'
+import { NO_FRAME, WOODS } from '../data/site'
 import { SITE_URL } from './seo'
 
 /**
@@ -20,12 +20,17 @@ export const woodOf = (frameColor: unknown): Wood => (frameColor === WOODS.natur
 /** « Noyer » ou « Bois naturel » : le nom du bois tel qu'il part dans la commande. */
 export const woodLabel = (wood: Wood) => WOODS[wood].label
 
+/** Le cadre d'un article tel qu'il part dans la commande : le bois, ou « Sans cadre » pour une affiche. */
+export const frameLabel = (p: Product, wood: Wood) => (p.poster ? NO_FRAME : woodLabel(wood))
+
 /**
  * Nom de l'article sur la page de paiement et dans les mails, sans tiret long :
  * « Hubb · L’amour », « Trio Chukr · Sabr · Hubb »,
- * « Trio Bismillah · Subhanallah · Allahu Akbar, édition dorée ».
+ * « Trio Bismillah · Subhanallah · Allahu Akbar, édition dorée »,
+ * « Affiche Nour · La lumière », « Lot de 3 affiches : Nour · Rahma · Sabr ».
  */
 export function orderName(p: Product): string {
+  if (p.poster) return p.isBundle ? p.nameFr : `${p.nameFr} · ${p.subtitle}`
   if (!p.isBundle) return `${p.name} · ${p.subtitle}`
   // Les lots dont le nom liste déjà les mots : on ajoute seulement l'édition
   if (p.name.includes('·')) return /^Édition/.test(p.subtitle) ? `${p.name}, ${p.subtitle.toLowerCase()}` : p.name
@@ -34,25 +39,27 @@ export function orderName(p: Product): string {
 
 /**
  * Ligne sous le nom : le bois choisi d'abord, puis le format.
- * « Cadre noyer · 30 × 40 cm », « Cadres bois naturel · 3 tableaux 30 × 40 cm ».
+ * « Cadre noyer · 30 × 40 cm », « Cadres bois naturel · 3 tableaux 30 × 40 cm »,
+ * « Sans cadre · 50 × 70 cm », « Sans cadre · 3 affiches 50 × 70 cm ».
  */
-export function orderDetail(p: Product, wood: Wood, isLot = false, format: Format = DEFAULT_FORMAT): string {
+export function orderDetail(p: Product, wood: Wood, format: Format = defaultFormat(p)): string {
   const bois = woodLabel(wood).toLowerCase()
   const size = FORMATS[format]
+  if (p.poster) return `${NO_FRAME} · ${p.bundleSize ? `${p.bundleSize} affiches ` : ''}${size}`
   if (p.isBundle && p.bundleSize) return `Cadres ${bois} · ${p.bundleSize} tableaux ${size}`
-  // Ancien « lot de 3 du même tableau » : plus proposé, encore accepté pour les anciens paniers
-  if (isLot) return `Lot de 3 · Cadres ${bois} · ${size}`
   return `Cadre ${bois} · ${size}`
 }
 
 /**
- * Image de l'article sur la page de paiement : le rendu du studio dans le bois
- * choisi quand il existe, sinon la photo principale du tableau.
- * Copies JPEG dans public/images/stripe (refaites par `node scripts/stripe-images.mjs`
- * après un ajout de tableau ou de rendu) : le format le plus sûr pour Stripe.
+ * Image de l'article sur la page de paiement : la photo dans le bois choisi quand elle existe, sinon la
+ * photo principale. Copies JPEG dans public/images/stripe (refaites par `node scripts/stripe-images.mjs`
+ * après un ajout) : le format le plus sûr pour Stripe.
  */
 export const stripeImagePath = (p: Product, wood: Wood) =>
   `/images/stripe/${showsWood(p, wood) ? `${p.id}-${wood}` : p.id}.jpg`
+
+/** Référence courte d'une commande, la même dans les mails et dans Google Analytics : la fin du numéro de Stripe */
+export const orderRef = (sessionId: string) => sessionId.slice(-12).toUpperCase()
 
 /** Adresse complète (https, site en ligne) : Stripe va chercher l'image lui-même. */
 export const stripeImageUrl = (p: Product, wood: Wood) => `${SITE_URL}${stripeImagePath(p, wood)}`

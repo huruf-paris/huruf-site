@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const SITE_URL = 'https://www.huruf-paris.fr'
 export const SITE_NAME = 'Hurûf Paris'
-export const DEFAULT_OG_IMAGE = { url: '/og-image.jpg', width: 1200, height: 630, alt: 'Trois tableaux de calligraphie arabe Hurûf : Sabr et Hubb en cadre noyer, Hulm en bois naturel' }
+export const DEFAULT_OG_IMAGE = { url: '/og-image.jpg', width: 1200, height: 630, alt: 'Trois tableaux de calligraphie arabe encadrés Hurûf : Sabr, Hubb et Hulm' }
 
 /**
  * Métadonnées d'une page : titre, description, adresse canonique et image de

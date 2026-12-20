@@ -6,8 +6,10 @@ import Icon from './Icon'
 import { MENU_KEYS } from '@/data/site'
 
 const LINKS: [string, string][] = [
-  ['/boutique', 'Tous les tableaux'],
-  ['/boutique/lots', 'Les lots'],
+  ['/boutique', 'Tableaux encadrés'],
+  ['/affiches', 'Affiches sans cadre'],
+  ['/boutique/lots', 'Lots de tableaux'],
+  ['/idees-cadeaux', 'Idées cadeaux'],
   ['/#films', 'Nos films'],
   ['/faq', 'Questions'],
 ]
@@ -17,7 +19,7 @@ export default function MenuDrawer({ open, onClose }: { open: boolean; onClose: 
     <aside className={`drawer left${open ? ' on' : ''}`} id="menu" aria-label="Menu" aria-hidden={!open}>
       <div className="d-head">
         <Link className="logo" href="/" onClick={onClose} aria-label="Hurûf, accueil">
-          <Image src="/images/logo-mot.png" alt="Hurûf" width={342} height={90} />
+          <Image src="/images/logo-nom.png" alt="Hurûf" width={360} height={107} />
         </Link>
         <button className="icon-btn" type="button" data-close aria-label="Fermer le menu" onClick={onClose}>
           <Icon name="close" />

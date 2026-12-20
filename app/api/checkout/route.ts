@@ -1,40 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { rateLimit } from '@/lib/rateLimit'
-import { products, FORMATS, type Format, type Product, type Wood } from '@/data/products'
-import { aovDiscountActive, aovPercent } from '@/lib/aov'
-import { orderDetail, orderName, stripeImageUrl, woodLabel, woodOf } from '@/lib/order'
+import { findProduct } from '@/data/catalog'
+import { SHIP_COUNTRIES } from '@/data/site'
+import { FORMATS, formatsOf, priceOf, type Format, type Product, type Wood } from '@/data/products'
+import { couponAt, type Coupon } from '@/lib/aov'
+import { shipDays } from '@/lib/dates'
+import { frameLabel, orderDetail, orderName, stripeImageUrl, woodOf } from '@/lib/order'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2024-06-20',
 })
 
-const VALID_FORMATS = Object.keys(FORMATS) as Format[]
-
-/** Pays de livraison acceptés (les mêmes que la FAQ et les CGV). */
-const COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] = [
-  'FR',
-  'BE',
-  'CH',
-  'LU',
-  'MC',
-]
+/** Pays de livraison acceptés : ceux que le site affiche (data/site.ts), les mêmes que la FAQ et les CGV. */
+const COUNTRIES = Object.keys(SHIP_COUNTRIES) as (keyof typeof SHIP_COUNTRIES)[]
 
 /**
- * Coupon Stripe réutilisable pour la remise multi-tableaux.
- * On le récupère s'il existe déjà, sinon on le crée une seule fois.
+ * Coupon Stripe de la remise automatique (voir lib/aov.ts). Un seul taux : un coupon réutilisable, un par
+ * taux et par offre ; on le récupère s'il existe déjà, sinon on le crée une seule fois. Deux taux
+ * (tableaux en offre et affiches dans le même panier) : un montant, valable une fois, pour cette commande.
  */
-async function getAovCoupon(): Promise<string> {
-  const id = `AOV${aovPercent()}`
+async function ensureCoupon(c: Coupon): Promise<string> {
+  if ('amountCents' in c) {
+    const once = await stripe.coupons.create({
+      amount_off: c.amountCents,
+      currency: 'eur',
+      duration: 'once',
+      max_redemptions: 1,
+      redeem_by: Math.floor(Date.now() / 1000) + 24 * 60 * 60,
+      name: c.name,
+    })
+    return once.id
+  }
+  const { id, percent, name } = c
   try {
     await stripe.coupons.retrieve(id)
   } catch {
-    await stripe.coupons.create({
-      id,
-      percent_off: aovPercent(),
-      duration: 'once',
-      name: `Remise multi-tableaux -${aovPercent()}%`,
-    })
+    await stripe.coupons.create({ id, percent_off: percent, duration: 'once', name })
   }
   return id
 }
@@ -44,14 +46,13 @@ class CartError extends Error {}
 
 /**
  * Article résolu côté serveur. Le prix N'EST JAMAIS lu depuis le client :
- * on identifie le produit par son `id` + `format` + `isLot`, puis on
- * recalcule le prix depuis le catalogue (data/products.ts). Cela empêche
+ * on identifie le produit par son `id` et son `format`, puis on
+ * recalcule le prix depuis le catalogue (data/catalog.ts). Cela empêche
  * toute manipulation du montant payé depuis le navigateur.
  */
 interface ResolvedItem {
   product: Product
   format: Format
-  isLot: boolean
   quantity: number
   unitPrice: number
   wood: Wood
@@ -70,20 +71,20 @@ function resolveItems(raw: unknown): ResolvedItem[] {
     const i = entry as Record<string, unknown>
 
     // ── Produit (identifié par id, jamais par le prix client) ──
-    const product = typeof i.id === 'string' ? products.find((p) => p.id === i.id) : undefined
+    const product = findProduct(i.id)
     if (!product) throw new CartError("Un article du panier n'existe plus. Retirez-le pour continuer.")
     if (product.outOfStock) {
       throw new CartError(`${product.name} est épuisé pour le moment. Retirez-le du panier pour continuer.`)
     }
 
     // ── Format ──
-    if (typeof i.format !== 'string' || !VALID_FORMATS.includes(i.format as Format)) {
+    const format = formatsOf(product).find((f) => f === i.format)
+    if (!format) {
       throw new CartError(`${product.name} : ce format n'est plus vendu. Retirez-le du panier puis ajoutez-le de nouveau.`)
     }
-    const format = i.format as Format
 
-    // ── Ancien « lot de 3 du même tableau » (anciens paniers seulement ; un lot reste un lot) ──
-    const isLot = Boolean(i.isLot) && !product.isBundle
+    // ── Ancien « lot de 3 du même tableau » : plus vendu. En rechargeant, le panier se met à jour tout seul ──
+    if (i.isLot) throw new CartError('Votre panier a changé depuis votre dernière visite. Rechargez la page pour continuer.')
 
     // ── Quantité ──
     if (typeof i.quantity !== 'number' || i.quantity < 1 || i.quantity > 10 || !Number.isInteger(i.quantity)) {
@@ -91,7 +92,7 @@ function resolveItems(raw: unknown): ResolvedItem[] {
     }
 
     // ── PRIX : recalculé côté serveur depuis le catalogue ──
-    const unitPrice = isLot ? product.prices[format].lot3 : product.prices[format].single
+    const unitPrice = priceOf(product, Date.now(), format)
     if (typeof unitPrice !== 'number' || unitPrice <= 0) {
       throw new CartError(`${product.name} n'a pas de prix pour le moment. Retirez-le du panier pour continuer.`)
     }
@@ -99,11 +100,11 @@ function resolveItems(raw: unknown): ResolvedItem[] {
     return {
       product,
       format,
-      isLot,
       quantity: i.quantity,
       unitPrice,
       // Bois du cadre : « Noyer » ou « Bois naturel ». Les anciens cadres (noir, doré, blanc)
       // deviennent le noyer, comme dans le panier ; le client le voit avant de payer.
+      // Une affiche n'a pas de cadre : ce choix ne compte pas (frameLabel, orderDetail).
       wood: woodOf(i.frameColor),
     }
   })
@@ -113,8 +114,9 @@ function resolveItems(raw: unknown): ResolvedItem[] {
 const summaryOf = (items: ResolvedItem[]) =>
   items
     .map((i) => {
-      const cadre = `${i.product.isBundle || i.isLot ? 'cadres' : 'cadre'} ${woodLabel(i.wood).toLowerCase()}`
-      return `${orderName(i.product)}${i.isLot ? ', lot de 3' : ''}, ${cadre} ×${i.quantity}`
+      const frame = frameLabel(i.product, i.wood).toLowerCase()
+      const cadre = i.product.poster ? `${frame}, ${FORMATS[i.format]}` : `${i.product.isBundle ? 'cadres' : 'cadre'} ${frame}`
+      return `${orderName(i.product)}, ${cadre} ×${i.quantity}`
     })
     .join(' ; ')
     .slice(0, 480)
@@ -164,15 +166,14 @@ export async function POST(req: NextRequest) {
         product_data: {
           // « Hubb · L’amour », puis « Cadre noyer · 30 × 40 cm » (pas de tiret long, pas d'emoji)
           name: orderName(item.product),
-          description: orderDetail(item.product, item.wood, item.isLot, item.format),
-          // Rendu du studio dans le bois choisi s'il existe, sinon la photo principale (JPEG, https)
+          description: orderDetail(item.product, item.wood, item.format),
+          // La photo principale (JPEG, https)
           images: [stripeImageUrl(item.product, item.wood)],
           // Lu par le webhook pour les mails de commande
           metadata: {
             product_id: item.product.id,
-            bois: woodLabel(item.wood),
+            bois: frameLabel(item.product, item.wood),
             format: item.format,
-            isLot: String(item.isLot),
           },
         },
         unit_amount: Math.round(item.unitPrice * 100),
@@ -180,8 +181,7 @@ export async function POST(req: NextRequest) {
       quantity: item.quantity,
     }))
 
-    // ── Remise automatique multi-tableaux (nb d'articles calculé serveur) ──
-    const totalQty = items.reduce((sum, item) => sum + item.quantity, 0)
+    // ── Remise automatique (nombre d'articles compté ici, jamais lu du client) ──
     const summary = summaryOf(items)
 
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
@@ -192,23 +192,26 @@ export async function POST(req: NextRequest) {
       shipping_address_collection: {
         allowed_countries: COUNTRIES,
       },
-      // Téléphone demandé pour la livraison (il figure dans la notification de commande)
+      // Téléphone demandé pour la livraison (il figure dans la notification de commande).
+      // Dire pourquoi : sans explication, une partie des clients abandonne (Baymard, 2025).
       phone_number_collection: { enabled: true },
+      custom_text: {
+        shipping_address: { message: 'Votre numéro de téléphone sert seulement à la livraison, jamais à de la publicité.' },
+      },
       shipping_options: [
         {
           // Pas d'estimation de date : la promesse porte sur l'expédition, pas sur la réception
           shipping_rate_data: {
             type: 'fixed_amount',
             fixed_amount: { amount: 0, currency: 'eur' },
-            display_name: 'Livraison offerte, expédiée sous 3 à 5 jours ouvrés',
+            display_name: `Livraison offerte, expédiée sous ${shipDays(items.some((i) => i.product.poster))}`,
           },
         },
       ],
       success_url: `${siteUrl}/commande-confirmee?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/boutique`,
+      cancel_url: `${siteUrl}/${items.every((i) => i.product.poster) ? 'affiches' : 'boutique'}`,
       metadata: {
         source: 'huruf-site',
-        ip: ip.slice(0, 45), // anonymisé
         articles: summary,
       },
       // Visible dans les paiements du tableau de bord Stripe
@@ -225,12 +228,13 @@ export async function POST(req: NextRequest) {
     // Remise auto si éligible ; sinon champ code promo (HURUF10). Si le coupon
     // échoue, on NE casse PAS le paiement (repli sans remise).
     let discountApplied = false
-    if (aovDiscountActive(totalQty)) {
+    const coupon = couponAt(Date.now(), items)
+    if (coupon) {
       try {
-        sessionParams.discounts = [{ coupon: await getAovCoupon() }]
+        sessionParams.discounts = [{ coupon: await ensureCoupon(coupon) }]
         discountApplied = true
       } catch (couponErr) {
-        console.error('Remise AOV non appliquée:', couponErr)
+        console.error('Remise automatique non appliquée:', couponErr)
       }
     }
     if (!discountApplied) {

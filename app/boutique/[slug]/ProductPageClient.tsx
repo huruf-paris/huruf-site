@@ -1,133 +1,78 @@
 'use client'
 
 /**
- * Fiche produit. Sur téléphone (390 × 664), le premier écran montre sans
- * défiler : la photo, le nom, le sens, le prix avec la remise, le cadre
- * inclus, la livraison, les deux teintes de bois et « Ajouter au panier ».
+ * Fiche produit. Sur téléphone (390 × 664), le premier écran montre sans défiler : la photo, le nom,
+ * le sens, le prix réduit et le prix barré, le cadre inclus, la livraison, un, deux ou trois tableaux,
+ * les deux teintes de bois et le bouton. La photo prend la place qui reste.
+ * Dessous : pourquoi maintenant, les garanties, un avis, les questions ; puis le problème et la réponse,
+ * la vraie taille, la comparaison.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Link from 'next/link'
-import Image from 'next/image'
 import Icon from '@/components/Icon'
 import Reviews from '@/components/Reviews'
 import Faq from '@/components/Faq'
+import Price, { Cut } from '@/components/Price'
 import ProductCard from '@/components/ProductCard'
-import { useUI } from '@/components/UIProvider'
-import { useCart } from '@/context/CartContext'
-import {
-  DEFAULT_FORMAT,
-  FORMATS,
-  galleryOf,
-  isLegacyImage,
-  priceOf,
-  showsWood,
-  type FilmKey,
-  type Product,
-  type Wood,
-} from '@/data/products'
-import { WOODS, WOOD_KEYS, filmPoster } from '@/data/site'
-import { trackAddToCart, trackViewItem } from '@/lib/analytics'
-import { eur } from '@/lib/format'
+import WoodPicker from '@/components/WoodPicker'
+import OfferLine from '@/components/OfferLine'
+import Scene from '@/components/fiche/Scene'
+import Why from '@/components/fiche/Why'
+import Chooser from '@/components/fiche/Chooser'
+import BuyButton from '@/components/fiche/BuyButton'
+import Gallery, { type Shot } from '@/components/fiche/Gallery'
+import Deadline from '@/components/fiche/Deadline'
+import Details from '@/components/fiche/Details'
+import Tiles from '@/components/fiche/Tiles'
+import { optionsOf } from '@/components/fiche/options'
+import { useStickyBuy } from '@/components/fiche/useStickyBuy'
+import { inWood } from '@/components/useAdd'
+import { useNow } from '@/components/NowProvider'
+import { DEFAULT_FORMAT, FORMATS, galleryOf, priceOf, showsWood, type Product, type Wood } from '@/data/products'
+import { REVIEWS, SHIP_ZONE, WOODS } from '@/data/site'
+import { trackViewItem } from '@/lib/analytics'
+import { offerAt } from '@/lib/aov'
+import { dayText, shipDays } from '@/lib/dates'
 import { MOTION, canViewTransition, reducedMotion } from '@/lib/motion'
-import { SLIDE_SIZES, preloadImage } from '@/lib/preload'
+import { SLIDE_QUALITY, SLIDE_SIZES, preloadImage } from '@/lib/preload'
 
-type Item = { t: 'img'; src: string } | { t: 'film'; k: FilmKey }
-
-function itemsFor(p: Product, w: Wood): Item[] {
-  const list: Item[] = galleryOf(p, w).map((src) => ({ t: 'img', src }))
+function itemsFor(p: Product, w: Wood): Shot[] {
+  const list: Shot[] = galleryOf(p, w).map((src) => ({ t: 'img', src }))
   if (p.film) list.splice(Math.min(2, list.length), 0, { t: 'film', k: p.film })
   return list
 }
 
 export default function ProductPageClient({ product: p, related }: { product: Product; related: Product[] }) {
-  const { addItem } = useCart()
-  const { fly, toast, openZoom, openFilm } = useUI()
-  const price = priceOf(p)
-  const lot = p.isBundle && p.bundleSize ? p.bundleSize : 0
+  const { now } = useNow()
+  const price = priceOf(p, now)
+  const offer = offerAt(now)
+  const options = useMemo(() => optionsOf(p, now), [p, now])
+  // « Un » d'abord : on ne coche jamais d'avance un choix plus cher que le tableau que l'on est venu voir
+  const [sel, setSel] = useState(0)
+  const o = options[Math.min(sel, options.length - 1)]
+  const many = o.pieces > 1
+  // Un vrai avis près du bouton : celui du cadeau à une mère pour les mots que l'on offre, sinon celui de Google
+  const quote = REVIEWS.find((r) => (p.moments?.includes('meres') ? /ma mère/.test(r.q) : r.src === 'Google'))
 
   const [wood, setWood] = useState<Wood>('noyer')
   const [galleryWood, setGalleryWood] = useState<Wood>('noyer')
   const [fading, setFading] = useState(false)
-  const [qty, setQty] = useState(1)
-  const [idx, setIdx] = useState(0)
-  const [added, setAdded] = useState(false)
-  const [sticky, setSticky] = useState(false)
 
-  const slidesRef = useRef<HTMLDivElement>(null)
-  const thumbsRef = useRef<HTMLDivElement>(null)
   const buyRef = useRef<HTMLDivElement>(null)
   const galRef = useRef<HTMLDivElement>(null)
   const woodTurn = useRef(0)
-  const swapTimer = useRef<ReturnType<typeof setTimeout>>()
-  const items = itemsFor(p, galleryWood)
-  const count = items.length
+  const swapTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const sticky = useStickyBuy(buyRef, 'chooseBuy')
 
   // Fiche vue (Google Analytics, seulement avec accord)
   useEffect(() => {
     trackViewItem({ productId: p.id, productName: p.nameFr, format: FORMATS[DEFAULT_FORMAT], price })
   }, [p.id, p.nameFr, price])
 
-  /* ── Galerie : glisser, compteur, flèches, vignettes ── */
-  const step = useCallback(() => {
-    const sl = slidesRef.current
-    if (!sl) return 1
-    const c = sl.children
-    return c.length > 1 ? (c[1] as HTMLElement).offsetLeft - (c[0] as HTMLElement).offsetLeft : sl.clientWidth
-  }, [])
-
-  const maxX = () => {
-    const sl = slidesRef.current
-    return sl ? sl.scrollWidth - sl.clientWidth : 0
-  }
-
-  const go = (i: number) => {
-    const sl = slidesRef.current
-    if (!sl) return
-    const n = Math.max(0, Math.min(count - 1, i))
-    setIdx(n)
-    sl.scrollTo({ left: Math.min(n * step(), maxX()), behavior: reducedMotion() ? 'auto' : 'smooth' })
-  }
-
-  useEffect(() => {
-    const sl = slidesRef.current
-    if (!sl) return
-    let raf = 0
-    const onScroll = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const x = sl.scrollLeft
-        const mx = sl.scrollWidth - sl.clientWidth
-        const n = x >= mx - 4 ? sl.children.length - 1 : Math.round(x / step())
-        setIdx(n)
-      })
-    }
-    sl.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      sl.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(raf)
-    }
-  }, [step])
-
-  // Vignettes (ordinateur) : la vignette active reste visible, sans faire défiler la page
-  useEffect(() => {
-    const tc = thumbsRef.current
-    const th = tc?.children[idx] as HTMLElement | undefined
-    if (tc && th && tc.scrollWidth > tc.clientWidth) {
-      tc.scrollTo({ left: th.offsetLeft - (tc.clientWidth - th.offsetWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' })
-    }
-  }, [idx])
-
-  // Nouvelle galerie (autre bois) : on revient à la première photo
-  useEffect(() => {
-    const sl = slidesRef.current
-    if (sl) sl.scrollLeft = 0
-    setIdx(0)
-  }, [galleryWood])
-
   useEffect(() => () => clearTimeout(swapTimer.current), [])
 
-  /* ── Choix du bois : les photos suivent quand le studio a ce cadre ── */
+  /* ── Choix du bois : les photos suivent, si le tableau en a dans ce bois ── */
   const pickWood = (nw: Wood) => {
     if (nw === wood) return
     setWood(nw)
@@ -136,17 +81,11 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
       setGalleryWood(nw)
       return
     }
-    // Fondu enchaîné : les rendus noyer et bois naturel ont le même cadrage, seul le cadre change.
+    // Fondu enchaîné d'un bois à l'autre.
     // On attend la 1re photo du nouveau bois (350 ms au plus), puis la galerie seule passe en fondu.
     if (canViewTransition()) {
       const first = galleryOf(p, nw)[0]
-      const swap = () => {
-        flushSync(() => {
-          setGalleryWood(nw)
-          setIdx(0)
-        })
-        if (slidesRef.current) slidesRef.current.scrollLeft = 0
-      }
+      const swap = () => flushSync(() => setGalleryWood(nw))
       const run = () => {
         if (turn !== woodTurn.current) return
         const g = galRef.current
@@ -163,7 +102,7 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
           swap()
         }
       }
-      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait).then(run)
+      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait, SLIDE_QUALITY).then(run)
       else run()
       return
     }
@@ -175,52 +114,8 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
     }, MOTION.gallerySwap)
   }
 
-  /* ── Ajout au panier ── */
-  const currentImg = () => {
-    const f = slidesRef.current?.children[idx]
-    return (f?.querySelector('img') as HTMLImageElement | null) ?? null
-  }
-
-  const add = () => {
-    if (p.outOfStock) return
-    const frameColor = WOODS[wood].label
-    addItem({ product: p, format: DEFAULT_FORMAT, isLot: false, quantity: qty, unitPrice: price, frameColor })
-    trackAddToCart({
-      productId: p.id,
-      productName: p.nameFr,
-      format: FORMATS[DEFAULT_FORMAT],
-      price,
-      quantity: qty,
-      frameColor,
-    })
-    fly(currentImg())
-    toast(`${p.name} ajouté · cadre ${frameColor.toLowerCase()}`)
-    setAdded(true)
-    setTimeout(() => setAdded(false), MOTION.addedReset)
-  }
-
-  /* ── Barre d'achat en bas : seulement quand le bouton principal est passé, vers le haut ── */
-  useEffect(() => {
-    const el = buyRef.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      (es) => setSticky(!es[0].isIntersecting && es[0].boundingClientRect.top < 70),
-      { rootMargin: '-64px 0px 0px 0px' }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
   const mid = p.name.length > 14
   const tall = p.name.length > 30
-  // « Prêt à accrocher » une seule fois sur la page : dans la ligne du premier écran pour un tableau
-  // seul ; pour un lot, cette ligne passerait sur deux lignes, il va donc dans la liste ci-dessous.
-  const points = [
-    lot ? `${lot} tableaux 30 × 40 cm, cadres inclus` : '30 × 40 cm, cadre inclus',
-    lot ? 'Cadres en bois, teinte noyer ou naturelle, prêts à accrocher' : 'Cadre en bois, teinte noyer ou naturelle',
-    'Impression haute définition chez un imprimeur professionnel',
-  ]
-
   return (
     <div className="view">
       <div className="wrap">
@@ -229,86 +124,7 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
           Tous les tableaux
         </Link>
         <div className={`pp${tall ? ' tall' : ''}`} data-slug={p.slug}>
-          <div className="gal" ref={galRef}>
-            <div className="gal-in">
-              <div
-                className={`slides${fading ? ' fading' : ''}`}
-                id="slides"
-                ref={slidesRef}
-                tabIndex={0}
-                aria-label="Photos du tableau"
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowRight') {
-                    e.preventDefault()
-                    go(idx + 1)
-                  }
-                  if (e.key === 'ArrowLeft') {
-                    e.preventDefault()
-                    go(idx - 1)
-                  }
-                }}
-              >
-                {items.map((it, i) =>
-                  it.t === 'film' ? (
-                    <figure className="slide film" key={`film-${it.k}`}>
-                      <Image
-                        src={filmPoster(it.k)}
-                        alt={`Film du tableau ${p.name}`}
-                        fill
-                        sizes={SLIDE_SIZES}
-                        data-film-open={it.k}
-                        onClick={() => openFilm(it.k, p.slug)}
-                      />
-                      <button className="playbig" type="button" data-film-open={it.k} onClick={() => openFilm(it.k, p.slug)}>
-                        <Icon name="play" />
-                        Regarder le film
-                      </button>
-                    </figure>
-                  ) : (
-                    <figure className={`slide${isLegacyImage(it.src) ? ' legacy' : ''}`} key={`${galleryWood}-${it.src}`}>
-                      <Image
-                        src={it.src}
-                        alt={`${p.name}, photo ${i + 1} sur ${count}`}
-                        fill
-                        sizes={SLIDE_SIZES}
-                        priority={i === 0}
-                        data-zoom={i}
-                        onClick={() => openZoom(it.src, `${p.name}, photo ${i + 1}`)}
-                      />
-                    </figure>
-                  )
-                )}
-              </div>
-              <span className="gcount" id="gcount">
-                {Math.min(idx, count - 1) + 1} / {count}
-              </span>
-              <button className="gnav prev" type="button" data-gal="-1" aria-label="Photo précédente" onClick={() => go(idx - 1)}>
-                <Icon name="left" />
-              </button>
-              <button className="gnav next" type="button" data-gal="1" aria-label="Photo suivante" onClick={() => go(idx + 1)}>
-                <Icon name="right" />
-              </button>
-            </div>
-            <div className="thumbs" id="thumbs" ref={thumbsRef}>
-              {items.map((it, i) => (
-                <button
-                  key={it.t === 'film' ? `t-film-${it.k}` : `t-${galleryWood}-${it.src}`}
-                  type="button"
-                  className={i === idx ? 'on' : undefined}
-                  data-thumb={i}
-                  aria-label={it.t === 'film' ? 'Film' : `Photo ${i + 1}`}
-                  onClick={() => go(i)}
-                >
-                  <Image src={it.t === 'film' ? filmPoster(it.k) : it.src} alt="" fill sizes="64px" />
-                  {it.t === 'film' && (
-                    <span className="pt">
-                      <Icon name="play" />
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Gallery name={p.name} label="Photos du tableau" items={itemsFor(p, galleryWood)} turn={galleryWood} fading={fading} slug={p.slug} outer={galRef} />
 
           <div className="info">
             <div className="ttl">
@@ -319,128 +135,118 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
                 </span>
               )}
             </div>
-            <p className="cap">{p.subtitle}</p>
-            <div className="prow">
-              <p className="pprice">{eur(price)}</p>
-              {p.outOfStock ? <span className="soldout">Épuisé</span> : <span className="deal">−10 % dès 2 articles</span>}
-            </div>
-            <ul className="facts">
-              <li>
-                <Icon name="cadre" />
-                {lot ? `${lot} tableaux 30 × 40 cm · cadres en bois inclus` : '30 × 40 cm · cadre en bois inclus, prêt à accrocher'}
-              </li>
-              <li>
-                <Icon name="truck" />
-                Livraison offerte · expédié sous 3 à 5 jours ouvrés
-              </li>
-            </ul>
-
+            {p.hook ? <p className="hook">{p.hook}</p> : <p className="cap">{p.subtitle}</p>}
             {p.outOfStock ? (
-              <div className="note-box" id="buyMain" ref={buyRef}>
-                <p>{lot ? 'Ce lot est épuisé pour le moment.' : 'Ce tableau est épuisé pour le moment.'}</p>
-                <p style={{ marginTop: 8 }}>
-                  <Link className="lnk" href="/boutique/lots">
-                    Voir les autres lots
-                  </Link>
-                </p>
-              </div>
+              <>
+                <div className="prow">
+                  <Price now={price} was={price} />
+                  <span className="soldout">Épuisé</span>
+                </div>
+                <div className="note-box" id="buyMain" ref={buyRef}>
+                  <p>{p.isBundle ? 'Ce lot est épuisé pour le moment.' : 'Ce tableau est épuisé pour le moment.'}</p>
+                  <p style={{ marginTop: 8 }}>
+                    <Link className="lnk" href="/boutique/lots">
+                      Voir les autres lots
+                    </Link>
+                  </p>
+                </div>
+              </>
             ) : (
               <>
-                <div className="opt">
-                  <p className="opt-l">
-                    Cadre : <b id="woodName">{WOODS[wood].label}</b>
-                  </p>
-                  <div className="woodsel" role="group" aria-label="Teinte du cadre">
-                    {WOOD_KEYS.map((k) => (
-                      <button key={k} type="button" data-wood={k} aria-pressed={k === wood} onClick={() => pickWood(k)}>
-                        <span className="disc" style={{ backgroundImage: `url(${WOODS[k].swatch})` }} />
-                        <span>{WOODS[k].label}</span>
-                      </button>
-                    ))}
-                  </div>
+                <div className="prow" id="price" aria-live="polite">
+                  <Price now={o.total} was={o.was} />
+                  <Cut now={o.total} was={o.was} />
+                  {offer && <span className="until">jusqu’au {dayText(offer.lastDay)}</span>}
                 </div>
+                <p className="facts">
+                  {many
+                    ? `${o.pieces} tableaux encadrés 30\u00a0×\u00a040\u00a0cm, livraison offerte ${SHIP_ZONE}`
+                    : `30\u00a0×\u00a040\u00a0cm · cadre inclus · livraison offerte ${SHIP_ZONE}`}
+                </p>
+                <Tiles options={options} sel={sel} onPick={setSel} />
+                <WoodPicker wood={wood} onPick={pickWood} />
                 <div className="buy" id="buyMain" ref={buyRef}>
-                  <div className="qty">
-                    <button type="button" data-q="-1" aria-label="Retirer un" onClick={() => setQty((q) => Math.max(1, q - 1))}>
-                      <Icon name="minus" />
-                    </button>
-                    <output id="qtyOut" aria-live="polite">
-                      {qty}
-                    </output>
-                    <button type="button" data-q="1" aria-label="Ajouter un" onClick={() => setQty((q) => Math.min(10, q + 1))}>
-                      <Icon name="plus" />
-                    </button>
-                  </div>
-                  <button className={`btn${added ? ' done' : ''}`} type="button" data-buy onClick={add}>
-                    {added ? (
-                      <>
-                        <Icon name="check" />
-                        Ajouté
-                      </>
-                    ) : (
-                      'Ajouter au panier'
-                    )}
-                  </button>
+                  <BuyButton option={o} first={sel === 0} variant={inWood(wood)} list="Fiche" fly data-buy />
                 </div>
-                <div id="fnote">
-                  {!showsWood(p, wood) && (
-                    <p className="fnote">
-                      <span className="disc" style={{ backgroundImage: `url(${WOODS[wood].swatch})` }} />
-                      <span>
-                        Les photos montrent {lot ? 'ce lot' : 'ce tableau'} dans un autre cadre. Le vôtre sera livré en{' '}
-                        <b>{WOODS[wood].label.toLowerCase()}</b>.
-                      </span>
-                    </p>
-                  )}
-                </div>
+                {o.detail && <p className="ch-d">{o.detail}</p>}
+                {!showsWood(p, wood) && (
+                  <p className="fnote">
+                    <span className="disc" style={{ backgroundImage: `url(${WOODS[wood].swatch})` }} />
+                    <span>
+                      Les photos agrandissent {p.isBundle ? 'ces tableaux' : 'ce tableau'} et montrent un autre cadre. {p.isBundle ? 'Les vôtres mesurent' : 'Le vôtre mesure'} 30 × 40 cm, en{' '}
+                      <b>{WOODS[wood].label.toLowerCase()}</b>.
+                    </span>
+                  </p>
+                )}
+                <Deadline price={o.total} later={o.later} />
               </>
             )}
 
-            <p className="after">
-              <span>
+            <ul className="after">
+              <li>
                 <Icon name="back" />
                 Retour sous 14 jours
-              </span>
-              <span>
+              </li>
+              <li>
+                <Icon name="check" />
+                Remplacé s’il arrive abîmé
+              </li>
+              <li>
                 <Icon name="lock" />
                 Paiement sécurisé
-              </span>
-            </p>
-            <div className="desc">
-              <p>{p.description}</p>
-              {p.calligraphyDescription && <p className="c">{p.calligraphyDescription}</p>}
-            </div>
-            <ul className="points">
-              {points.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
+              </li>
             </ul>
-            <div className="acc">
-              <Faq
-                items={[
-                  ['Livraison', 'Expédition sous 3 à 5 jours ouvrés. Livraison offerte, avec un numéro de suivi envoyé par email.'],
-                  [
-                    'Retours',
-                    'Vous avez 14 jours après réception pour nous retourner le tableau, dans son emballage d’origine et en parfait état.',
-                  ],
-                ]}
-              />
+            <Details product={p} pieces={o.pieces} />
+            {quote && (
+              <figure className="said">
+                <q>{quote.q}</q>
+                <figcaption>
+                  {quote.a} · {quote.d}
+                  {quote.src && ` · avis ${quote.src}`}
+                </figcaption>
+              </figure>
+            )}
+            <div className="asks">
+              <Faq items={questions(p)} />
             </div>
           </div>
         </div>
+
+        {p.outOfStock ? (
+          <p className="why">{p.description}</p>
+        ) : (
+          <>
+            <Scene product={p} wood={wood} />
+            <Chooser product={p} options={options} sel={Math.min(sel, options.length - 1)} onPick={setSel} variant={inWood(wood)} wood={wood} />
+            <Why product={p} price={options[0].total} was={options[0].was} later={options[0].later} />
+          </>
+        )}
+
+        {p.gift && p.place && (
+          <dl className="forwho">
+            <div>
+              <dt>À offrir</dt>
+              <dd>{p.gift}</dd>
+            </div>
+            <div>
+              <dt>Sa place</dt>
+              <dd>{p.place}</dd>
+            </div>
+          </dl>
+        )}
 
         <section className="sec">
           <div className="sec-head">
             <h2>Avis clients</h2>
           </div>
-          <Reviews count={3} />
+          <Reviews count={3} not={quote} />
         </section>
         <section className="sec pp-end" style={{ paddingTop: 0 }}>
           <div className="sec-head">
             <h2>Complétez votre mur</h2>
           </div>
           <p className="sub" style={{ margin: '-6px 0 16px' }}>
-            −10 % dès 2 articles dans le panier.
+            <OfferLine />
           </p>
           <div className="hscroll">
             {related.map((x) => (
@@ -453,16 +259,35 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
       {!p.outOfStock && (
         <div className={`sticky-buy${sticky ? ' on' : ''}`} id="stickyBuy" aria-hidden={!sticky}>
           <div className="t">
-            <b>{p.name}</b>
-            <small>
-              {eur(price)} · cadre {WOODS[wood].label.toLowerCase()}
-            </small>
+            <b>{sel > 0 ? `${o.pieces} tableaux` : p.name}</b>
+            <Price now={o.total} was={o.was} />
           </div>
-          <button className="btn" type="button" data-sbuy tabIndex={sticky ? 0 : -1} onClick={add}>
-            Ajouter au panier
-          </button>
+          <BuyButton option={o} first={sel === 0} variant={inWood(wood)} list="Barre du bas" short className="btn" data-sbuy tabIndex={sticky ? 0 : -1} />
         </div>
       )}
     </div>
   )
+}
+
+/** Les questions que l'on se pose le doigt sur le bouton : elles sont juste dessous. Réponses des conditions de vente. */
+function questions(p: Product): [string, string | string[]][] {
+  const lot = p.bundleSize ?? 0
+  return [
+    [
+      'Quelle place sur mon mur ?',
+      lot
+        ? `Chaque tableau mesure 30 × 40 cm, à peu près une feuille A3, plus le cadre. Côte à côte, comptez ${lot === 3 ? 'un peu plus d’un mètre' : 'environ 75 cm'} de mur.`
+        : '30 × 40 cm, à peu près une feuille A3, plus le cadre. Seul, il va bien dans une entrée ou au-dessus d’un bureau. Au-dessus d’un canapé, prenez-en deux ou trois.',
+    ],
+    [
+      'Quand vais-je le recevoir ?',
+      `Expédition sous ${shipDays(false)}, avec un numéro de suivi envoyé par email. Comptez ensuite 3 à 5 jours ouvrés en France, et jusqu’à 8 jours ailleurs en Europe.`,
+    ],
+    [
+      'Et s’il ne me plaît pas ?',
+      `Vous avez 14 jours après réception pour nous ${lot ? 'les' : 'le'} retourner, dans ${lot ? 'leur' : 'son'} emballage d’origine et en parfait état, et nous vous remboursons. Les frais de retour sont à votre charge.`,
+    ],
+    ['Et s’il arrive abîmé ?', 'Envoyez-nous des photos du colis et du tableau dans les 48 heures : nous vous en envoyons un autre, sans frais.'],
+    ['C’est pour offrir ?', 'Au moment du paiement, indiquez l’adresse de la personne : le colis part directement chez elle.'],
+  ]
 }

@@ -7,7 +7,7 @@ import { pageMeta } from '@/lib/seo'
 export const metadata = pageMeta({
   title: 'Tableaux sur mesure',
   description:
-    'Nous ne faisons plus de tableaux sur mesure. Voici nos tableaux de calligraphie arabe, 30 × 40 cm, cadre en bois inclus et livraison offerte.',
+    'Nous ne faisons plus de tableaux sur mesure. Voici nos tableaux de calligraphie arabe, 30 × 40 cm, cadre en bois inclus et livraison offerte en Europe.',
   path: '/sur-mesure',
 })
 

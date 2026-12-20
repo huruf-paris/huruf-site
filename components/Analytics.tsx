@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Script from 'next/script'
 import { CONSENT_EVENT, getConsent } from '@/lib/consent'
-import { GA_ID, initGtag } from '@/lib/analytics'
+import { CLEAN_EVENT, GA_ID, canMeasure, initGtag } from '@/lib/analytics'
 
 /** Efface les cookies de Google Analytics (_ga, _ga_XXXX) quand la personne retire son accord. */
 function removeGaCookies() {
@@ -24,9 +24,8 @@ export default function Analytics() {
 
   useEffect(() => {
     const check = () => {
-      const ok = getConsent() === 'granted'
       const w = window as unknown as Record<string, unknown>
-      if (ok) {
+      if (getConsent() === 'granted') {
         w[`ga-disable-${GA_ID}`] = false
       } else if (window.__hurufGa) {
         // Accord retiré pendant la visite : plus rien n'est envoyé
@@ -34,11 +33,15 @@ export default function Analytics() {
         window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
         removeGaCookies()
       }
-      setGranted(ok)
+      setGranted(canMeasure())
     }
     check()
     window.addEventListener(CONSENT_EVENT, check)
-    return () => window.removeEventListener(CONSENT_EVENT, check)
+    window.addEventListener(CLEAN_EVENT, check)
+    return () => {
+      window.removeEventListener(CONSENT_EVENT, check)
+      window.removeEventListener(CLEAN_EVENT, check)
+    }
   }, [])
 
   useEffect(() => {

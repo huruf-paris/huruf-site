@@ -4,7 +4,7 @@ import { pageMeta } from '@/lib/seo'
 export const metadata = pageMeta({
   title: 'Tous les tableaux de calligraphie arabe',
   description:
-    'Sabr, Hubb, Hulm, Salam, Bismillah, Subhanallah, Allahu Akbar : tableaux de calligraphie arabe 30 × 40 cm, cadre en bois inclus (noyer ou naturel). Livraison offerte.',
+    'Sabr, Hubb, Salam, Bismillah, Subhanallah, Allahu Akbar : tableaux de calligraphie arabe 30 × 40 cm, cadre en bois inclus. Livraison offerte en Europe.',
   path: '/boutique',
 })
 

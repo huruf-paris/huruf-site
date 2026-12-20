@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { pageMeta } from '@/lib/seo'
 import { CONTACT_EMAIL } from '@/data/site'
+import { shipDays } from '@/lib/dates'
 
 export const metadata = pageMeta({
   title: 'Conditions générales de vente',
-  description: 'Conditions générales de vente des tableaux de calligraphie arabe Hurûf Paris.',
+  description: 'Conditions générales de vente des tableaux et des affiches de calligraphie arabe Hurûf Paris.',
   path: '/cgv',
 })
 
@@ -16,7 +17,7 @@ export default function CGVPage() {
       <div className="page-head">
         <p className="cap">Informations légales</p>
         <h1>Conditions générales de vente</h1>
-        <p className="sub">Dernière mise à jour : décembre 2026</p>
+        <p className="sub">Dernière mise à jour : décembre 2026</p>
       </div>
       <div className="prose">
         <section>
@@ -30,13 +31,17 @@ export default function CGVPage() {
         <section>
           <h2>2. Produits</h2>
           <p>
-            Les tableaux de calligraphie arabe proposés à la vente sont des compositions conçues numériquement,
-            imprimées en haute définition chez un imprimeur professionnel puis encadrées. De légères variations de
+            Les tableaux et les affiches de calligraphie arabe proposés à la vente sont des compositions conçues
+            numériquement, imprimées en haute définition chez un imprimeur professionnel. De légères variations de
             couleur par rapport aux photos peuvent exister, selon l’écran utilisé et l’impression.
           </p>
           <p>
             Les tableaux sont livrés dans leur cadre en bois, teinte noyer ou naturelle, au choix de l’Acheteur. Le
-            format disponible est : 30 × 40 cm.
+            format disponible est : 30 × 40 cm.
+          </p>
+          <p>
+            Les affiches sont livrées sans cadre. Les cadres visibles sur leurs photos donnent une idée du rendu et ne
+            sont pas fournis. Les formats disponibles sont : 21 × 30, 30 × 42, 40 × 50, 50 × 70 et 61 × 91 cm.
           </p>
         </section>
         <section>
@@ -45,6 +50,16 @@ export default function CGVPage() {
             Les prix sont indiqués en euros (€) toutes taxes comprises (TTC). Le Vendeur se réserve le droit de
             modifier ses prix à tout moment, mais les produits sont facturés sur la base du tarif en vigueur au moment
             de la validation de la commande.
+          </p>
+          <p>
+            Dès deux articles dans le panier, une remise de 10 % est déduite automatiquement du total ; un lot compte
+            pour un article. Pendant une offre limitée dans le temps sur les tableaux encadrés, les taux annoncés en haut
+            du site, dès le premier tableau, remplacent ces 10 % pour les tableaux, jusqu’à la date indiquée, incluse
+            (heure de Paris). Les affiches sans cadre gardent la remise de 10 % dès deux articles.
+          </p>
+          <p>
+            Le prix barré est le prix habituel du produit, le plus bas pratiqué sur le site pendant les 30 jours qui
+            précèdent l’offre. Le code de bienvenue ne s’ajoute pas à une remise automatique.
           </p>
         </section>
         <section>
@@ -60,13 +75,14 @@ export default function CGVPage() {
           <h2>5. Livraison</h2>
           <div className="dl">
             <p>
-              <span>Zones de livraison</span>France, Belgique, Suisse, Luxembourg et Monaco
+              <span>Zones de livraison</span>France métropolitaine, autres pays de l’Union européenne, Suisse et Monaco
             </p>
             <p>
-              <span>Délai d’expédition</span>3 à 5 jours ouvrés après confirmation du paiement
+              <span>Délai d’expédition</span>Après confirmation du paiement : {shipDays(false)} pour les tableaux, {shipDays(true)} pour les
+              affiches, imprimées à la commande. Une commande qui réunit les deux part avec le délai des affiches.
             </p>
             <p>
-              <span>Délai de livraison</span>3 à 5 jours ouvrés après expédition
+              <span>Délai de livraison</span>3 à 5 jours ouvrés après expédition en France, jusqu’à 8 jours ailleurs en Europe
             </p>
             <p>
               <span>Frais de livraison</span>Offerts sur toutes les commandes

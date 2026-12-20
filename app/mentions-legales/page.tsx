@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { pageMeta } from '@/lib/seo'
 import { CONTACT_EMAIL } from '@/data/site'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
+import CompteurChoix from '@/components/CompteurChoix'
 
 export const metadata = pageMeta({
   title: 'Mentions légales',
@@ -92,14 +93,24 @@ export default function MentionsLegalesPage() {
           </p>
         </section>
         <section id="cookies">
-          <h2>5. Cookies</h2>
+          <h2>5. Cookies et mesure des visites</h2>
           <p>
-            Le site enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre panier et votre
-            choix sur les cookies.
+            Le site enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre panier et vos choix
+            ci-dessous.
           </p>
           <p>
-            Avec votre accord seulement, il utilise Google Analytics pour compter les visites : pages vues, provenance
-            des visites et achats. Si vous refusez, rien n’est chargé ni mesuré. Votre choix est gardé 13 mois.
+            <b>Compteur de visites, sans cookie.</b> Pour savoir combien de personnes passent sur le site, les visites
+            sont comptées avec l’outil de notre hébergeur (Vercel Web Analytics) : page vue, site d’où vient la visite,
+            pays, région et ville, type d’appareil, système et navigateur. Ces chiffres servent seulement à nos
+            statistiques. Ils ne disent pas qui vous êtes et ne vous suivent pas sur d’autres sites.
+          </p>
+          <p>
+            <CompteurChoix />
+          </p>
+          <p>
+            <b>Google Analytics, avec votre accord.</b> Si vous acceptez, Google Analytics mesure aussi les pages vues, la
+            provenance des visites et les achats. Si vous refusez, rien n’est envoyé à Google. Votre choix est gardé 13
+            mois.
           </p>
           <p>
             Vous pouvez changer d’avis à tout moment avec le lien « Cookies » en bas de chaque page, ou ici :{" "}

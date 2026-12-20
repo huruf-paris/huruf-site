@@ -1,19 +1,19 @@
 /**
  * Mails de commande (envoyés par app/api/webhook avec Resend).
  * Fonctions pures : une commande en entrée, { subject, html, text } en sortie.
- * Français sobre, pas de tiret long, pas d'emoji, rien que des promesses vraies :
- * impression chez un imprimeur professionnel, expédition sous 3 à 5 jours
- * ouvrés, livraison offerte, retour sous 14 jours.
+ * Français sobre, rien que les promesses du site ; le délai vient de lib/dates.ts.
  *
  * Imports relatifs (pas « @/ ») : ce fichier est aussi compilé seul pour le tester.
  */
-import { CONTACT_EMAIL } from '../data/site'
+import { PAPER_ORDER } from '../data/impression'
+import { CONTACT_EMAIL, SHIP_COUNTRIES } from '../data/site'
+import { shipDays } from './dates'
 import { SITE_URL } from './seo'
 
 export interface OrderLine {
   /** « Hubb · L’amour » */
   name: string
-  /** « Noyer », « Bois naturel » (ou le choix d'une ancienne commande) */
+  /** « Noyer », « Bois naturel », « Sans cadre » pour une affiche (ou le choix d'une ancienne commande) */
   wood: string
   /** « Cadre noyer · 30 × 40 cm » (vide pour une ancienne commande) */
   detail: string
@@ -22,6 +22,8 @@ export interface OrderLine {
   unitCents: number
   /** Quantité × prix, avant remise, en centimes */
   totalCents: number
+  /** Affiche sans cadre : ses dossiers d'impression. Absent pour un tableau encadré. */
+  print?: string[]
 }
 
 export interface Order {
@@ -39,7 +41,7 @@ export interface Order {
   lines: OrderLine[] | null
   subtotalCents: number | null
   discountCents: number
-  /** Nom de la remise dans Stripe (« Remise multi-tableaux -10% », code HURUF10…) */
+  /** Nom de la remise dans Stripe (« Remise dès 2 articles, -10 % », code HURUF10…) */
   discountLabel: string | null
   totalCents: number | null
 }
@@ -63,13 +65,7 @@ export const euros = (cents: number) => `${(cents / 100).toFixed(2).replace('.',
 const eurosHtml = (cents: number) => esc(euros(cents)).replace(' €', '&nbsp;€')
 
 /** Pays acceptés au paiement, en toutes lettres */
-const COUNTRY: Record<string, string> = {
-  FR: 'France',
-  BE: 'Belgique',
-  CH: 'Suisse',
-  LU: 'Luxembourg',
-  MC: 'Monaco',
-}
+const COUNTRY: Record<string, string> = SHIP_COUNTRIES
 export const countryName = (code: string | null | undefined) => (code ? COUNTRY[code] ?? code : '')
 
 const C = {
@@ -110,6 +106,41 @@ const p = (html: string, extra = '') => `<p style="margin:0 0 14px;${extra}">${h
 
 const box = (html: string) =>
   `<div style="background:${C.sand};padding:16px 18px;margin:0 0 20px;">${html}</div>`
+
+/** Les mots justes selon la commande : des tableaux encadrés, des affiches sans cadre, ou les deux */
+function words(lines: OrderLine[] | null) {
+  const posters = Boolean(lines?.some((l) => l.print))
+  const framed = !lines?.length || lines.some((l) => !l.print)
+  if (posters && framed)
+    return {
+      made: 'Tout est imprimé en haute définition chez un imprimeur professionnel. Les tableaux arrivent dans leur cadre, les affiches sans cadre.',
+      sent: `Les affiches sont imprimées à la commande : tout part ensemble, sous ${shipDays(true)}.`,
+      item: 'un article',
+      like: 'Votre commande vous plaît ?',
+      liked: 'si votre commande est bien arrivée et qu’elle vous plaît',
+      again: 'Revoir la boutique',
+      path: 'boutique',
+    }
+  if (posters)
+    return {
+      made: 'Chaque affiche est imprimée en haute définition sur un papier photo mat, en France. Elle arrive sans cadre.',
+      sent: `Votre commande est imprimée pour vous, puis expédiée sous ${shipDays(true)}.`,
+      item: 'une affiche',
+      like: 'Votre affiche vous plaît ?',
+      liked: 'si votre commande est bien arrivée et que l’affiche vous plaît',
+      again: 'Revoir les affiches',
+      path: 'affiches',
+    }
+  return {
+    made: 'Chaque tableau est imprimé en haute définition chez un imprimeur professionnel, puis mis dans son cadre.',
+    sent: `Votre commande est expédiée sous ${shipDays(false)}.`,
+    item: 'un tableau',
+    like: 'Votre tableau vous plaît ?',
+    liked: 'si votre commande est bien arrivée et que le tableau vous plaît',
+    again: 'Revoir les tableaux',
+    path: 'boutique',
+  }
+}
 
 const contactHtml = `Une question&nbsp;? Répondez à cet email ou écrivez à <a href="mailto:${CONTACT_EMAIL}" style="color:${C.ink};">${CONTACT_EMAIL}</a>.`
 
@@ -159,6 +190,8 @@ function recapText(o: Order) {
 
 export function customerConfirmationEmail(o: Order): Email {
   const hello = o.customer.name ? `Bonjour ${o.customer.name},` : 'Bonjour,'
+  const w = words(o.lines)
+  const back = `Vous avez 14 jours après la réception pour nous retourner ${w.item}, dans son emballage d’origine et en parfait état.`
   const html = layout(
     `${label('Commande confirmée')}
 ${h1('Merci pour votre commande')}
@@ -166,9 +199,9 @@ ${p(`${esc(hello)}<br>nous avons bien reçu votre paiement. Voici le récapitula
 ${recapHtml(o)}
 ${o.address.length ? `${label('Adresse de livraison')}${box(o.address.map(esc).join('<br>'))}` : ''}
 ${label('La suite')}
-${p('Chaque tableau est imprimé en haute définition chez un imprimeur professionnel, puis mis dans son cadre.')}
-${p('Votre commande est expédiée sous 3 à 5 jours ouvrés. Vous recevez alors un email avec le numéro de suivi.')}
-${p('Vous avez 14 jours après la réception pour nous retourner un tableau, dans son emballage d’origine et en parfait état.')}
+${p(w.made)}
+${p(`${w.sent} Vous recevez alors un email avec le numéro de suivi.`)}
+${p(back)}
 ${p(contactHtml, 'margin:20px 0 0;')}`,
     `Hurûf Paris · <a href="${SITE_URL}" style="color:${C.text2};">huruf-paris.fr</a><br>Référence de la commande&nbsp;: ${esc(o.ref)}`
   )
@@ -181,9 +214,9 @@ ${p(contactHtml, 'margin:20px 0 0;')}`,
     recapText(o),
     '',
     ...(o.address.length ? ['Adresse de livraison :', ...o.address, ''] : []),
-    'Chaque tableau est imprimé en haute définition chez un imprimeur professionnel, puis mis dans son cadre.',
-    'Votre commande est expédiée sous 3 à 5 jours ouvrés. Vous recevez alors un email avec le numéro de suivi.',
-    'Vous avez 14 jours après la réception pour nous retourner un tableau, dans son emballage d’origine et en parfait état.',
+    w.made,
+    `${w.sent} Vous recevez alors un email avec le numéro de suivi.`,
+    back,
     '',
     `Une question ? Répondez à cet email ou écrivez à ${CONTACT_EMAIL}.`,
     '',
@@ -192,7 +225,7 @@ ${p(contactHtml, 'margin:20px 0 0;')}`,
   return { subject: `Votre commande Hurûf Paris est confirmée, réf. ${o.ref}`, html, text }
 }
 
-/* ── 2. Notification interne (contact@huruf-paris.fr) : tout ce qu'il faut pour commander chez l'imprimeur ── */
+/* ── 2. Notification interne (contact@huruf-paris.fr) : tout ce qu'il faut pour préparer la commande ── */
 
 export function internalOrderEmail(o: Order): Email {
   const name = o.customer.name || 'Client sans nom'
@@ -201,11 +234,11 @@ export function internalOrderEmail(o: Order): Email {
   const td = `padding:9px 6px;border-bottom:1px solid ${C.line};vertical-align:top;`
   const itemsHtml = o.lines
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 18px;font-family:${SANS};font-size:15px;color:${C.text};">
-<tr><th style="${th}">Produit</th><th style="${th}">Bois</th><th style="${th}text-align:center;">Qté</th><th style="${th}text-align:right;">Prix</th><th style="${th}text-align:right;">Total</th></tr>
+<tr><th style="${th}">Produit</th><th style="${th}">Cadre</th><th style="${th}text-align:center;">Qté</th><th style="${th}text-align:right;">Prix</th><th style="${th}text-align:right;">Total</th></tr>
 ${o.lines
   .map(
     (l) => `<tr>
-<td style="${td}">${esc(l.name)}${l.detail ? `<br><span style="color:${C.text2};font-size:13px;">${detailHtml(l.detail)}</span>` : ''}</td>
+<td style="${td}">${esc(l.name)}${l.detail ? `<br><span style="color:${C.text2};font-size:13px;">${detailHtml(l.detail)}</span>` : ''}${l.print ? `<br><span style="color:${C.ink};font-size:13px;">À imprimer&nbsp;: ${l.print.map(esc).join('<br>')}</span>` : ''}</td>
 <td style="${td}"><b>${esc(l.wood)}</b></td>
 <td style="${td}text-align:center;"><b>${l.quantity}</b></td>
 <td style="${td}text-align:right;white-space:nowrap;">${eurosHtml(l.unitCents)}</td>
@@ -213,7 +246,7 @@ ${o.lines
 </tr>`
   )
   .join('')}
-</table>`
+</table>${o.lines.some((l) => l.print) ? p(`<b>Papier des affiches&nbsp;:</b> ${esc(PAPER_ORDER)}.`) : ''}`
     : p('<b>Détail des articles indisponible.</b> Ouvrez le paiement dans Stripe pour le voir.')
   const row = (k: string, v: string) =>
     `<tr><td style="padding:6px 12px 6px 0;color:${C.text2};white-space:nowrap;vertical-align:top;">${k}</td><td style="padding:6px 0;">${v}</td></tr>`
@@ -247,8 +280,12 @@ ${p(`<a href="${stripeUrl}" style="color:${C.ink};">Voir le paiement dans Stripe
     '',
     'À commander :',
     ...(o.lines
-      ? o.lines.map((l) => `- ${l.quantity} × ${l.name}, bois : ${l.wood}${l.detail ? ` (${l.detail})` : ''}, ${euros(l.unitCents)} pièce, ${euros(l.totalCents)}`)
+      ? o.lines.flatMap((l) => [
+          `- ${l.quantity} × ${l.name}, cadre : ${l.wood}${l.detail ? ` (${l.detail})` : ''}, ${euros(l.unitCents)} pièce, ${euros(l.totalCents)}`,
+          ...(l.print ?? []).map((f) => `  à imprimer : ${f}`),
+        ])
       : ['Détail indisponible : voir Stripe.']),
+    ...(o.lines?.some((l) => l.print) ? [`Papier des affiches : ${PAPER_ORDER}.`] : []),
     '',
     o.subtotalCents !== null ? `Sous-total : ${euros(o.subtotalCents)}` : '',
     `Remise : ${o.discountCents > 0 ? `-${euros(o.discountCents)}${o.discountLabel ? ` (${o.discountLabel})` : ''}` : 'aucune'}`,
@@ -268,34 +305,36 @@ ${p(`<a href="${stripeUrl}" style="color:${C.ink};">Voir le paiement dans Stripe
   return { subject: `Nouvelle commande ${total}, ${name}`, html, text }
 }
 
-/* ── 3. Demande d'avis, programmée 10 jours après la commande ── */
+/* ── 3. Demande d'avis, programmée après la livraison ── */
 
-export function reviewRequestEmail(customerName: string | null, reviewUrl: string): Email {
+export function reviewRequestEmail(customerName: string | null, reviewUrl: string, lines: OrderLine[] | null = null): Email {
   const hello = customerName ? `Bonjour ${customerName},` : 'Bonjour,'
+  const w = words(lines)
   const html = layout(
-    `${h1('Votre tableau vous plaît ?')}
-${p(`${esc(hello)}<br>si votre commande est bien arrivée et que le tableau vous plaît, un avis sur Google nous aide beaucoup&nbsp;: c’est ainsi que d’autres personnes nous découvrent.`)}
+    `${h1(w.like)}
+${p(`${esc(hello)}<br>${w.liked}, un avis sur Google nous aide beaucoup&nbsp;: c’est ainsi que d’autres personnes nous découvrent.`)}
 <p style="margin:22px 0;"><a href="${esc(reviewUrl)}" style="display:inline-block;background:${C.ink};color:#ffffff;padding:13px 22px;font-family:${SANS};font-size:15px;font-weight:bold;text-decoration:none;">Laisser un avis sur Google</a></p>
 ${p(`Un souci avec votre commande&nbsp;? Répondez à cet email ou écrivez à <a href="mailto:${CONTACT_EMAIL}" style="color:${C.ink};">${CONTACT_EMAIL}</a>.`)}`,
     `Hurûf Paris · <a href="${SITE_URL}" style="color:${C.text2};">huruf-paris.fr</a>`
   )
   const text = [
-    'Votre tableau vous plaît ?',
+    w.like,
     '',
     hello,
-    'si votre commande est bien arrivée et que le tableau vous plaît, un avis sur Google nous aide beaucoup : c’est ainsi que d’autres personnes nous découvrent.',
+    `${w.liked}, un avis sur Google nous aide beaucoup : c’est ainsi que d’autres personnes nous découvrent.`,
     '',
     `Laisser un avis sur Google : ${reviewUrl}`,
     '',
     `Un souci avec votre commande ? Répondez à cet email ou écrivez à ${CONTACT_EMAIL}.`,
   ].join('\n')
-  return { subject: 'Votre tableau vous plaît ?', html, text }
+  return { subject: w.like, html, text }
 }
 
 /* ── 4. Paiement commencé mais pas terminé (session expirée) ── */
 
 export function abandonedCartEmail(customerName: string | null, lines: OrderLine[] | null): Email {
   const hello = customerName ? `Bonjour ${customerName},` : 'Bonjour,'
+  const w = words(lines)
   const list = lines?.length
     ? box(lines.map((l) => `${l.quantity} × <b>${esc(l.name)}</b>${l.detail ? `<br><span style="color:${C.text2};font-size:13px;">${detailHtml(l.detail)}</span>` : ''}`).join('<br><br>'))
     : ''
@@ -304,7 +343,7 @@ export function abandonedCartEmail(customerName: string | null, lines: OrderLine
 ${h1('Votre sélection vous attend')}
 ${p(`${esc(hello)}<br>vous avez commencé une commande sur Hurûf Paris sans la terminer. Rien ne vous a été facturé.`)}
 ${list}
-<p style="margin:22px 0;"><a href="${SITE_URL}/boutique" style="display:inline-block;background:${C.ink};color:#ffffff;padding:13px 22px;font-family:${SANS};font-size:15px;font-weight:bold;text-decoration:none;">Revoir les tableaux</a></p>
+<p style="margin:22px 0;"><a href="${SITE_URL}/${w.path}" style="display:inline-block;background:${C.ink};color:#ffffff;padding:13px 22px;font-family:${SANS};font-size:15px;font-weight:bold;text-decoration:none;">${w.again}</a></p>
 ${p(contactHtml)}`,
     `Hurûf Paris · <a href="${SITE_URL}" style="color:${C.text2};">huruf-paris.fr</a>`
   )
@@ -315,7 +354,7 @@ ${p(contactHtml)}`,
     'vous avez commencé une commande sur Hurûf Paris sans la terminer. Rien ne vous a été facturé.',
     '',
     ...(lines?.length ? [...lines.map((l) => `- ${l.quantity} × ${l.name}${l.detail ? ` (${l.detail})` : ''}`), ''] : []),
-    `Revoir les tableaux : ${SITE_URL}/boutique`,
+    `${w.again} : ${SITE_URL}/${w.path}`,
     '',
     `Une question ? Répondez à cet email ou écrivez à ${CONTACT_EMAIL}.`,
   ].join('\n')

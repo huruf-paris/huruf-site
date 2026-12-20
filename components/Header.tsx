@@ -26,6 +26,8 @@ export default function Header() {
   const nav: [string, string, boolean][] = [
     ['/boutique', 'Tableaux', onShop],
     ['/boutique/lots', 'Lots', pathname === '/boutique/lots'],
+    ['/affiches', 'Affiches sans cadre', pathname.startsWith('/affiches')],
+    ['/idees-cadeaux', 'Idées cadeaux', pathname === '/idees-cadeaux'],
     ['/#films', 'Films', false],
     ['/faq', 'Questions', pathname === '/faq'],
   ]
@@ -45,7 +47,7 @@ export default function Header() {
           <Icon name="menu" />
         </button>
         <Link className="logo" href="/" aria-label="Hurûf, accueil">
-          <Image src="/images/logo-mot.png" alt="Hurûf" width={342} height={90} priority />
+          <Image src="/images/logo-nom.png" alt="Hurûf" width={360} height={107} priority />
         </Link>
         <nav className="main" aria-label="Menu principal">
           {nav.map(([href, label, on]) => (

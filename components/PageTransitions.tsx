@@ -2,10 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { galleryOf, getProductBySlug } from '@/data/products'
-import { shownCardImage } from '@/lib/cardImage'
+import { catalog } from '@/data/catalog'
+import { galleryOf, hrefOf } from '@/data/products'
+import { shownCardImage, shownSlide } from '@/lib/cardImage'
 import { MOTION, canViewTransition } from '@/lib/motion'
-import { SLIDE_SIZES, preloadImage } from '@/lib/preload'
+import { SLIDE_QUALITY, SLIDE_SIZES, preloadImage } from '@/lib/preload'
 
 /*
   Passages entre les pages (View Transitions dans le même document).
@@ -25,7 +26,8 @@ import { SLIDE_SIZES, preloadImage } from '@/lib/preload'
   notée en continu et remise par nous dès que la page revient ; elle repasse ensuite en « auto ».
 */
 
-type Pending = { kind: 'push' | 'back'; slug: string | null; resolve: () => void }
+/** `fiche` : l'adresse de la fiche, tableau ou affiche, dont la photo grandit ou reprend sa place */
+type Pending = { kind: 'push' | 'back'; fiche: string | null; resolve: () => void }
 
 type State = {
   pending: Pending | null
@@ -41,10 +43,7 @@ type State = {
 
 const keyOf = () => location.pathname + location.search
 
-const productSlug = (path: string) => {
-  const m = /^\/boutique\/([^/]+)\/?$/.exec(path)
-  return m && m[1] !== 'lots' ? m[1] : null
-}
+const ficheOf = (path: string) => (/^\/(boutique|affiches)\/[^/]+$/.test(path) && path !== '/boutique/lots' ? path : null)
 
 const inView = (el: Element) => {
   const b = el.getBoundingClientRect()
@@ -53,22 +52,9 @@ const inView = (el: Element) => {
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
-/** Photo de la galerie affichée en ce moment sur la fiche */
-function shownSlide(): HTMLImageElement | null {
-  const sl = document.getElementById('slides')
-  if (!sl || !sl.children.length) return null
-  const kids = Array.from(sl.children) as HTMLElement[]
-  const x0 = kids[0].offsetLeft
-  let best = kids[0]
-  for (const f of kids) {
-    if (Math.abs(f.offsetLeft - x0 - sl.scrollLeft) < Math.abs(best.offsetLeft - x0 - sl.scrollLeft)) best = f
-  }
-  return best.querySelector('img')
-}
-
 /** Photo visible de la carte (ou de l'image des lots) du produit, si elle est à l'écran */
-function cardImage(slug: string): HTMLImageElement | null {
-  const sel = `.card a.ph[href="/boutique/${slug}"], a.lots-img[href="/boutique/${slug}"]`
+function cardImage(fiche: string): HTMLImageElement | null {
+  const sel = `.card a.ph[href="${fiche}"]`
   for (const a of Array.from(document.querySelectorAll(sel))) {
     const img = shownCardImage(a)
     if (img && inView(img)) return img
@@ -119,10 +105,10 @@ export default function PageTransitions() {
     const pd = s.pending
     if (!pd) return
     let img: HTMLImageElement | null = null
-    if (pd.kind === 'push' && pd.slug && productSlug(pathname) === pd.slug) {
+    if (pd.kind === 'push' && pd.fiche && pathname === pd.fiche) {
       img = document.querySelector<HTMLImageElement>('#slides .slide img')
-    } else if (pd.kind === 'back' && pd.slug) {
-      img = cardImage(pd.slug)
+    } else if (pd.kind === 'back' && pd.fiche) {
+      img = cardImage(pd.fiche)
     }
     nameIt(s, img)
     if (img && !img.complete) {
@@ -136,18 +122,18 @@ export default function PageTransitions() {
   useEffect(() => {
     const html = document.documentElement
 
-    const start = (kind: Pending['kind'], slug: string | null, oldImg: HTMLElement | null, change: () => void) => {
+    const start = (kind: Pending['kind'], fiche: string | null, oldImg: HTMLElement | null, change: () => void) => {
       s.busy = true
       s.busySince = Date.now()
       unname(s)
       html.classList.add('vt-page')
-      const withPic = Boolean(slug && oldImg)
+      const withPic = Boolean(fiche && oldImg)
       if (withPic) nameIt(s, oldImg)
       let resolve: () => void = () => undefined
       const shown = new Promise<void>((r) => {
         resolve = r
       })
-      s.pending = { kind, slug: withPic ? slug : null, resolve }
+      s.pending = { kind, fiche: withPic ? fiche : null, resolve }
       const end = () => {
         unname(s)
         html.classList.remove('vt-page')
@@ -187,20 +173,20 @@ export default function PageTransitions() {
       e.preventDefault()
       if (isBusy(s)) return // second appui pendant un passage : ignoré
       const href = url.pathname + url.search
-      const slug = productSlug(url.pathname)
+      const fiche = ficheOf(url.pathname)
       const card = a.closest('.card')
       // La photo visible grandit : la 2e photo si elle est affichée au survol, sinon la première
-      const tapped = slug
-        ? (card ? shownCardImage(card.querySelector('.ph')) : a.matches('.lots-img') ? a.querySelector('img') : null)
+      const tapped = fiche
+        ? (card ? shownCardImage(card.querySelector('.ph')) : null)
         : null
       s.busy = true
       s.busySince = Date.now()
       history.scrollRestoration = 'manual' // pour cette page seulement (voir plus haut)
-      const go = () => start('push', slug, tapped, () => router.push(href))
+      const go = () => start('push', fiche, tapped, () => router.push(href))
       // La grande photo de la fiche (bois noyer) doit être prête avant de partir
-      const p = tapped && slug ? getProductBySlug(slug) : undefined
+      const p = tapped ? catalog.find((x) => hrefOf(x) === fiche) : undefined
       const first = p ? galleryOf(p, 'noyer')[0] : undefined
-      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait).then(go)
+      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait, SLIDE_QUALITY).then(go)
       else go()
     }
 
@@ -216,8 +202,8 @@ export default function PageTransitions() {
       const uaDone = (e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition
       if (isBusy(s) || uaDone || !canViewTransition() || !state?.__NA || y === undefined) return
       e.stopImmediatePropagation()
-      const slug = productSlug(s.shown)
-      start('back', slug, slug ? shownSlide() : null, () => {
+      const fiche = ficheOf(s.shown)
+      start('back', fiche, fiche ? shownSlide() : null, () => {
         s.replaying = true
         try {
           window.dispatchEvent(new PopStateEvent('popstate', { state: e.state }))

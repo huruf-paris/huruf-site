@@ -12,6 +12,8 @@ export const MOTION = {
   /** Image qui vole jusqu'au panier */
   fly: 420,
   flyEasing: 'cubic-bezier(.3,0,.2,1)',
+  /** Fiche : le panier s'ouvre juste après le vol de l'image */
+  openCart: 480,
   /** Bouton « Ajouté » avant de revenir à « Ajouter au panier » */
   addedReset: 1400,
   /** Durée d'affichage du message « ajouté » */

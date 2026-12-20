@@ -19,7 +19,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
       </div>
       {itemCount > 0 && (
         <div className="d-foot" id="cartFoot">
-          <CartSummary />
+          <CartSummary onNavigate={onClose} />
         </div>
       )}
     </aside>

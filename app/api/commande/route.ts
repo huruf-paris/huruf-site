@@ -36,6 +36,7 @@ export async function GET(req: NextRequest) {
         id: meta.product_id || li.description || '',
         name: li.description ?? '',
         wood: meta.bois || '',
+        format: meta.format || '',
         quantity: li.quantity ?? 1,
         price: Math.round(li.amount_total / (li.quantity || 1)) / 100,
       }

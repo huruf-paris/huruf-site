@@ -5,6 +5,9 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 
+// Sans cela, la bibliothèque essaie « eval », que le site interdit (next.config.js)
+z.config({ jitless: true })
+
 const schema = z.object({
   nom: z.string().trim().min(2, 'Indiquez votre nom').max(100, 'Nom trop long'),
   email: z.string().trim().email('Email invalide'),

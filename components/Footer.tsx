@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import Icon from './Icon'
 import CookieSettingsLink from './CookieSettingsLink'
-import { CONTACT_EMAIL, SOCIALS } from '@/data/site'
+import { CONTACT_EMAIL, SHIP_ZONE, SOCIALS } from '@/data/site'
 
 export default function Footer() {
   return (
@@ -11,17 +11,24 @@ export default function Footer() {
         <div className="fgrid">
           <div className="fbrand">
             <Image src="/images/logo.png" alt="Hurûf, calligraphie arabe encadrée, Paris" width={360} height={274} />
-            <p>Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre.</p>
+            <p>Tableaux de calligraphie arabe au format 30 × 40 cm, livrés dans leur cadre. Et des affiches sans cadre, en cinq tailles.</p>
+            <p>Livraison offerte {SHIP_ZONE}.</p>
           </div>
           <div className="fcols">
             <div>
-              <h4>Boutique</h4>
+              <h2>Boutique</h2>
               <ul>
                 <li>
-                  <Link href="/boutique">Tous les tableaux</Link>
+                  <Link href="/boutique">Tableaux encadrés</Link>
                 </li>
                 <li>
-                  <Link href="/boutique/lots">Les lots</Link>
+                  <Link href="/affiches">Affiches sans cadre</Link>
+                </li>
+                <li>
+                  <Link href="/boutique/lots">Lots de tableaux</Link>
+                </li>
+                <li>
+                  <Link href="/idees-cadeaux">Idées cadeaux</Link>
                 </li>
                 <li>
                   <Link href="/#films">Nos films</Link>
@@ -32,7 +39,7 @@ export default function Footer() {
               </ul>
             </div>
             <div>
-              <h4>Aide</h4>
+              <h2>Aide</h2>
               <ul>
                 <li>
                   <Link href="/faq">Questions</Link>
@@ -49,7 +56,7 @@ export default function Footer() {
               </ul>
             </div>
             <div>
-              <h4>Nous suivre</h4>
+              <h2>Nous suivre</h2>
               <div className="socials">
                 <a href={SOCIALS.instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer">
                   <Icon name="ig" />

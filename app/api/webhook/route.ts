@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { Resend } from 'resend'
-import { products, type Product } from '@/data/products'
-import { orderName } from '@/lib/order'
+import { findProduct } from '@/data/catalog'
+import { printPaths } from '@/data/impression'
+import { formatFor, products, type Product } from '@/data/products'
+import { orderName, orderRef } from '@/lib/order'
 import {
   abandonedCartEmail,
   countryName,
@@ -51,7 +53,7 @@ async function loadLines(sessionId: string): Promise<OrderLine[] | null> {
       const meta = product?.metadata ?? {}
       const description = li.description || product?.name || 'Article'
       const quantity = li.quantity ?? 1
-      const catalog = (meta.product_id && products.find((p) => p.id === meta.product_id)) || productFromOldName(description)
+      const catalog = findProduct(meta.product_id) ?? productFromOldName(description)
       // Ancienne commande : le bois était à la fin du nom (« · Cadre Bois naturel »)
       const oldWood = /·\s*Cadre\s+(.+)$/i.exec(description)?.[1]?.trim()
       const oldLot = !meta.bois && /Lot de 3/i.test(description)
@@ -59,6 +61,8 @@ async function loadLines(sessionId: string): Promise<OrderLine[] | null> {
         name: catalog ? `${orderName(catalog)}${oldLot ? ', lot de 3' : ''}` : description,
         wood: meta.bois || oldWood || 'non précisé',
         detail: product?.description || (oldWood ? `Cadre ${oldWood.toLowerCase()}` : ''),
+        // Affiche : les fichiers à imprimer, à la taille commandée
+        print: catalog?.poster ? printPaths(catalog, formatFor(catalog, meta.format)) : undefined,
         quantity,
         unitCents: li.price?.unit_amount ?? Math.round(li.amount_subtotal / quantity),
         totalCents: li.amount_subtotal,
@@ -103,7 +107,7 @@ async function loadOrder(event: Stripe.Event, session: Stripe.Checkout.Session):
   const pi = full.payment_intent
 
   return {
-    ref: session.id.slice(-12).toUpperCase(),
+    ref: orderRef(session.id),
     sessionId: session.id,
     paymentId: typeof pi === 'string' ? pi : pi?.id ?? null,
     date: new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }).format(
@@ -175,16 +179,17 @@ export async function POST(req: NextRequest) {
       if (error) console.error('Notification de commande non envoyée:', error)
     }
 
-    // Demande d'avis, programmée 10 jours après la commande (le temps de la livraison).
-    // L'heure part de l'événement Stripe : la même si Stripe le renvoie.
+    // Demande d'avis, programmée quand le colis est arrivé : 10 jours après la commande, 20 avec une affiche, qui
+    // est imprimée à la commande. L'heure part de l'événement Stripe : la même si Stripe le renvoie.
     if (order.customer.email) {
-      const m = reviewRequestEmail(order.customer.name, GOOGLE_REVIEWS_URL)
-      const scheduledAt = new Date((event.created + 10 * 24 * 60 * 60) * 1000).toISOString()
+      const m = reviewRequestEmail(order.customer.name, GOOGLE_REVIEWS_URL, order.lines)
+      const days = order.lines?.some((l) => l.print) ? 20 : 10
+      const scheduledAt = new Date((event.created + days * 24 * 60 * 60) * 1000).toISOString()
       const { error } = await resend.emails.send(
         { from: FROM, to: [order.customer.email], subject: m.subject, html: m.html, text: m.text, scheduledAt },
         once('avis', session.id)
       )
-      if (error) console.error('Demande d’avis à J+10 non programmée:', error)
+      if (error) console.error('Demande d’avis non programmée:', error)
     }
   } else if (event.type === 'checkout.session.expired') {
     // ── Panier abandonné : le client a commencé le paiement (Stripe connaît

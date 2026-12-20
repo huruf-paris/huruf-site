@@ -4,20 +4,14 @@
  * Le montant payé est toujours recalculé par le serveur (app/api/checkout) :
  * ici, on n'envoie que de quoi reconnaître chaque article. Les totaux
  * ci-dessous servent à l'affichage et suivent exactement la règle du serveur :
- * −10 % dès 2 articles (un lot compte pour un article), sans code.
+ * remise dès 2 articles (un lot compte pour un article), sans code, au taux du moment (lib/aov.ts).
  */
 import type { CartItem } from '@/context/CartContext'
 import { FORMATS } from '@/data/products'
-import { AOV_DISCOUNT, aovDiscountActive } from './aov'
+import { totalsOf } from './aov'
 import { trackBeginCheckout, type TrackedItem } from './analytics'
 
-export function cartTotals(items: CartItem[]) {
-  const count = items.reduce((n, i) => n + i.quantity, 0)
-  const subtotal = Math.round(items.reduce((t, i) => t + i.unitPrice * i.quantity, 0) * 100) / 100
-  const active = aovDiscountActive(count)
-  const discount = active ? Math.round(subtotal * 100 * AOV_DISCOUNT) / 100 : 0
-  return { count, subtotal, active, discount, total: Math.round((subtotal - discount) * 100) / 100 }
-}
+export const cartTotals = (items: CartItem[], now: number) => totalsOf(items, now)
 
 export const toTracked = (items: CartItem[]): TrackedItem[] =>
   items.map((i) => ({
@@ -26,7 +20,6 @@ export const toTracked = (items: CartItem[]): TrackedItem[] =>
     format: FORMATS[i.format],
     price: i.unitPrice,
     quantity: i.quantity,
-    isLot: i.isLot,
     frameColor: i.frameColor,
   }))
 
@@ -44,7 +37,8 @@ export interface CheckoutSnapshot {
 
 export function saveSnapshot(items: CartItem[]) {
   try {
-    const snap: CheckoutSnapshot = { t: Date.now(), total: cartTotals(items).total, items: toTracked(items) }
+    const t = Date.now()
+    const snap: CheckoutSnapshot = { t, total: cartTotals(items, t).total, items: toTracked(items) }
     localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap))
   } catch {
     // stockage bloqué : la vente sera comptée avec le montant lu chez Stripe
@@ -77,14 +71,13 @@ export function clearSnapshot() {
  * paiement n'a pas pu s'ouvrir (sinon la page part vers Stripe).
  */
 export async function startCheckout(items: CartItem[]): Promise<string | null> {
-  trackBeginCheckout({ items: toTracked(items), total: cartTotals(items).total })
+  trackBeginCheckout({ items: toTracked(items), total: cartTotals(items, Date.now()).total })
   try {
     // On n'envoie QUE de quoi identifier l'article : le prix est
     // recalculé côté serveur depuis le catalogue (sécurité).
     const payload = items.map((item) => ({
       id: item.product.id,
       format: item.format,
-      isLot: item.isLot,
       quantity: item.quantity,
       frameColor: item.frameColor,
     }))

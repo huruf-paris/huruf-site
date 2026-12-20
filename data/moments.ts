@@ -1,0 +1,48 @@
+import { addDays, dayText } from '@/lib/dates'
+
+/**
+ * Les moments de l'année où l'on offre, ou prépare, un mur. De vraies dates seulement.
+ * Ramadan et Aïd el-Fitr : communiqué du CFCM du 16/12/2026. Fête des mères : dernier dimanche de mai.
+ * À mettre à jour chaque année en novembre. Le dernier jour pour commander, en France : deux semaines avant pour
+ * un tableau (expédition puis transport : 6 à 10 jours ouvrés), trois pour une affiche, imprimée à la commande (8 à 13).
+ */
+export interface Moment {
+  id: string
+  day: string
+  /** On commence à en parler ce jour-là */
+  from: string
+  /** Sur la fiche, dans « Pourquoi maintenant ? » */
+  text: string
+  /** « Pour le début du Ramadan, commandez avant le… » */
+  lead: string
+}
+
+const MOMENTS: Moment[] = [
+  {
+    id: 'ramadan',
+    day: '2027-02-08',
+    from: '2026-12-01',
+    text: 'Le Ramadan commence. Il est déjà au mur.',
+    lead: 'Pour le début du Ramadan, commandez avant le',
+  },
+  { id: 'aid', day: '2027-03-09', from: '2027-01-11', text: 'C’est l’Aïd. Il est déjà au mur.', lead: 'Pour l’Aïd, commandez avant le' },
+  {
+    id: 'meres',
+    day: '2027-05-30',
+    from: '2027-04-12',
+    text: 'C’est la fête des mères. Le cadeau est prêt.',
+    lead: 'Pour la fête des mères, commandez avant le',
+  },
+]
+
+const orderBefore = (m: Moment, poster?: unknown) => addDays(m.day, poster ? -21 : -14)
+
+/** Le dernier jour pour commander et l'avoir à temps */
+export const lastOrderDay = (m: Moment, poster?: unknown) => addDays(orderBefore(m, poster), -1)
+
+/** Le prochain de ces moments pour lequel il est encore temps de commander */
+export const nextMoment = (ids: string[], day: string, poster?: unknown): Moment | undefined =>
+  MOMENTS.find((m) => ids.includes(m.id) && day >= m.from && day < orderBefore(m, poster))
+
+/** « Pour le début du Ramadan, commandez avant le 25 janvier. » */
+export const orderLine = (m: Moment) => `${m.lead} ${dayText(orderBefore(m))}.`

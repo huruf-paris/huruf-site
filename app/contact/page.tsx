@@ -15,7 +15,7 @@ export default function ContactPage() {
     <div className="wrap page">
       <div className="page-head">
         <h1>Nous écrire</h1>
-        <p className="sub">Une question ? Nous vous répondons sous 48 heures.</p>
+        <p className="sub">Une question ? Nous vous répondons sous 48 heures.</p>
       </div>
       <div className="contact">
         <aside className="contact-info">

@@ -1,9 +1,9 @@
-// Images de la page de paiement Stripe : une copie JPEG par tableau et par bois.
-// À relancer après l'ajout d'un tableau ou d'un rendu du studio :
+// Images de la page de paiement Stripe : une copie JPEG par tableau et par bois, une par affiche.
+// À relancer après l'ajout d'un tableau, d'une affiche ou d'une photo :
 //   node scripts/stripe-images.mjs
-// Lit data/products.ts (seule source) et suit la même règle que lib/order.ts :
-// rendu du studio dans le bois choisi s'il existe (<id>-<bois>.jpg), sinon la
-// photo principale du tableau (<id>.jpg).
+// Lit data/products.ts et data/affiches.ts (seules sources) et suit la même règle que lib/order.ts :
+// photo dans le bois choisi si elle existe (<id>-<bois>.jpg), sinon la
+// photo principale du tableau ou de l'affiche (<id>.jpg).
 import { readFileSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import vm from 'node:vm'
@@ -11,11 +11,15 @@ import ts from 'typescript'
 import sharp from 'sharp'
 
 const root = process.cwd()
-const src = readFileSync(join(root, 'data/products.ts'), 'utf8')
-const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
-const mod = { exports: {} }
-vm.runInNewContext(js, { module: mod, exports: mod.exports })
-const { products } = mod.exports
+// Les fichiers de données n'appellent leurs imports (dates, prix) que dans des fonctions : on ne s'en sert pas ici
+const load = (file) => {
+  const src = readFileSync(join(root, file), 'utf8')
+  const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
+  const mod = { exports: {} }
+  vm.runInNewContext(js, { module: mod, exports: mod.exports, require: () => ({}) })
+  return mod.exports
+}
+const products = [...load('data/products.ts').products, ...load('data/affiches.ts').affiches]
 
 const outDir = join(root, 'public/images/stripe')
 mkdirSync(outDir, { recursive: true })
