@@ -417,6 +417,31 @@ footer a{text-decoration:none}
 .sizes b{font:700 clamp(13.5px,4.2vw,17px)/1 var(--sans);font-variant-numeric:lining-nums;white-space:nowrap}
 .sizes span{font-size:clamp(11.5px,3.55vw,14.5px);line-height:1;white-space:nowrap;color:var(--texte2);font-variant-numeric:tabular-nums lining-nums}
 .sizes button[aria-pressed=true] span{color:var(--texte)}
+.fnote .lnk{font-size:14.5px;padding:5px 0}
+/* « Quelle taille choisir ? » : le plan coté des cinq feuilles, puis à quoi chacune sert (SizeGuide.tsx) */
+.sguide{margin-top:28px;outline:0}
+.sguide h2{font-size:26px;line-height:1.1}
+.sguide>p{margin-top:6px;font-size:15.5px;line-height:1.4;color:var(--texte2)}
+.plan{display:block;width:calc(100% + 2 * var(--pad));height:auto;margin:12px calc(-1 * var(--pad)) 0;background:var(--sable2)}
+.plan .sun{fill:#fff;opacity:.45}
+.plan .floor{fill:var(--sable)}
+.plan .hit{fill:transparent}
+.plan .shade{fill:#5A4630;opacity:.16}
+.plan .paper{fill:#C9D0C6;transition:fill var(--d-state) var(--e-std)}
+.plan .rim{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:.8}
+.plan .cote{fill:none;stroke:var(--texte2);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.plan text{font:500 13px var(--sans);font-variant-numeric:lining-nums tabular-nums;text-anchor:middle;fill:var(--texte2)}
+.plan .sheet-g{cursor:pointer}
+.plan .on .paper{fill:var(--encre)}
+.plan .on .rim{stroke-opacity:.5}
+.plan .on .cote{stroke:var(--encre);stroke-width:1.5}
+.plan .on text{font-weight:700;fill:var(--encre)}
+.sg-rows{margin-top:10px}
+.sg-rows button{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:46px;padding:8px 10px;border:1px solid transparent;border-bottom-color:var(--trait);background:none;text-align:left;font-size:15.5px;line-height:1.25;cursor:pointer}
+.sg-rows b{font-weight:700;font-variant-numeric:lining-nums;white-space:nowrap}
+.sg-rows .sg-px{color:var(--texte2);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.sg-rows button[aria-pressed=true]{border-color:var(--encre);border-radius:6px;box-shadow:inset 0 0 0 1px var(--encre);background:var(--sable2)}
+.sg-rows button[aria-pressed=true] .sg-px{color:var(--texte)}
 /* sous le bouton : le jour où le prix remonte, celui où le colis part */
 .soon{display:grid;gap:7px;margin-top:14px;padding:11px 12px;background:var(--sable2);border-radius:4px;font-size:15.5px;line-height:1.35}
 .soon p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:9px}
@@ -809,6 +834,7 @@ footer a{text-decoration:none}
  .thumbs button{flex-basis:64px;height:80px}
  .poster .slide{aspect-ratio:1}
  .poster .thumbs button{height:64px}
+ .plan{width:100%;margin:14px 0 0;border-radius:3px}
  .info{padding-top:6px}
  .ttl h1{font-size:54px}
  .ttl h1.mid{font-size:42px}

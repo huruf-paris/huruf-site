@@ -15,6 +15,7 @@ import { useNow } from '@/components/NowProvider'
 import type { Variant } from '@/components/useAdd'
 import PosterCard from '@/components/affiches/PosterCard'
 import PosterCut from '@/components/affiches/PosterCut'
+import SizeGuide from '@/components/affiches/SizeGuide'
 import SizePicker from '@/components/affiches/SizePicker'
 import { posterOptions } from '@/components/affiches/options'
 import BuyButton from '@/components/fiche/BuyButton'
@@ -35,6 +36,7 @@ import { trackViewItem } from '@/lib/analytics'
 import { AOV_MIN_ITEMS, offerAt, percentAt } from '@/lib/aov'
 import { shipDays } from '@/lib/dates'
 import { eurShort } from '@/lib/format'
+import { reducedMotion } from '@/lib/motion'
 
 /** La taille choisie reste la même d'une affiche à l'autre, le temps de la visite */
 const SIZE_KEY = 'huruf_taille'
@@ -84,6 +86,17 @@ export default function AffichePageClient({ product: p, parts, related, size }: 
     } catch {
       // rien à faire
     }
+  }
+
+  const priceIn = (f: Format) => posterOptions(p, now, f)[sel].total
+
+  /** « Comparer les tailles » : on descend jusqu'au guide, sans changer l'adresse */
+  const toGuide = (e: React.MouseEvent) => {
+    const guide = document.getElementById('tailles')
+    if (!guide) return
+    e.preventDefault()
+    guide.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })
+    guide.focus({ preventScroll: true })
   }
 
   // Fiche vue (Google Analytics, seulement avec accord)
@@ -142,7 +155,7 @@ export default function AffichePageClient({ product: p, parts, related, size }: 
               )}
             </p>
             <Tiles options={options} sel={sel} onPick={setSel} hot={sale} />
-            <SizePicker product={p} format={format} priceIn={(f) => posterOptions(p, now, f)[sel].total} onPick={pick} />
+            <SizePicker product={p} format={format} priceIn={priceIn} onPick={pick} />
             <div className="buy" id="buyMain" ref={buyRef}>
               <BuyButton option={o} first={sel === 0} variant={variant} list="Fiche affiche" fly data-buy />
             </div>
@@ -150,7 +163,10 @@ export default function AffichePageClient({ product: p, parts, related, size }: 
             <p className="fnote">
               <Icon name="cadre" />
               <span>
-                {SIZE_NOTES[format]} {many ? 'Vendues' : 'Vendue'} <b>sans cadre</b>&nbsp;: ceux des photos donnent une idée.
+                {SIZE_NOTES[format]} {many ? 'Vendues' : 'Vendue'} <b>sans cadre</b>&nbsp;: ceux des photos donnent une idée.{' '}
+                <a className="lnk" href="#tailles" onClick={toGuide}>
+                  Comparer les tailles
+                </a>
               </span>
             </p>
             <Deadline price={o.total} deal={deal} poster />
@@ -169,6 +185,7 @@ export default function AffichePageClient({ product: p, parts, related, size }: 
                 Paiement sécurisé
               </li>
             </ul>
+            <SizeGuide product={p} format={format} pieces={o.pieces} priceIn={priceIn} onPick={pick} />
             <Details product={p} pieces={o.pieces} />
             {QUOTE && (
               <figure className="said">
@@ -236,13 +253,6 @@ function questions(p: Product): [string, string | string[]][] {
   const many = Boolean(p.bundleSize)
   const la = many ? 'les' : 'la'
   return [
-    [
-      'Quelle taille choisir\u00a0?',
-      [
-        'Vous avez déjà un cadre\u00a0: prenez sa taille. 21 × 30 cm, c’est une feuille A4, et 30 × 42 cm une feuille A3.',
-        `Au-dessus d’un canapé ou d’un lit, prenez du 50 × 70 cm ou plus${many ? ', ou du 40 × 50 cm si le mur est petit' : ''}. Pour une entrée ou un bureau, du 30 × 42 ou du 40 × 50 cm. Sur une étagère, le 21 × 30 cm suffit.`,
-      ],
-    ],
     [
       `Quand vais-je ${la} recevoir\u00a0?`,
       `${many ? 'Elles sont imprimées' : 'Elle est imprimée'} à la commande\u00a0: comptez ${shipDays(true)} avant l’expédition, avec un numéro de suivi envoyé par email. Ensuite, 3 à 5 jours ouvrés de transport en France, et jusqu’à 8 jours ailleurs en Europe.`,

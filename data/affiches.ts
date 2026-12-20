@@ -56,6 +56,15 @@ export const SIZE_NOTES: Partial<Record<Format, string>> = {
   '61x91': 'La plus grande, pour un mur vide.',
 }
 
+/** Quelle taille pour quel endroit : le guide de la fiche (SizeGuide.tsx). 28 signes au plus, un seul rang sur téléphone */
+export const SIZE_PLACES: Partial<Record<Format, string>> = {
+  '21x30': 'Sur une étagère, un bureau',
+  '30x42': 'Dans une entrée, un couloir',
+  '40x50': 'Au-dessus d’une commode',
+  '50x70': 'Au-dessus d’un canapé, d’un lit',
+  '61x91': 'Seule, sur un grand mur',
+}
+
 interface Sheet {
   slug: string
   name: string
