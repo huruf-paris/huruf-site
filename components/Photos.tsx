@@ -13,12 +13,13 @@ interface Props {
 
 /** La photo d'un article, ou les deux photos d'un duo côte à côte : jamais un montage. */
 export default function Photos({ srcs, alts = [], sizes, className, priority = false }: Props) {
-  if (srcs.length === 1) return <Image className={className} src={srcs[0]} alt={alts[0] ?? ''} fill sizes={sizes} priority={priority} />
+  const first = { priority, fetchPriority: priority ? ('high' as const) : undefined }
+  if (srcs.length === 1) return <Image className={className} src={srcs[0]} alt={alts[0] ?? ''} fill sizes={sizes} {...first} />
   return (
     <span className={className ? `twin ${className}` : 'twin'}>
       {srcs.map((src, i) => (
         <span key={src}>
-          <Image src={src} alt={alts[i] ?? ''} fill sizes={sizes} priority={priority} style={{ objectPosition: photoFocus(src) }} />
+          <Image src={src} alt={alts[i] ?? ''} fill sizes={sizes} {...first} style={{ objectPosition: photoFocus(src) }} />
         </span>
       ))}
     </span>

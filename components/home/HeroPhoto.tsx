@@ -9,7 +9,8 @@ const ALT =
  * les hauteurs d'écran), la carrée sur ordinateur, où la boîte est carrée.
  */
 export default function HeroPhoto() {
-  const common = { alt: ALT, priority: true, quality: 92 }
+  // fetchPriority : le téléphone la demande avant tout le reste (Next 15 ne le fait plus tout seul)
+  const common = { alt: ALT, priority: true, fetchPriority: 'high' as const, quality: 92 }
   // Sur téléphone, la photo est plus large que l'écran : sa hauteur commande, ses côtés dépassent
   const { props: large } = getImageProps({
     ...common,

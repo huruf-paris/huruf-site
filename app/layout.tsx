@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { Metadata, Viewport } from 'next'
-import { Cormorant_Garamond, Alegreya_Sans, Amiri } from 'next/font/google'
+import { Cormorant_Garamond, Alegreya_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import '@/styles/globals.css'
 import { CartProvider } from '@/context/CartContext'
 import NowProvider from '@/components/NowProvider'
@@ -40,13 +41,16 @@ const sans = Alegreya_Sans({
   display: 'swap',
 })
 
-// Arabe : seulement sur les tableaux, chargée quand elle sert
-const arabic = Amiri({
-  subsets: ['arabic'],
-  weight: ['700'],
+// Arabe : seulement sur les produits, chargée quand elle sert. Amiri (licence libre, à côté du fichier), réduite à
+// l'alphabet arabe : 32 Ko au lieu de 120. Sans les petites voyelles : un mot qui en porte demande une autre coupe.
+const arabic = localFont({
+  src: '../styles/polices/amiri-arabe.woff2',
+  weight: '700',
+  style: 'normal',
   variable: '--font-ar',
   display: 'swap',
   preload: false,
+  adjustFontFallback: 'Times New Roman',
 })
 
 const DESCRIPTION =

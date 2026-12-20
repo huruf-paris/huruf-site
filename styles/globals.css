@@ -783,8 +783,8 @@ html.vt-page::view-transition-new(root){animation:210ms var(--e-out) 90ms both v
 ::view-transition-old(pic),::view-transition-new(pic){height:100%;object-fit:cover;animation-duration:.38s}
 ::view-transition-group(gal){animation-duration:.34s}
 ::view-transition-old(gal),::view-transition-new(gal){animation-duration:.34s;animation-timing-function:var(--e-std)}
-/* au défilement : les cartes montent */
-@keyframes monte{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+/* au défilement : les cartes montent. Sans fondu : un texte reste lisible même à moitié arrivé */
+@keyframes monte{from{transform:translateY(20px)}to{transform:none}}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
  /* rangées défilantes entières, jamais leurs enfants (leur frise serait la rangée elle-même) */
  .grid .card,.hscroll,.reels,.revs{animation:monte linear both;animation-timeline:view();animation-range:entry 0% entry 80%}

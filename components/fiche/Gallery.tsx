@@ -124,6 +124,7 @@ export default function Gallery({ name, label, note, items, turn = '', fading = 
                   sizes={SLIDE_SIZES}
                   quality={SLIDE_QUALITY}
                   priority={i === 0}
+                  fetchPriority={i === 0 ? 'high' : undefined}
                   data-zoom={i}
                   onClick={() => openZoom(it.src, `${name}, photo ${i + 1}`)}
                 />

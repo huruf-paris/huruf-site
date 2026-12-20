@@ -14,8 +14,11 @@ export default function SizePicker({ product: p, format, priceIn, onPick }: Prop
   return (
     <div className="sizes" role="group" aria-label="Taille, en centimètres">
       {formatsOf(p).map((f) => (
-        <button key={f} type="button" data-size={f} aria-pressed={f === format} aria-label={`${FORMATS[f]}, ${eur(priceIn(f))}`} onClick={() => onPick(f)}>
-          <b>{FORMATS[f].replace(/\s*cm$/, '')}</b>
+        <button key={f} type="button" data-size={f} aria-pressed={f === format} onClick={() => onPick(f)}>
+          <b>
+            {FORMATS[f].replace(/\s*cm$/, '')}
+            <span className="sr"> cm, </span>
+          </b>
           <span>{eur(priceIn(f))}</span>
         </button>
       ))}

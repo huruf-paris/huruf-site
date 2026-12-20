@@ -15,8 +15,9 @@ export default function DuoCard({ duo }: { duo: ReadyPair }) {
   return (
     <article className="card" data-item>
       <div className="media">
-        <Link className="ph" href={href} aria-label={`${names}, ${duo.title}, ${eur(duo.price)} les deux`}>
+        <Link className="ph" href={href}>
           <Photos srcs={photosOf(duo.lot ? [duo.lot] : duo.products, 'noyer')} sizes="(max-width: 899px) 50vw, 280px" />
+          <span className="sr">{`${names}, ${duo.title}, ${eur(duo.price)} les deux `}</span>
           <span className="lot">Duo</span>
           <Cut now={duo.price} was={duo.was} />
         </Link>

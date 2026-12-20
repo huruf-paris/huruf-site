@@ -9,6 +9,7 @@ const HOVER = '(hover: hover) and (pointer: fine)'
 
 interface Props {
   href: string
+  /** Le nom du lien, lu à voix haute et par Google. Invisible : la carte l'écrit déjà sous la photo */
   label: string
   src: string
   second?: string
@@ -33,11 +34,12 @@ export default function CardPhoto({ href, label, src, second, priority = false, 
 
   return (
     <div className="media">
-      <Link className="ph" href={href} aria-label={label}>
-        <Image src={src} alt="" fill sizes="(max-width: 899px) 50vw, 280px" priority={priority} />
+      <Link className="ph" href={href}>
+        <Image src={src} alt="" fill sizes="(max-width: 899px) 50vw, 280px" priority={priority} fetchPriority={priority ? 'high' : undefined} />
         {hover && second && (
           <Image className={`alt${ready ? ' ready' : ''}`} src={second} alt="" fill sizes="280px" onLoad={() => setReady(true)} />
         )}
+        <span className="sr">{label} </span>
         {children}
       </Link>
     </div>

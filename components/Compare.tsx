@@ -1,12 +1,13 @@
 import Icon from './Icon'
 import type { PosterInfo } from '@/data/products'
+import { SHIP_ZONE } from '@/data/site'
 
 /** Ce que l'on paie vraiment. Seulement des faits : conditions de vente §2, §5 et §6. Aucun concurrent n'est nommé. */
 const ROWS: [string, string, string][] = [
   ['Cadre en bois', 'en plus', 'inclus'],
   ['Encadrement', 'à faire', 'déjà fait'],
   ['Attache', 'à trouver', 'fournie'],
-  ['Livraison', 'souvent en plus', 'offerte'],
+  ['Livraison', 'souvent en plus', `offerte ${SHIP_ZONE}`],
   ['S’il arrive abîmé', 'selon le vendeur', 'remplacé'],
 ]
 
@@ -18,7 +19,7 @@ const posterRows = (family: PosterInfo['family']): [string, string][] => [
   family === 'verger' ? ['Les fruits', 'aquarelles anciennes'] : ['Le dessin', 'créé chez Hurûf'],
   ['Le papier', 'photo 200 g, mat'],
   ['Votre taille', 'son propre fichier'],
-  ['Livraison', 'offerte'],
+  ['Livraison', `offerte ${SHIP_ZONE}`],
   ['Si elle arrive abîmée', 'remplacée'],
 ]
 
