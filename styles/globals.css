@@ -647,6 +647,8 @@ footer a{text-decoration:none}
 .thirty{margin:14px 0 0;padding:0;list-style:none;counter-reset:jour}
 .thirty li{counter-increment:jour;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--trait);font-size:16.5px;line-height:1.35;break-inside:avoid}
 .thirty li::before{content:counter(jour);position:absolute;left:0;top:8px;width:28px;text-align:center;font:600 19px/1.15 var(--serif);color:var(--noyer)}
+.also{margin-top:22px;max-width:640px;font-size:17px;line-height:1.5;text-wrap:pretty}
+.also a{text-underline-offset:3px}
 .tips{margin:0;display:grid;gap:18px}
 .tips dt{font:600 22px/1.15 var(--serif);color:var(--encre)}
 .tips dd{margin:4px 0 0;font-size:16.5px;line-height:1.45}

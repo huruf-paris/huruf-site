@@ -7,6 +7,7 @@ import { eur } from '@/lib/format'
 const PICK = [
   'alhamdulillah', 'nour', 'ramadan', 'ahlan-wa-sahlan', 'trio-nour-rahma-sabr',
   'kun-fayakun', 'ayat-al-kursi', 'waw', 'lot-verger', 'makkah',
+  'darna', 'duo-hubb-rahma',
 ]
 
 /** Après les tableaux encadrés, l'autre gamme, sans les mélanger : ces affiches existent seulement sans cadre */

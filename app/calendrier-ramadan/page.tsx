@@ -177,6 +177,13 @@ export default function CalendarPage() {
             <li key={t}>{fr(t)}</li>
           ))}
         </ol>
+        <p className="also">
+          {fr('Un livre pour le jour 21, avec un tout-petit : ')}
+          <a href="https://miniqalam.fr/produit/cherche-et-trouve-arche-de-nouh/" target="_blank" rel="noopener">
+            {fr('« Sakînah à la découverte de l’Arche de Noûh »')}
+          </a>
+          {'. C’est un cherche et trouve tout-carton, dès 1 an, de la boutique Mini\u00a0Qalam.'}
+        </p>
       </section>
 
       <section className="sec" aria-labelledby="motsT">
