@@ -102,7 +102,8 @@ export default function MentionsLegalesPage() {
             <b>Compteur de visites, sans cookie.</b> Pour savoir combien de personnes passent sur le site, les visites
             sont comptées avec l’outil de notre hébergeur (Vercel Web Analytics) : page vue, site d’où vient la visite,
             pays, région et ville, type d’appareil, système et navigateur. Ces chiffres servent seulement à nos
-            statistiques. Ils ne disent pas qui vous êtes et ne vous suivent pas sur d’autres sites.
+            statistiques. Ils ne disent pas qui vous êtes et ne vous suivent pas sur d’autres sites. Le même outil mesure
+            aussi le temps que mettent les pages à s’afficher (Vercel Speed Insights), pour garder un site rapide.
           </p>
           <p>
             <CompteurChoix />
