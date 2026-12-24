@@ -89,7 +89,8 @@ export function PostersGuide() {
               <b>
                 {fr(FORMATS[f])}
                 {paper && ` (${paper})`}
-              </b>
+                <span className="sr"> : </span>
+              </b>{' '}
               {text}
             </p>
           ))}

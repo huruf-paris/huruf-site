@@ -6,11 +6,24 @@ import { readyIdeas } from '@/data/ideas'
 import { hrefOf, listedProducts, type Product } from '@/data/products'
 import { SITE_URL } from '@/lib/seo'
 
+/**
+ * Le jour du dernier vrai changement de chaque page : texte, photos, liens, données pour Google.
+ * Google n'utilise ces dates que si elles sont exactes (developers.google.com, « Build and submit a sitemap », lu le
+ * 24/12/2026). Donc jamais la date du jour partout : à la mise en ligne, changer seulement les pages modifiées.
+ */
+const CHANGED: Record<string, string> = {
+  '': '2026-12-22',
+  '/calendrier-ramadan': '2026-12-24',
+  '/mentions-legales': '2026-12-22',
+}
+/** Toutes les autres pages datent de la nouvelle boutique */
+const SHOP_ONLINE = '2026-12-20'
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly' | 'yearly') => ({
     url: `${SITE_URL}${path}`,
-    lastModified: now,
+    lastModified: CHANGED[path] ?? SHOP_ONLINE,
     changeFrequency,
     priority,
   })

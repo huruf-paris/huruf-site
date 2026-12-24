@@ -25,15 +25,14 @@ export default function ProductCard({ product: p, priority = false }: { product:
       </CardPhoto>
       <Link className="meta" href={href} tabIndex={-1} aria-hidden="true">
         <div className="t1">
-          <h3>{p.name}</h3>
+          <h3>{p.name}</h3>{' '}
           {!p.isBundle && (
             <span className="ar" lang="ar">
               {p.nameAr}
             </span>
           )}
         </div>
-        <span className="cap">{p.subtitle}</span>
-        <Price now={price} was={was} />
+        <span className="cap">{p.subtitle}</span> <Price now={price} was={was} />{' '}
         {p.bundleSize && <span className="per">{eurShort(perPiece(price, p.bundleSize))} le tableau</span>}
       </Link>
       <AddButton products={[p]} list="Carte" data-add={p.slug} aria-label={`Ajouter ${p.name} au panier, cadre noyer`} />

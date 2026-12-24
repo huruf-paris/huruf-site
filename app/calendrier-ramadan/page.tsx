@@ -52,14 +52,14 @@ export default function CalendarPage() {
       />
       <div className="guide-top">
         <div className="guide-txt">
-          <h1>{fr('Calendrier Ramadan 2027 à colorier')}</h1>
-          <p className="sub">Une ville, une fenêtre par soir. Quand tout est allumé, c’est l’Aïd.</p>
+          <h1>{fr('Calendrier Ramadan 2027 pour enfants, gratuit à imprimer')}</h1>
+          <p className="sub">Une ville à colorier, une fenêtre par soir. Quand tout est allumé, c’est l’Aïd.</p>
           <a className="btn block" href={CALENDAR.a4} target="_blank" rel="noopener" data-calendrier="a4">
             <Icon name="down" />
             Télécharger le calendrier
           </a>
           <p className="small">
-            Gratuit, sans compte ni e-mail. Deux pages A4. Aussi{' '}
+            PDF gratuit, deux pages A4, sans compte ni e-mail. Aussi{' '}
             <a href={CALENDAR.a3} target="_blank" rel="noopener" data-calendrier="a3">
               en grand, A3
             </a>
@@ -89,6 +89,9 @@ export default function CalendarPage() {
         <div className="sec-head">
           <h2 id="feuillesT">Les deux feuilles</h2>
         </div>
+        <p className="sub sec-sub">
+          {fr('Un calendrier du Ramadan 2027 à colorier avec les enfants : 30 fenêtres à allumer, une par soir, et 30 petites choses à faire à la maison.')}
+        </p>
         <div className="sheets">
           <figure>
             <Image
@@ -99,7 +102,7 @@ export default function CalendarPage() {
               sizes="(max-width: 899px) 78vw, 440px"
             />
             <figcaption>
-              <b>La ville à colorier</b>
+              <b>La ville à colorier</b>{' '}
               {fr('Chaque fenêtre porte son numéro et sa date, du 8 février au 8 mars. Une ligne attend le prénom.')}
             </figcaption>
           </figure>
@@ -112,7 +115,7 @@ export default function CalendarPage() {
               sizes="(max-width: 899px) 78vw, 440px"
             />
             <figcaption>
-              <b>Trente petites choses à faire</b>
+              <b>Trente petites choses à faire</b>{' '}
               Une par jour, à la maison, sans rien acheter. Chacune a sa petite fenêtre à colorier.
             </figcaption>
           </figure>
@@ -142,15 +145,15 @@ export default function CalendarPage() {
         </div>
         <div className="dl">
           <p>
-            <span>Premier jour</span>
+            <span>Premier jour<span className="sr"> : </span></span>{' '}
             <b>{fr('Lundi 8 février 2027')}</b>
           </p>
           <p>
-            <span>Dernier jour</span>
+            <span>Dernier jour<span className="sr"> : </span></span>{' '}
             <b>{fr('Lundi 8 mars 2027')}</b>
           </p>
           <p>
-            <span>Aïd el-Fitr</span>
+            <span>Aïd el-Fitr<span className="sr"> : </span></span>{' '}
             <b>{fr('Mardi 9 mars 2027')}</b>
           </p>
         </div>

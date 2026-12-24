@@ -101,7 +101,10 @@ export default function DecorationPage() {
         <div className="dl">
           {dates.map(([d, t]) => (
             <p key={d}>
-              <b>{fr(d)}</b>
+              <b>
+                {fr(d)}
+                <span className="sr"> : </span>
+              </b>{' '}
               {fr(t)}
             </p>
           ))}

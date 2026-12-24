@@ -34,15 +34,14 @@ export default function PosterCard({ product: p, priority = false }: { product: 
       </CardPhoto>
       <Link className="meta" href={href} tabIndex={-1} aria-hidden="true">
         <div className="t1">
-          <h3>{p.name}</h3>
+          <h3>{p.name}</h3>{' '}
           {p.nameAr && (
             <span className="ar" lang="ar">
               {p.nameAr}
             </span>
           )}
         </div>
-        <span className="cap">{p.subtitle}</span>
-        <Price now={from} was={was} hot={sale} from />
+        <span className="cap">{p.subtitle}</span> <Price now={from} was={was} hot={sale} from />{' '}
         <span className="per">sans cadre{p.bundleSize && `, ${eurShort(perPiece(from, p.bundleSize))} l’affiche`}</span>
       </Link>
       <Link className="btn ghost" href={href} aria-label={`Choisir la taille, ${p.nameFr}`}>
