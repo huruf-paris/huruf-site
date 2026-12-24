@@ -3,7 +3,7 @@
 const { existsSync } = require('fs')
 const { join } = require('path')
 const { PHASE_PRODUCTION_BUILD } = require('next/constants')
-const { petites, grandes } = require('./lib/photo-tailles.json')
+const { petites, grandes, telles } = require('./lib/photo-tailles.json')
 
 const dev = process.env.NODE_ENV === 'development'
 
@@ -40,6 +40,8 @@ const securityHeaders = [
   },
 ]
 
+const leger = (source, destination) => ({ source, destination, has: [{ type: 'header', key: 'accept', value: '.*image/avif.*' }] })
+
 const nextConfig = {
   // Ne dit pas avec quoi le site est fait
   poweredByHeader: false,
@@ -50,11 +52,10 @@ const nextConfig = {
     return {
       // La même photo, plus légère, pour les navigateurs qui savent la lire : presque tous. Les autres gardent le WebP
       beforeFiles: [
-        {
-          source: '/photos/:photo.webp',
-          has: [{ type: 'header', key: 'accept', value: '.*image/avif.*' }],
-          destination: '/photos/:photo.avif',
-        },
+        leger('/photos/:photo.webp', '/photos/:photo.avif'),
+        // Les feuilles et les dessins montrés tels quels, et les horaires des villes
+        leger(`/images/:dossier(${telles.join('|')})/:nom.webp`, '/photos/:dossier-:nom.avif'),
+        leger('/calendriers/:ville/:nom.webp', '/photos/calendriers-:ville-:nom.avif'),
       ],
     }
   },

@@ -1,5 +1,6 @@
 {
   "petites": [192],
   "grandes": [384, 660, 960, 1254],
-  "accueil": 1536
+  "accueil": 1536,
+  "telles": ["ayat-al-kursi", "alphabet-arabe", "calligraphie-arabe"]
 }
