@@ -67,6 +67,14 @@ const nextConfig = {
         headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/ayat-al-kursi>; rel="canonical"' }],
       },
       {
+        source: '/telechargements/:fichier(calligraphie-arabe.*)',
+        headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/calligraphie-arabe>; rel="canonical"' }],
+      },
+      {
+        source: '/telechargements/:fichier(alphabet-arabe.*)',
+        headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/alphabet-arabe>; rel="canonical"' }],
+      },
+      {
         // Les feuilles d'une ville : la page de référence est celle de la ville
         source: '/calendriers/:ville/:fichier*',
         headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/calendrier-ramadan/:ville>; rel="canonical"' }],

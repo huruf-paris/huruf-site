@@ -6,6 +6,7 @@ import Icon from '@/components/Icon'
 import ShareButton from '@/components/ShareButton'
 import Until from '@/components/Until'
 import PosterCard from '@/components/affiches/PosterCard'
+import AuMur from '@/components/guide/AuMur'
 import { getAffiche } from '@/data/affiches'
 import { KURSI_AR, NOTE, PHRASES } from '@/data/kursi'
 import { fr } from '@/lib/format'
@@ -79,7 +80,7 @@ export default function KursiPage() {
   return (
     <div className={`wrap page guide ${coran.variable}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(trail({ name: 'Ayat al-Kursi', path: PATH })) }} />
-      <div className="guide-top kursi-top">
+      <div className="guide-top kursi-top avec-mur">
         <div className="guide-txt">
           <h1>
             Ayat al-Kursi, <span className="bloc">le verset du Trône</span>
@@ -115,6 +116,9 @@ export default function KursiPage() {
             Envoyer à un proche
           </ShareButton>
         </div>
+        <AuMur product={posters[0]} title="Le verset, au mur">
+          Une ligne par phrase, et une étoile à la place de chaque point.
+        </AuMur>
       </div>
 
       <section className="sec" id="phrases" aria-labelledby="phrasesT">

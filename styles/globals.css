@@ -635,10 +635,20 @@ footer a{text-decoration:none}
 /* une vraie feuille de papier : son bord et son ombre, rien d'autre */
 .sheet{display:block;width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 0 0 1px var(--trait),0 10px 26px rgba(16,22,19,.10)}
 .guide-fig .btn{margin-top:18px}
+/* une de nos affiches, montrée tôt dans une page gratuite : components/guide/AuMur.tsx */
+.aumur{text-decoration:none;display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center;padding:10px;background:var(--sable2);border-radius:3px;color:var(--texte)}
+.aumur img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:2px}
+.aumur>span{font-size:15px;line-height:1.35}
+.aumur b{display:block;margin-bottom:3px;font:600 21px/1.15 var(--serif);color:var(--encre)}
+.aumur .per{display:block;margin-top:7px;color:var(--texte2)}
+.aumur .px{font-size:17px}
+.aumur .lnk{display:inline-block;margin-top:5px;font-size:14.5px}
+.aumur .px small{font-weight:400;font-size:.88em;color:var(--texte2)}
 .sheets{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:2px var(--pad) 26px}
 .sheets::-webkit-scrollbar{display:none}
 .sheets figure{margin:0;scroll-snap-align:start}
 .sheets figcaption{margin-top:16px;font-size:16px;line-height:1.4;color:var(--texte2)}
+.sheets figcaption .btn{display:flex;width:max-content;margin-top:13px}
 .sheets figcaption b{display:block;font:600 22px/1.15 var(--serif);color:var(--encre);margin-bottom:3px}
 .how{list-style:none;counter-reset:pas;margin:0;padding:0;border-top:1px solid var(--trait)}
 .how li{counter-increment:pas;position:relative;padding:13px 0 13px 40px;border-bottom:1px solid var(--trait)}
@@ -694,6 +704,55 @@ footer a{text-decoration:none}
 .ciel-img img{display:block;width:100%;height:auto}
 .kursi-ciel{margin-bottom:26px}
 .kursi-ciel .btn{justify-self:start}
+/* La calligraphie arabe : la planche des sept styles, puis un bloc par style (images à leurs proportions, même hauteur) */
+.calli-top h1{font-size:40px}
+.guide h1 .bloc{display:inline-block}
+.calli-top .sub{margin-top:10px}
+.wall{list-style:none;margin:20px calc(-1 * var(--pad)) 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#E2D7C4;border-block:1px solid #E2D7C4}
+.wall .wide{grid-column:span 2}
+.wall a{position:relative;display:block;background:var(--sable2);text-decoration:none;color:var(--encre)}
+.wall img{display:block;width:100%;height:auto}
+/* en haut à gauche : le mot commence à droite, la place est toujours libre */
+.wall span{position:absolute;left:14px;top:9px;font:600 21px/1.1 var(--serif)}
+.wall+.page-links{margin-top:18px}
+.style{padding-top:36px;scroll-margin-top:56px}
+.sec-head+.style{padding-top:6px}
+.style h3{font-size:31px}
+.style h3 small{display:block;margin-top:3px;font:500 17px/1.3 var(--sans);color:var(--noyer)}
+.frise{--h:232px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--pad);scrollbar-width:none;margin:13px calc(-1 * var(--pad)) 0;padding:0 var(--pad)}
+.frise::-webkit-scrollbar{display:none}
+.frise figure{flex:none;margin:0;min-width:210px;width:calc(var(--h) * var(--r,1.3333));scroll-snap-align:start}
+.frise img{display:block;width:auto;max-width:100%;height:var(--h);background:var(--sable2);border-radius:3px}
+.frise figcaption{margin-top:8px;font-size:15.5px;line-height:1.35;color:var(--texte2)}
+.frise figcaption a{text-underline-offset:3px}
+.style-txt{margin-top:12px;display:grid;gap:7px}
+.style-txt p{font-size:17px;line-height:1.45}
+.style-txt a,.mots a{text-underline-offset:3px}
+.calli-h3{margin-top:34px;font-size:27px}
+.calli-h3+.also{margin-top:8px}
+.mots .ar{color:var(--encre);margin-left:7px;font-size:21px;line-height:1}
+.mots+*{margin-top:20px}
+/* L'alphabet arabe : le tableau des quatre formes, puis un mot par lettre */
+.formes{width:100%;max-width:760px;border-collapse:collapse;table-layout:fixed}
+.formes th:first-child{width:37%;text-align:left}
+.formes thead th{padding:0 0 9px;font:500 14.5px/1.2 var(--sans);color:var(--texte2)}
+.formes tbody tr{border-top:1px solid var(--trait)}
+.formes tbody th{padding:8px 6px 9px 0;font:600 23px/1.1 var(--serif);color:var(--encre);vertical-align:middle}
+.formes small{display:block;margin-top:2px;font:400 14.5px/1.25 var(--sans);color:var(--texte2)}
+.formes td{padding:0 1px 5px;text-align:center;vertical-align:middle;font:700 30px/2 var(--font-lettres),var(--ar);color:var(--encre)}
+.formes .vide::before{content:"";display:inline-block;width:12px;height:1px;background:var(--noyer);opacity:.5;vertical-align:middle}
+.formes+.also .ar{font-size:22px;white-space:nowrap}
+.lettres-mots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;list-style:none;margin:0;padding:0}
+.lettres-mots li{display:grid;justify-items:center;align-content:start;text-align:center;padding:14px 0 13px;border-top:1px solid var(--trait);font-size:15px;line-height:1.3;color:var(--texte2)}
+.lettres-mots .ar{font-size:31px;line-height:1.45}
+.lettres-mots b{font:600 20px/1.2 var(--serif);color:var(--encre)}
+.lettres-mots a{padding:5px 0 2px;color:var(--encre);text-underline-offset:3px}
+.sons .tx{line-height:1.4}
+.calli-point{display:grid;gap:16px}
+.calli-point>img{display:block;width:calc(100% + 2 * var(--pad));max-width:none;height:auto;margin:0 calc(-1 * var(--pad))}
+.tones figcaption small{display:block;margin-top:4px;font:400 16px/1.4 var(--sans);color:var(--texte2)}
+.tones figcaption a{text-decoration:none;color:inherit}
+.also+.tones{margin-top:18px}
 .tips{margin:0;display:grid;gap:18px}
 .tips dt{font:600 22px/1.15 var(--serif);color:var(--encre)}
 .tips dd{margin:4px 0 0;font-size:16.5px;line-height:1.45}
@@ -981,6 +1040,12 @@ footer a{text-decoration:none}
  .guide-txt .btn{width:auto;padding:0 30px;margin-top:24px}
  .guide-fig{max-width:500px;justify-self:center;width:100%}
  .kursi-top{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+ .avec-mur{grid-template-rows:auto 1fr;row-gap:30px}
+ .avec-mur>.guide-txt{position:static}
+ .avec-mur>.guide-fig{grid-area:1/2/span 2}
+ .aumur{grid-area:2/1;align-self:start;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:14px;max-width:500px}
+ .aumur>span{font-size:16px}
+ .aumur b{font-size:26px}
  .kursi-ar{font-size:31px;margin:18px 0 0}
  .kursi li{grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:0 26px;align-items:center;padding:16px 0}
  .kursi .kn{grid-row:1/span 2;margin:0}
@@ -992,6 +1057,23 @@ footer a{text-decoration:none}
  .kursi-img figure+figure{max-width:none}
  .kursi-ciel{display:grid;grid-template-columns:minmax(0,480px) minmax(0,480px);gap:56px;align-items:center;margin-bottom:44px}
  .ciel-img{margin:0;border-radius:3px;overflow:hidden}
+ .calli-top h1{font-size:56px}
+ .wall{grid-template-columns:repeat(4,minmax(0,1fr));margin:30px 0 0;border-inline:1px solid #E2D7C4;border-radius:3px;overflow:hidden}
+ .wall a{transition:background-color var(--d-hover) var(--e-std)}
+ .wall span{left:18px;top:13px;font-size:24px}
+ .style{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px 48px;padding-top:60px;scroll-margin-top:24px}
+ .style h3{font-size:38px}
+ .style-txt{margin:6px 0 0;grid-column:2;grid-row:1;max-width:680px}
+ .frise{grid-column:1/-1;grid-row:2;gap:16px;overflow:visible;margin:0;padding:0}
+ .frise figure{flex:var(--r,1.3333) 1 0;width:auto;min-width:0;max-width:440px}
+ .frise img{width:100%;height:auto}
+ .calli-h3{font-size:32px;margin-top:48px}
+ .formes tbody th{font-size:25px}
+ .formes td{font-size:35px}
+ .lettres-mots{grid-template-columns:repeat(7,minmax(0,1fr));gap:0 14px}
+ .lettres-mots .ar{font-size:36px}
+ .calli-point{grid-template-columns:minmax(0,520px) minmax(0,480px);gap:56px;align-items:center}
+ .calli-point>img{width:100%;margin:0;border-radius:3px}
  .guide-fig.sq{max-width:none;margin:0;border-radius:3px}
  .sheets{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,420px));grid-auto-columns:auto;gap:40px 48px;overflow:visible;margin:0;padding:0}
  .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;border-top:0}

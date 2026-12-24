@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Faq from '@/components/Faq'
 import PosterCard from '@/components/affiches/PosterCard'
+import MurRamadan from '@/components/ramadan/MurRamadan'
 import Compte from '@/components/ramadan/Compte'
 import Feuille from '@/components/ramadan/Feuille'
 import { getAffiche } from '@/data/affiches'
@@ -61,7 +62,7 @@ export default function RamadanPage() {
   return (
     <div className="wrap page guide">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(trail({ name: `Ramadan ${RAMADAN.year}`, path: RAMADAN.path })) }} />
-      <div className="guide-top">
+      <div className="guide-top avec-mur">
         <div className="guide-txt">
           <h1>{fr(`Ramadan ${RAMADAN.year} : la date, et les horaires de votre ville`)}</h1>
           <p className="sub">{fr('Du lundi 8 février au lundi 8 mars. L’Aïd el-Fitr est le mardi 9 mars.')}</p>
@@ -84,6 +85,7 @@ export default function RamadanPage() {
           </Link>
           <p className="small center">La feuille de Paris. Chaque ville a la sienne, gratuite.</p>
         </div>
+        <MurRamadan />
       </div>
 
       <section className="sec" aria-labelledby="datesT">
@@ -153,7 +155,7 @@ export default function RamadanPage() {
         </div>
         <p className="sub sec-sub">
           {fr('Nous dessinons des affiches en calligraphie arabe, vendues sans cadre.')}
-          {order && fr(` Pour en avoir une au mur le premier soir, commandez avant le ${dayText(lastOrderDay(order, true))} inclus.`)}
+          {order && fr(` Pour en avoir une au mur le premier soir, commandez jusqu’au ${dayText(lastOrderDay(order, true))} inclus.`)}
         </p>
         <div className="hscroll by3">
           {POSTERS.flatMap((s) => getAffiche(s) ?? []).map((p) => (

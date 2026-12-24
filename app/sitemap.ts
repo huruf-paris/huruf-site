@@ -1,7 +1,9 @@
 import { MetadataRoute } from 'next'
 import { shownAffiches } from '@/data/affiches'
 import { GUIDES } from '@/data/cadeaux'
+import { ALPHABET } from '@/data/alphabet'
 import { CALENDAR } from '@/data/calendrier'
+import { CALLI, sabr, second, STYLES } from '@/data/calligraphie'
 import { readyIdeas } from '@/data/ideas'
 import { PIECES } from '@/data/pieces'
 import { fichiers, RAMADAN, villePath } from '@/data/ramadan'
@@ -29,6 +31,9 @@ const CHANGED: Record<string, string> = {
   '/mentions-legales': ROOMS_ONLINE,
   [RAMADAN.path]: ROOMS_ONLINE,
   '/ayat-al-kursi': ROOMS_ONLINE,
+  [CALLI]: ROOMS_ONLINE,
+  [ALPHABET]: ROOMS_ONLINE,
+  ...Object.fromEntries(['ayat-al-kursi', 'duo-kursi-hasbunallah', 'trio-versets', 'ar-rahman', 'ahlan-wa-sahlan', 'ramadan', 'grenade', 'waw'].map((s) => [`/affiches/${s}`, ROOMS_ONLINE])),
   ...Object.fromEntries(VILLES.map((v) => [villePath(v), ROOMS_ONLINE])),
   ...Object.fromEntries(PIECES.map((r) => [r.path, ROOMS_ONLINE])),
 }
@@ -60,6 +65,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       ...page('/ayat-al-kursi', 0.8, 'monthly'),
       images: ['ayat-al-kursi-arabe', 'ayat-al-kursi-phonetique-francais', 'ayat-al-kursi-telephone'].map((n) => `${SITE_URL}/images/ayat-al-kursi/${n}.webp`),
+    },
+    {
+      ...page(CALLI, 0.8, 'monthly'),
+      images: STYLES.flatMap((s) => [`${SITE_URL}${sabr(s)}.webp`, `${SITE_URL}${second(s)}.webp`]),
+    },
+    {
+      ...page(ALPHABET, 0.8, 'monthly'),
+      images: ['a-imprimer', 'a-colorier', 'quatre-formes'].map((n) => `${SITE_URL}/images/alphabet-arabe/alphabet-arabe-${n}.webp`),
     },
     ...VILLES.map((v) => ({ ...page(villePath(v), 0.8, 'weekly'), images: [`${SITE_URL}${fichiers(v.slug, v.defaut).vue}`] })),
     ...PIECES.map((r) => ({ ...page(r.path, 0.9, 'monthly'), images: [`${SITE_URL}${r.image.src}`] })),

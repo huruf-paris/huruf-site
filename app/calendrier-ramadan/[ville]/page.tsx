@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Faq from '@/components/Faq'
 import PosterCard from '@/components/affiches/PosterCard'
+import MurRamadan from '@/components/ramadan/MurRamadan'
 import Horaires from '@/components/ramadan/Horaires'
 import { getAffiche } from '@/data/affiches'
 import { CALENDAR } from '@/data/calendrier'
@@ -118,7 +119,7 @@ export default async function CityPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(trail({ name: `Ramadan ${RAMADAN.year}`, path: RAMADAN.path }, { name: v.nom, path })) }}
       />
-      <Horaires ville={heuresDe(v)} path={path} depart={fr(depart(v))}>
+      <Horaires ville={heuresDe(v)} path={path} depart={fr(depart(v))} mur={<MurRamadan />}>
         <h1>{fr(`Calendrier du Ramadan ${RAMADAN.year} à ${v.nom}`)}</h1>
         <p className="sub">{fr('Du lundi 8 février au lundi 8 mars. L’Aïd el-Fitr est le mardi 9 mars.')}</p>
       </Horaires>
@@ -156,7 +157,7 @@ export default async function CityPage({ params }: Props) {
         </div>
         <p className="sub sec-sub">
           {fr('Nous dessinons des affiches en calligraphie arabe, vendues sans cadre.')}
-          {order && fr(` Pour en avoir une au mur le premier soir, commandez avant le ${dayText(lastOrderDay(order, true))} inclus.`)}
+          {order && fr(` Pour en avoir une au mur le premier soir, commandez jusqu’au ${dayText(lastOrderDay(order, true))} inclus.`)}
         </p>
         <div className="hscroll by3">
           {posters.map((p) => (

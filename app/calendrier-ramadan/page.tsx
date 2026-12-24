@@ -4,6 +4,7 @@ import Faq from '@/components/Faq'
 import Icon from '@/components/Icon'
 import ShareButton from '@/components/ShareButton'
 import PosterCard from '@/components/affiches/PosterCard'
+import MurRamadan from '@/components/ramadan/MurRamadan'
 import { getAffiche } from '@/data/affiches'
 import { CALENDAR, THIRTY } from '@/data/calendrier'
 import { fr } from '@/lib/format'
@@ -50,7 +51,7 @@ export default function CalendarPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(trail({ name: 'Calendrier du Ramadan', path: CALENDAR.path })) }}
       />
-      <div className="guide-top">
+      <div className="guide-top avec-mur">
         <div className="guide-txt">
           <h1>{fr('Calendrier Ramadan 2027 pour enfants, gratuit à imprimer')}</h1>
           <p className="sub">Une ville à colorier, une fenêtre par soir. Quand tout est allumé, c’est l’Aïd.</p>
@@ -83,6 +84,7 @@ export default function CalendarPage() {
             Envoyer à un proche
           </ShareButton>
         </div>
+        <MurRamadan />
       </div>
 
       <section className="sec" aria-labelledby="feuillesT">

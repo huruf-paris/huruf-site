@@ -20,11 +20,13 @@ interface Props {
   path: string
   /** Pourquoi ce choix-là est proposé au départ dans cette ville */
   depart: string
+  /** L'affiche montrée juste après la feuille */
+  mur: React.ReactNode
   children: React.ReactNode
 }
 
 /** Le haut de la page d'une ville : l'heure du Fajr de sa mosquée, la feuille qui va avec, puis le tableau du mois. */
-export default function Horaires({ ville, path, depart, children }: Props) {
+export default function Horaires({ ville, path, depart, mur, children }: Props) {
   const { slug, nom, methodes, defaut } = ville
   const { now, live } = useNow()
   const [m, setM] = useState<Methode>(defaut)
@@ -51,7 +53,7 @@ export default function Horaires({ ville, path, depart, children }: Props) {
 
   return (
     <>
-      <div className="guide-top">
+      <div className="guide-top avec-mur">
         <div className="guide-txt">
           {children}
           <Next jours={jours} now={now} live={live} />
@@ -85,6 +87,7 @@ export default function Horaires({ ville, path, depart, children }: Props) {
             Envoyer à la famille
           </ShareButton>
         </div>
+        {mur}
       </div>
 
       <section className="sec" aria-labelledby="heuresT">
