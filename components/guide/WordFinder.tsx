@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Image from 'next/image'
+import Image from '@/components/Img'
 import Link from 'next/link'
 import Icon from '../Icon'
 import Price from '../Price'

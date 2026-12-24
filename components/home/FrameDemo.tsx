@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
+import Image from '@/components/Img'
 import type { Wood } from '@/data/products'
 import { WOODS, WOOD_KEYS } from '@/data/site'
 import { MOTION, reducedMotion } from '@/lib/motion'

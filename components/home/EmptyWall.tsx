@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/Img'
 import AddButton from '../AddButton'
 import Price, { Cut } from '../Price'
 import { useNow } from '../NowProvider'

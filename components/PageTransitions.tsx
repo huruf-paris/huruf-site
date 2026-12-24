@@ -6,7 +6,7 @@ import { catalog } from '@/data/catalog'
 import { galleryOf, hrefOf } from '@/data/products'
 import { shownCardImage, shownSlide } from '@/lib/cardImage'
 import { MOTION, canViewTransition } from '@/lib/motion'
-import { SLIDE_QUALITY, SLIDE_SIZES, preloadImage } from '@/lib/preload'
+import { SLIDE_SIZES, preloadImage } from '@/lib/preload'
 
 /*
   Passages entre les pages (View Transitions dans le même document).
@@ -186,7 +186,7 @@ export default function PageTransitions() {
       // La grande photo de la fiche (bois noyer) doit être prête avant de partir
       const p = tapped ? catalog.find((x) => hrefOf(x) === fiche) : undefined
       const first = p ? galleryOf(p, 'noyer')[0] : undefined
-      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait, SLIDE_QUALITY).then(go)
+      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait).then(go)
       else go()
     }
 

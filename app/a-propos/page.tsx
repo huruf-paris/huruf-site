@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/Img'
 import { PAPER, lowestAffiche, shownAffiches } from '@/data/affiches'
 import { listedProducts, lowestPrice } from '@/data/products'
 import { CONTACT_EMAIL } from '@/data/site'

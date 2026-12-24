@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/Img'
 import { isLegacyImage, sceneOf, type Product, type Wood } from '@/data/products'
 
 const SIZES = '(max-width: 899px) 100vw, 590px'

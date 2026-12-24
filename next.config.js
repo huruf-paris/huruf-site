@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 
+const { existsSync } = require('fs')
+const { join } = require('path')
+const { PHASE_PRODUCTION_BUILD } = require('next/constants')
+const { petites, grandes } = require('./lib/photo-tailles.json')
+
 const dev = process.env.NODE_ENV === 'development'
 
 const securityHeaders = [
@@ -38,12 +43,20 @@ const securityHeaders = [
 const nextConfig = {
   // Ne dit pas avec quoi le site est fait
   poweredByHeader: false,
-  images: {
-    formats: ['image/avif', 'image/webp'],
-    deviceSizes: [390, 430, 640, 750, 828, 1080, 1200, 1920],
-    // Les seules qualités acceptées : cartes 75, photos des fiches 85, photo d'accueil 92
-    qualities: [75, 85, 92],
-    minimumCacheTTL: 31536000,
+  // Les photos sont prêtes d'avance dans chaque taille (scripts/photos.mjs) : l'hébergeur ne redimensionne rien.
+  // Il ne le fait qu'un nombre limité de fois par mois.
+  images: { loader: 'custom', loaderFile: './lib/photo.ts', imageSizes: petites, deviceSizes: grandes },
+  async rewrites() {
+    return {
+      // La même photo, plus légère, pour les navigateurs qui savent la lire : presque tous. Les autres gardent le WebP
+      beforeFiles: [
+        {
+          source: '/photos/:photo.webp',
+          has: [{ type: 'header', key: 'accept', value: '.*image/avif.*' }],
+          destination: '/photos/:photo.avif',
+        },
+      ],
+    }
   },
   // Le premier tableau Allahu Akbar, remplacé par deux éditions : Google garde encore sa vieille adresse
   async redirects() {
@@ -55,6 +68,11 @@ const nextConfig = {
         // Applique les headers à toutes les pages et routes API
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      {
+        // Une photo déjà vue n'est pas redemandée pendant une semaine
+        source: '/photos/:photo',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=31536000' }],
       },
       {
         // Les feuilles du calendrier à colorier : leur page de référence, pour Google (developers.google.com, « canonical », en-tête HTTP)
@@ -83,4 +101,10 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+module.exports = (phase) => {
+  // Mieux vaut une mise en ligne refusée qu'une boutique sans photos
+  if (phase === PHASE_PRODUCTION_BUILD && !existsSync(join(__dirname, 'public/photos'))) {
+    throw new Error('Les photos ne sont pas prêtes : lancer « npm run build », qui les prépare d’abord')
+  }
+  return nextConfig
+}

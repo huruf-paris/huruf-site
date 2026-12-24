@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/Img'
 import { usePathname } from 'next/navigation'
 import Icon from './Icon'
 import { useUI } from './UIProvider'

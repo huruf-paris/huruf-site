@@ -14,7 +14,6 @@ import CartDrawer from './CartDrawer'
 import type { FilmKey } from '@/data/products'
 import { FILMS, filmPoster, filmSrc } from '@/data/site'
 import { MOTION, reducedMotion } from '@/lib/motion'
-import { SLIDE_QUALITY } from '@/lib/preload'
 
 type Panel = 'menu' | 'cart' | null
 
@@ -238,8 +237,8 @@ function Zoom({ src, alt, onClose }: { src: string; alt: string; onClose: () => 
   const [z, setZ] = useState(false)
   const lastTap = useRef(0)
   const sc = useRef<HTMLDivElement>(null)
-  // Grande version (jusqu'à 1920 px de large) préparée par Next.js
-  const { props } = getImageProps({ src, alt, fill: true, sizes: '(max-width: 899px) 230vw, 1600px', quality: SLIDE_QUALITY })
+  // La plus grande taille. Sur un téléphone récent c'est déjà celle de la galerie : le zoom s'ouvre sans rien télécharger
+  const { props } = getImageProps({ src, alt, fill: true, sizes: '(max-width: 899px) 230vw, 1600px' })
   const { style: _style, fill: _fill, ...imgProps } = props as typeof props & { fill?: unknown }
   void _style
   void _fill

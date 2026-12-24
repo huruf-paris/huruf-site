@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/Img'
 
 /** Ordinateur avec souris : seul cas où la 2e photo apparaît au survol */
 const HOVER = '(hover: hover) and (pointer: fine)'

@@ -36,7 +36,7 @@ import { trackViewItem } from '@/lib/analytics'
 import { offerAt } from '@/lib/aov'
 import { dayText, shipDays } from '@/lib/dates'
 import { MOTION, canViewTransition, reducedMotion } from '@/lib/motion'
-import { SLIDE_QUALITY, SLIDE_SIZES, preloadImage } from '@/lib/preload'
+import { SLIDE_SIZES, preloadImage } from '@/lib/preload'
 
 function itemsFor(p: Product, w: Wood): Shot[] {
   const list: Shot[] = galleryOf(p, w).map((src) => ({ t: 'img', src }))
@@ -103,7 +103,7 @@ export default function ProductPageClient({ product: p, related }: { product: Pr
           swap()
         }
       }
-      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait, SLIDE_QUALITY).then(run)
+      if (first) preloadImage(first, SLIDE_SIZES, MOTION.imageWait).then(run)
       else run()
       return
     }

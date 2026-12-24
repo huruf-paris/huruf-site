@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/Img'
 import Icon from './Icon'
 import Price from './Price'
 import { useNow } from './NowProvider'

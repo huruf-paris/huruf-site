@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/components/Img'
 import Icon from '../Icon'
 import { useUI } from '../UIProvider'
 import type { FilmKey } from '@/data/products'

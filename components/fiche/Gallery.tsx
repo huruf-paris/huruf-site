@@ -1,13 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import Image from 'next/image'
+import Image from '@/components/Img'
 import Icon from '../Icon'
 import { useUI } from '../UIProvider'
 import { isLegacyImage, wallZone, type FilmKey } from '@/data/products'
 import { filmPoster } from '@/data/site'
 import { reducedMotion } from '@/lib/motion'
-import { SLIDE_QUALITY, SLIDE_SIZES } from '@/lib/preload'
+import { SLIDE_SIZES } from '@/lib/preload'
 
 export type Shot = { t: 'img'; src: string } | { t: 'film'; k: FilmKey }
 
@@ -107,7 +107,7 @@ export default function Gallery({ name, first, label, note, items, turn = '', fa
           {items.map((it, i) =>
             it.t === 'film' ? (
               <figure className="slide film" key={`film-${it.k}`}>
-                <Image src={filmPoster(it.k)} alt={`Film du tableau ${name}`} fill sizes={SLIDE_SIZES} quality={SLIDE_QUALITY} data-film-open={it.k} onClick={() => openFilm(it.k, slug)} />
+                <Image src={filmPoster(it.k)} alt={`Film du tableau ${name}`} fill sizes={SLIDE_SIZES} data-film-open={it.k} onClick={() => openFilm(it.k, slug)} />
                 <button className="playbig" type="button" data-film-open={it.k} onClick={() => openFilm(it.k, slug)}>
                   <Icon name="play" />
                   Regarder le film
@@ -124,7 +124,6 @@ export default function Gallery({ name, first, label, note, items, turn = '', fa
                   alt={i === 0 && first ? first : `${name}, photo ${i + 1} sur ${count}`}
                   fill
                   sizes={SLIDE_SIZES}
-                  quality={SLIDE_QUALITY}
                   priority={i === 0}
                   fetchPriority={i === 0 ? 'high' : undefined}
                   data-zoom={i}

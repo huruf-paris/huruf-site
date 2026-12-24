@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/Img'
 import { photoFocus } from '@/data/products'
 
 interface Props {

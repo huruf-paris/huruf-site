@@ -38,3 +38,6 @@ Thumbs.db
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Photos dans toutes les tailles : refaites par scripts/photos.mjs avant chaque mise en ligne
+/public/photos/
