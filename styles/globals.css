@@ -556,6 +556,7 @@ footer a{text-decoration:none}
 .lb-sc{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;justify-content:flex-start;-webkit-overflow-scrolling:touch}
 .lb-sc img{flex:none;width:100%;height:auto;margin:auto;cursor:zoom-in;touch-action:manipulation}
 .lb.z .lb-sc img{width:230%;max-width:none;cursor:zoom-out}
+.lb.z .lb-hint{display:none}
 .lbclose{color:var(--texte);background:rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .lb-hint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--texte2);pointer-events:none}
 .toast{position:fixed;left:50%;top:72px;z-index:80;transform:translate(-50%,-10px);opacity:0;pointer-events:none;background:var(--texte);color:#fff;border-radius:6px;padding:12px 16px;font:500 15px var(--sans);display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px);transition:opacity var(--d-state) var(--e-in),transform var(--d-state) var(--e-in)}
@@ -941,6 +942,9 @@ footer a{text-decoration:none}
 /* ordinateur */
 @media (min-width:900px){
  :root{--pad:32px}
+ /* photo agrandie : entière à l'ouverture, même un verset ; plus grande que l'écran seulement après un double clic */
+ .lb-sc img{width:auto;max-width:100%;height:calc(100vh - 112px);object-fit:contain}
+ .lb.z .lb-sc img{width:min(120%,1900px);height:auto}
  .top .row{height:68px;grid-template-columns:auto 1fr auto;padding:4px var(--pad)}
  .menu-btn{display:none}
  .logo{justify-self:start}

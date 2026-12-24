@@ -237,6 +237,8 @@ function Zoom({ src, alt, onClose }: { src: string; alt: string; onClose: () => 
   const [z, setZ] = useState(false)
   const lastTap = useRef(0)
   const sc = useRef<HTMLDivElement>(null)
+  // Affiché seulement après un clic : jamais dessiné par le serveur
+  const geste = window.matchMedia('(pointer: fine)').matches ? 'Cliquez' : 'Touchez'
   // La plus grande taille. Sur un téléphone récent c'est déjà celle de la galerie : le zoom s'ouvre sans rien télécharger
   const { props } = getImageProps({ src, alt, fill: true, sizes: '(max-width: 899px) 230vw, 1600px' })
   const { style: _style, fill: _fill, ...imgProps } = props as typeof props & { fill?: unknown }
@@ -270,7 +272,7 @@ function Zoom({ src, alt, onClose }: { src: string; alt: string; onClose: () => 
       <button className="icon-btn lbclose" type="button" data-close aria-label="Fermer la photo" onClick={onClose}>
         <Icon name="close" />
       </button>
-      <p className="lb-hint">Touchez deux fois pour zoomer</p>
+      <p className="lb-hint">{geste} deux fois pour zoomer</p>
     </div>
   )
 }
