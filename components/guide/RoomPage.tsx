@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Faq from '../Faq'
 import ProductCard from '../ProductCard'
 import PosterCard from '../affiches/PosterCard'
+import WallPlan from './WallPlan'
 import { getAffiche } from '@/data/affiches'
 import { PIECES, type Room } from '@/data/pieces'
 import { listedProducts } from '@/data/products'
@@ -23,6 +24,7 @@ export const roomMeta = (r: Room): Metadata =>
 export default function RoomPage({ room: r }: { room: Room }) {
   const framed = r.framed?.ids.flatMap((id) => listedProducts().find((p) => p.id === id) ?? []) ?? []
   const posters = r.posters.slugs.flatMap((slug) => getAffiche(slug) ?? [])
+  const shown = r.image.product ? getAffiche(r.image.product) : undefined
 
   const rowFramed = r.framed && framed.length > 0 && (
     <Row key="tableaux" id="tableauxT" title={r.framed.title} sub={r.framed.sub} more={r.framed.more}>
@@ -38,6 +40,22 @@ export default function RoomPage({ room: r }: { room: Room }) {
       ))}
     </Row>
   )
+  const tips = (
+    <section className="sec" aria-labelledby="conseilsT">
+      <div className="sec-head">
+        <h2 id="conseilsT">{fr(r.tips.title)}</h2>
+      </div>
+      {r.tips.sub && <p className="sub sec-sub">{fr(r.tips.sub)}</p>}
+      <dl className="tips">
+        {r.tips.list.map(([t, d]) => (
+          <div key={t}>
+            <dt>{fr(t)}</dt>
+            <dd>{fr(d)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
   const [first, second] = r.first === 'tableaux' ? [rowFramed, rowPosters] : [rowPosters, rowFramed]
 
   return (
@@ -51,18 +69,28 @@ export default function RoomPage({ room: r }: { room: Room }) {
             <p>{fr(r.intro)}</p>
           </div>
         </div>
-        <div className="guide-fig sq">
-          <Image src={r.image.src} alt={r.image.alt} fill sizes="(max-width: 899px) 100vw, 560px" style={{ objectPosition: r.image.focus }} priority />
+        <div>
+          <div className="guide-fig sq">
+            <Image src={r.image.src} alt={r.image.alt} fill sizes="(max-width: 899px) 100vw, 560px" style={{ objectPosition: r.image.focus }} priority />
+          </div>
+          {shown && (
+            <p className="small">
+              Sur la photo : <Link href={`/affiches/${shown.slug}`}>{shown.name}</Link>, {shown.isBundle ? 'des affiches vendues' : 'une affiche vendue'} sans cadre.
+            </p>
+          )}
         </div>
       </div>
 
       {first}
+
+      {r.tips.early && tips}
 
       <section className="sec" aria-labelledby="tailleT">
         <div className="sec-head">
           <h2 id="tailleT">{fr(r.sizes.title)}</h2>
         </div>
         <p className="sub sec-sub">{fr(r.sizes.sub)}</p>
+        {r.sizes.plan && <WallPlan />}
         <div className="dl">
           {r.sizes.rows.map(([where, what]) => (
             <p key={where}>
@@ -79,20 +107,44 @@ export default function RoomPage({ room: r }: { room: Room }) {
 
       {second}
 
-      <section className="sec" aria-labelledby="conseilsT">
-        <div className="sec-head">
-          <h2 id="conseilsT">{fr(r.tips.title)}</h2>
-        </div>
-        {r.tips.sub && <p className="sub sec-sub">{fr(r.tips.sub)}</p>}
-        <dl className="tips">
-          {r.tips.list.map(([t, d]) => (
-            <div key={t}>
-              <dt>{fr(t)}</dt>
-              <dd>{fr(d)}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {!r.tips.early && tips}
+
+      {r.colors && (
+        <section className="sec" aria-labelledby="couleursT">
+          <div className="sec-head">
+            <h2 id="couleursT">{fr(r.colors.title)}</h2>
+          </div>
+          <p className="sub sec-sub">{fr(r.colors.sub)}</p>
+          <div className="hscroll by3 tones">
+            {r.colors.photos.map((p) => (
+              <figure key={p.src}>
+                <Image src={p.src} alt={p.alt} width={1254} height={1254} sizes="(max-width: 899px) 70vw, 380px" />
+                <figcaption>{p.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="also">{fr(r.colors.note)}</p>
+          <div className="dl tints">
+            {r.colors.rows.map((c) => {
+              const p = getAffiche(c.slug)
+              return (
+                p && (
+                  <p key={c.name}>
+                    <b>
+                      <i style={{ background: c.hex }} aria-hidden="true" />
+                      {c.name}
+                      <span className="sr"> : </span>
+                    </b>{' '}
+                    <span className="tx">
+                      <Link href={`/affiches/${c.slug}`}>{p.name}</Link>, {fr(c.text)}
+                    </span>
+                  </p>
+                )
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="sec tight" aria-labelledby="questionsT">
         <div className="sec-head">

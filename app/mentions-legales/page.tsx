@@ -95,8 +95,9 @@ export default function MentionsLegalesPage() {
         <section id="cookies">
           <h2>5. Cookies et mesure des visites</h2>
           <p>
-            Le site enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre panier et vos choix
-            ci-dessous.
+            Le site enregistre dans votre navigateur ce qui est nécessaire à son fonctionnement : votre panier, vos choix
+            ci-dessous et, sur les pages du Ramadan, l’heure du Fajr que vous avez choisie. Cette heure reste sur votre
+            appareil : nous ne la recevons pas.
           </p>
           <p>
             <b>Compteur de visites, sans cookie.</b> Pour savoir combien de personnes passent sur le site, les visites

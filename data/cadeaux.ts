@@ -26,6 +26,8 @@ export interface GiftGuide {
   intro: string[]
   /** Des conseils, du plus utile au moins utile */
   tips: [string, string][]
+  /** Des pages utiles pour ce moment-là, sous les conseils : adresse, texte */
+  links?: [string, string][]
   posters: string[]
   card: CardText[]
   faq: [string, string][]
@@ -191,6 +193,10 @@ export const GUIDES: Record<string, GiftGuide> = {
       ['Pour des amis, des voisins', 'Une affiche sans cadre en petite taille, 21 × 30 cm. Dans un petit cadre, elle tient sur une étagère.'],
       ['Pour les enfants', 'Notre calendrier du Ramadan à colorier : une fenêtre par soir. Il est gratuit et s’imprime à la maison.'],
       ['Pour chez vous', 'Un seul cadre et deux affiches de la même taille : Ramadan pendant le mois, Alhamdulillah le reste de l’année.'],
+    ],
+    links: [
+      ['/calendrier-ramadan', 'Le calendrier à colorier'],
+      ['/ramadan', 'Les horaires du Ramadan 2027, par ville'],
     ],
     posters: ['alhamdulillah', 'rahma', 'tawakkul', 'nour', 'ramadan', 'ahlan-wa-sahlan', 'alhamdulillah-nuit', 'doua'],
     card: [

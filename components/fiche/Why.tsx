@@ -5,6 +5,7 @@
  * Les mêmes pour un tableau et pour une affiche. « Pourquoi maintenant ? » ne donne que de vraies dates,
  * calculées à l'heure de Paris (lib/dates.ts, lib/aov.ts, data/moments.ts).
  */
+import Link from 'next/link'
 import Compare from '../Compare'
 import Price from '../Price'
 import { useNow } from '../NowProvider'
@@ -81,6 +82,13 @@ export default function Why({ product: p, price, was, later }: Props) {
           ))}
           <p>{p.poster ? p.poster.why : p.description}</p>
           {p.poster && <p>{p.poster.idea}</p>}
+          {p.poster?.guide && (
+            <p>
+              <Link className="lnk" href={p.poster.guide[0]}>
+                {p.poster.guide[1]}
+              </Link>
+            </p>
+          )}
         </div>
         <div>
           <h3>Pourquoi maintenant ?</h3>

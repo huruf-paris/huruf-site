@@ -61,6 +61,16 @@ const nextConfig = {
         source: '/telechargements/:fichier*',
         headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/calendrier-ramadan>; rel="canonical"' }],
       },
+      {
+        // La feuille du verset du Trône (après la règle générale : la dernière l'emporte)
+        source: '/telechargements/:fichier(ayat-al-kursi.*)',
+        headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/ayat-al-kursi>; rel="canonical"' }],
+      },
+      {
+        // Les feuilles d'une ville : la page de référence est celle de la ville
+        source: '/calendriers/:ville/:fichier*',
+        headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/calendrier-ramadan/:ville>; rel="canonical"' }],
+      },
     ]
   },
 }

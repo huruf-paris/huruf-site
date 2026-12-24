@@ -61,7 +61,13 @@ export default function Footer() {
                   <Link href="/decoration-ramadan">Déco Ramadan</Link>
                 </li>
                 <li>
+                  <Link href="/ramadan">Horaires du Ramadan 2027</Link>
+                </li>
+                <li>
                   <Link href="/calendrier-ramadan">Calendrier à colorier, gratuit</Link>
+                </li>
+                <li>
+                  <Link href="/ayat-al-kursi">Ayat al-Kursi, à imprimer</Link>
                 </li>
               </ul>
             </div>

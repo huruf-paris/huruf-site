@@ -168,6 +168,11 @@ export default function CalendarPage() {
           </a>
           . Votre mosquée peut commencer un autre jour.
         </p>
+        <p className="page-links">
+          <Link className="lnk" href="/ramadan">
+            {fr('Pour les grands : l’heure du Fajr et de l’iftar dans votre ville')}
+          </Link>
+        </p>
       </section>
 
       <section className="sec" aria-labelledby="trenteT">

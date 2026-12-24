@@ -27,7 +27,7 @@ export const SPELLINGS: Record<string, string> = {
   Wâw: 'waw',
   Yusr: 'yousr, youssr',
   Makkah: 'Mekka, La Mecque',
-  'Ayat al-Kursi': 'ayatul kursi, ayat el koursi',
+  'Ayat al-Kursi': 'ayatul kursi, ayat al koursi, ayat el koursi, ayatoul koursi',
   Hasbunallah: 'hasbounallah, hasbuna Allah',
   'Ar-Rahman': 'ar-Rahmane, Rahman',
   'Kun fayakun': 'kun faya kun, koun fayakoun',

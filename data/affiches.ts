@@ -92,6 +92,7 @@ interface Sheet {
   why: string
   topic?: string
   says?: PosterInfo['says']
+  guide?: PosterInfo['guide']
   gift: string
   place: string
   /** Les dates de « Pourquoi maintenant ? » (data/moments.ts) */
@@ -448,16 +449,17 @@ const SHEETS: Sheet[] = [
     ar: 'آية الكرسي',
     subtitle: 'Le verset du Trône',
     hook: 'Le verset du Trône, en ciel étoilé.',
-    seo: 'Affiche islam Ayat al-Kursi, le verset du Trône',
+    seo: 'Affiche Ayat al-Kursi à encadrer, le verset du Trône',
     intro: 'Ayat al-Kursi, le verset du Trône, écrit en entier.',
     say: 'Je m’endors sur mon téléphone.',
     scene: 'Une vidéo, une autre, une dernière. Il est une heure, et le verset du soir attend toujours.',
     answer: 'Au mur, un ciel à lire d’abord\u00a0: Ayat al-Kursi.',
     room: 1,
     look: '80 étoiles, une par point',
-    idea: 'Le verset est écrit en entier, comme un ciel de nuit. Chaque étoile est le point d’une lettre : il y en a 80. Un hadith conseille de le réciter avant de dormir (Boukhari, 5010).',
-    why: 'Beaucoup le connaissent par cœur et le récitent le soir. L’avoir au mur, c’est le relire en passant.',
+    idea: 'Le verset est écrit en entier, une ligne par phrase, comme un ciel de nuit. Chaque étoile est le point d’une lettre : il y en a 80. Un hadith conseille de le réciter avant de dormir (Boukhari, 5010).',
+    why: 'Beaucoup le connaissent par cœur et le récitent le soir. À encadrer comme un tableau, pour le relire en passant.',
     says: [{ q: 'Son Trône s’étend sur les cieux et la terre.', from: 'Coran, sourate 2, extrait du verset 255' }],
+    guide: ['/ayat-al-kursi', 'Lire le verset en arabe, en phonétique et en français'],
     gift: 'Un emménagement, une naissance',
     place: 'Un salon ou une chambre, en hauteur',
     moments: ['ramadan', 'aid'],
@@ -746,6 +748,7 @@ const SHEETS: Sheet[] = [
     look: 'La nuit d’un côté, le feu de l’autre',
     idea: 'Les 80 points du verset du Trône sont des étoiles. Autour de Hasbunallah, le feu est écrit avec un verset, et il s’écarte. Deux textes que beaucoup connaissent par cœur.',
     why: 'L’un se récite le soir, l’autre dans les moments durs. Côte à côte, ils suffisent à un mur de salon.',
+    guide: ['/ayat-al-kursi', 'Lire Ayat al-Kursi en arabe, en phonétique et en français'],
     gift: 'Un emménagement, une personne qui traverse une épreuve',
     place: 'Un salon, en hauteur',
     moments: ['ramadan', 'aid'],
@@ -767,12 +770,13 @@ const SHEETS: Sheet[] = [
     look: 'Chaque verset a son dessin',
     idea: '80 étoiles pour le verset du Trône, un cercle frais au milieu du feu pour Hasbunallah, la même question 31 fois pour Ar-Rahman. Bleu nuit, rouge, vert : chaque verset a sa couleur.',
     why: 'Le verset du Trône, les mots d’Ibrahim, la question d’Ar-Rahman\u00a0: trois textes que l’on connaît déjà, et un dessin pour chacun.',
+    guide: ['/ayat-al-kursi', 'Lire Ayat al-Kursi en arabe, en phonétique et en français'],
     gift: 'Un emménagement, un retour d’Omra',
     place: 'Un grand mur de salon, en hauteur',
     moments: ['ramadan', 'aid'],
     family: 'versets',
     of: ['ayat-al-kursi', 'hasbunallah', 'ar-rahman'],
-    shots: 4,
+    shots: 5,
   },
   {
     slug: 'duo-figue-olive',
@@ -898,6 +902,7 @@ const toProduct = (s: Sheet): Product => {
       why: s.why,
       topic: s.topic,
       says: s.says,
+      guide: s.guide,
     },
   }
 }

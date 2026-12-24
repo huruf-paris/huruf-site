@@ -41,6 +41,8 @@ export interface PosterInfo {
   topic?: string
   /** Ce qui est écrit sur l'affiche, en français, avec sa source */
   says?: { q: string; from: string }[]
+  /** Une page du site qui en dit plus : [adresse, texte du lien] */
+  guide?: [string, string]
 }
 
 export interface Product {

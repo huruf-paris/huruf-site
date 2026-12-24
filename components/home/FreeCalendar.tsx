@@ -22,10 +22,14 @@ export default function FreeCalendar() {
           <Link className="btn" href={CALENDAR.path}>
             Voir le calendrier
           </Link>
-          <br />
-          <Link className="lnk" href="/decoration-ramadan">
-            Décorer la maison
-          </Link>
+          <p className="page-links">
+            <Link className="lnk" href="/ramadan">
+              Les horaires de votre ville
+            </Link>
+            <Link className="lnk" href="/decoration-ramadan">
+              Décorer la maison
+            </Link>
+          </p>
         </div>
       </div>
     </section>

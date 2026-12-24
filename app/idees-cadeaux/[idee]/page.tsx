@@ -101,6 +101,15 @@ export default async function IdeaPage({ params }: Props) {
             </div>
           ))}
         </dl>
+        {guide.links && (
+          <p className="page-links">
+            {guide.links.map(([href, text]) => (
+              <Link className="lnk" key={href} href={href}>
+                {text}
+              </Link>
+            ))}
+          </p>
+        )}
       </section>
 
       {posters.length > 0 && (

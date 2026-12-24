@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Icon from './Icon'
 import { useNow } from './NowProvider'
 import { CALENDAR } from '@/data/calendrier'
+import { RAMADAN } from '@/data/ramadan'
 import { MENU_KEYS } from '@/data/site'
 import { parisDay } from '@/lib/dates'
 
@@ -18,11 +19,14 @@ const LINKS: [string, string][] = [
 ]
 
 /** Seulement jusqu'à la fin du Ramadan */
-const SEASON: [string, string] = [CALENDAR.path, 'Calendrier du Ramadan, gratuit']
+const SEASON: [string, string][] = [
+  [RAMADAN.path, 'Horaires du Ramadan 2027'],
+  [CALENDAR.path, 'Calendrier à colorier, gratuit'],
+]
 
 export default function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { now } = useNow()
-  const links = parisDay(now) <= CALENDAR.until ? [...LINKS.slice(0, 4), SEASON, ...LINKS.slice(4)] : LINKS
+  const links = parisDay(now) <= CALENDAR.until ? [...LINKS.slice(0, 4), ...SEASON, ...LINKS.slice(4)] : LINKS
   return (
     <aside className={`drawer left${open ? ' on' : ''}`} id="menu" aria-label="Menu" aria-hidden={!open}>
       <div className="d-head">

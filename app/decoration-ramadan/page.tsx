@@ -173,6 +173,9 @@ export default function DecorationPage() {
         </div>
         <Faq items={questions.map(([q, a]) => [fr(q), fr(a)])} />
         <p className="page-links">
+          <Link className="lnk" href="/ramadan">
+            Les horaires du Ramadan dans votre ville
+          </Link>
           <Link className="lnk" href="/idees-cadeaux/ramadan-aid">
             Trouver un cadeau pour l’Aïd
           </Link>

@@ -13,7 +13,7 @@ export interface Room {
   /** Le moment vécu */
   sub: string
   intro: string
-  image: { src: string; alt: string; width: number; height: number; focus?: string }
+  image: { src: string; alt: string; width: number; height: number; focus?: string; /** L'affiche ou le lot que l'on voit : une photo montre un cadre, l'affiche se vend sans */ product?: string }
   /** « Un tableau pour le salon », sur les pages des autres pièces */
   link: string
   /** Dans le pied de page */
@@ -22,24 +22,32 @@ export interface Room {
   first: 'tableaux' | 'affiches'
   framed?: { title: string; sub: string; ids: string[]; more: [string, string] }
   posters: { title: string; sub: string; slugs: string[]; more: [string, string] }
-  sizes: { title: string; sub: string; rows: [string, string][]; note: string }
-  tips: { title: string; sub?: string; list: [string, string][] }
+  sizes: { title: string; sub: string; rows: [string, string][]; note: string; plan?: boolean }
+  tips: { title: string; sub?: string; list: [string, string][]; /** Juste après la première rangée de produits */ early?: boolean }
+  /** La couleur des tissus, et l'affiche qui va avec */
+  colors?: {
+    title: string
+    sub: string
+    photos: { src: string; name: string; alt: string }[]
+    note: string
+    rows: { name: string; hex: string; slug: string; text: string }[]
+  }
   faq: [string, string][]
 }
 
 export const SALON: Room = {
   path: '/tableau-salon',
-  h1: 'Un tableau pour le salon',
+  h1: 'Un tableau pour un salon marocain, oriental ou moderne',
   seo: 'Tableau salon marocain, oriental ou moderne',
   desc: 'Quel tableau au-dessus du canapé ? La bonne taille, que choisir dans un salon marocain, des trios de calligraphie arabe déjà encadrés et de grandes affiches.',
   sub: 'C’est le mur que vos invités regardent pendant tout le thé.',
   intro: 'Un seul petit cadre s’y perd. Trois tableaux ensemble ou une grande affiche, et le mur est fini.',
   image: {
-    src: '/images/products/trio-chukr-1.png',
-    alt: 'Trois tableaux de calligraphie arabe encadrés au-dessus du canapé d’un salon : Chukr, Sabr et Hubb',
-    width: 896,
-    height: 1184,
-    focus: '50% 36%',
+    src: '/images/pieces/salon-marocain-bordeaux.webp',
+    alt: 'Salon marocain avec banquettes bordeaux, table ronde et plateau à thé : trois affiches de calligraphie arabe encadrées au mur, Ayat al-Kursi, Hasbunallah et Ar-Rahman',
+    width: 1254,
+    height: 1254,
+    product: 'trio-versets',
   },
   link: 'Un tableau pour le salon',
   short: 'Tableau pour le salon',
@@ -57,24 +65,45 @@ export const SALON: Room = {
     more: ['/affiches', 'Toutes les affiches'],
   },
   sizes: {
-    title: 'Quelle taille au-dessus du canapé ?',
-    sub: 'Visez les deux tiers du canapé, à peu près.',
+    title: 'Quelle taille au-dessus du canapé ou de la banquette ?',
+    sub: 'Visez les deux tiers de sa largeur, à peu près. Ici, trois affiches de 61 × 91 cm.',
+    plan: true,
     rows: [
       ['Canapé de 1,60 m', 'Un trio encadré, 30 × 40 cm : un peu plus d’un mètre.'],
       ['Canapé de 2 m', 'Trois affiches de 40 × 50 cm : 1,30 m.'],
       ['Canapé de 2,50 m', 'Trois affiches de 50 × 70 cm : 1,60 m.'],
       ['Banquette de 3 m', 'Trois affiches de 61 × 91 cm : 1,93 m.'],
     ],
-    note: 'Avec 5 cm entre deux cadres, la largeur de trois doigts. Laissez 15 à 20 cm entre le dossier et le bas du cadre : plus haut, il flotte.',
+    note: 'Avec 5 cm entre deux cadres, la largeur de trois doigts. Laissez 15 à 20 cm entre le haut des coussins et le bas du cadre : plus haut, il flotte.',
   },
   tips: {
     title: 'Dans un salon marocain',
-    sub: 'Les banquettes font le tour de la pièce, et chaque mur réclame quelque chose.',
+    sub: 'Les banquettes, les sedari, font le tour de la pièce, et chaque mur réclame quelque chose.',
+    early: true,
     list: [
       ['Un seul mur', 'Celui que l’on voit en entrant. Les autres restent vides, et la pièce respire.'],
       ['Le milieu du mur', 'Centrez le trio sur le mur, pas sur la banquette. Mesurez à partir du haut des coussins, pas de l’assise.'],
+      ['Plus bas que dans un couloir', 'On regarde ce mur assis, et une banquette est plus basse qu’un canapé. Le milieu du cadre à 1,40 m du sol environ, au lieu de 1,50 m.'],
       ['Des tissus à motifs', 'Un fond uni et une seule couleur. Les lettres se lisent, les coussins gardent leurs dessins.'],
       ['Du bois foncé, des tissus dorés', 'Avec le bois foncé, le cadre en noyer. Avec des tissus dorés, le trio à fond doré.'],
+    ],
+  },
+  colors: {
+    title: 'Quelle couleur avec vos banquettes ?',
+    sub: 'Reprenez une couleur du tissu, une seule. Le reste du dessin fait contraste.',
+    photos: [
+      { src: '/images/pieces/salon-marocain-creme.webp', name: 'Crème et bordeaux', alt: 'Salon marocain crème, coussins bordeaux et sable, trois affiches de calligraphie arabe au-dessus de la banquette' },
+      { src: '/images/pieces/salon-marocain-vert.webp', name: 'Ivoire et vert émeraude', alt: 'Salon marocain ivoire, coussins vert émeraude, trois affiches de calligraphie arabe en cadre noir' },
+      { src: '/images/pieces/salon-marocain-dore.webp', name: 'Sable et vieil or', alt: 'Salon marocain couleur sable, coussins vieil or, trois affiches de calligraphie arabe en cadre de bois clair' },
+    ],
+    note: 'Du bleu, du rouge, du vert, du doré : Les trois versets vont avec presque tous les tissus. Voici ce qui va avec un seul.',
+    rows: [
+      { name: 'Rouge bordeaux', hex: '#7A1F2B', slug: 'ahlan-wa-sahlan', text: 'sept tissus anciens, rouges, bruns et dorés.' },
+      { name: 'Vert émeraude', hex: '#0F6B4F', slug: 'sabr', text: 'des lettres ivoire sur un fond vert.' },
+      { name: 'Sable et doré', hex: '#CDAE72', slug: 'alhamdulillah', text: 'une mosaïque claire, bordée de bleu.' },
+      { name: 'Bleu nuit', hex: '#1F4A63', slug: 'alhamdulillah-nuit', text: 'la même mosaïque, en bleu de nuit.' },
+      { name: 'Terracotta', hex: '#B9603F', slug: 'darna', text: 'une fenêtre en fer forgé, et « chez nous » écrit dedans.' },
+      { name: 'Blanc ou gris', hex: '#E9E6E0', slug: 'makkah', text: 'sept cercles d’écriture autour de la Kaaba, sur fond blanc.' },
     ],
   },
   faq: [
@@ -87,7 +116,10 @@ export const SALON: Room = {
       'Dans quel ordre accrocher un trio ?',
       'Celui que vous aimez : les trois mots ne forment pas une phrase. Pour suivre l’arabe, commencez par la droite. Et plantez d’abord le clou du milieu, les deux autres suivent.',
     ],
-    ['Peut-on accrocher un verset dans le salon ?', 'Oui, en hauteur et dans un endroit propre. On évite les toilettes et la salle de bains.'],
+    [
+      'Peut-on accrocher un verset dans le salon ?',
+      'Les avis diffèrent. Certains savants l’acceptent comme un rappel, dans un endroit propre et respecté ; d’autres le déconseillent. Demandez à votre imam. Si vous hésitez, un mot comme Salam ou Sabr va partout.',
+    ],
   ],
 }
 
