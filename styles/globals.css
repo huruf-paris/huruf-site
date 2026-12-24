@@ -272,6 +272,8 @@ footer.site{background:var(--papier);border-top:1px solid var(--trait);padding:3
 .fcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 footer h2{font:500 12px/1.2 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--texte2);margin:0 0 10px}
 footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer .f2{margin-top:24px}
+.forwho dt a{color:inherit}
 footer a{text-decoration:none}
 .socials{display:flex;gap:8px}
 .socials a{width:42px;height:42px;border:1px solid var(--trait);border-radius:50%;display:grid;place-items:center}
@@ -846,6 +848,7 @@ footer a{text-decoration:none}
  .ttl h1.mid{font-size:42px}
  .hscroll{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;margin:0;padding:0;gap:22px}
  .hscroll.idea-row{grid-auto-columns:auto}
+ .hscroll.by3{grid-template-columns:repeat(3,minmax(0,1fr))}
  .idea:nth-child(n+5){display:none}
  .hero h1 small{font-size:20px;margin-top:14px}
  .hscroll.word-row{grid-auto-columns:auto;gap:34px 22px}

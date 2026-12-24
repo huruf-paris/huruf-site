@@ -16,9 +16,9 @@ const PATH = '/decoration-ramadan'
 const HERO = getAffiche('ramadan')!
 
 export const metadata = pageMeta({
-  title: 'Décoration Ramadan 2027 : idées pour la maison',
+  title: 'Déco Ramadan 2027 : des idées pour la maison',
   description:
-    'Entrée, salon, table de l’iftar, coin calme, chambre des enfants : des idées de décoration pour le Ramadan 2027, du gratuit au tableau, et quand commander.',
+    'Idées de déco pour le Ramadan 2027, pièce par pièce : entrée, salon, table de l’iftar, coin calme, chambre des enfants. Avec une ville à colorier, gratuite, à imprimer.',
   path: PATH,
   image: { url: HERO.cover, width: 1254, height: 1254, alt: 'Une affiche Ramadan au-dessus d’un meuble en bois, avec un bol de dattes' },
 })
@@ -137,7 +137,7 @@ export default function DecorationPage() {
         <div className="room-txt">
           <h2 id="enfantsT">La chambre des enfants</h2>
           <p>{fr('Ils ne jeûnent pas encore, mais ils veulent compter les jours. Nous avons dessiné un calendrier à colorier : une ville, une fenêtre par soir, et trente petites choses à faire.')}</p>
-          <p>Il est gratuit et s’imprime à la maison.</p>
+          <p>{fr('C’est une déco à imprimer, gratuite : une fois au mur, elle change tous les soirs.')}</p>
           <Link className="btn" href={CALENDAR.path}>
             Voir le calendrier gratuit
           </Link>
@@ -175,6 +175,9 @@ export default function DecorationPage() {
         <p className="page-links">
           <Link className="lnk" href="/idees-cadeaux/ramadan-aid">
             Trouver un cadeau pour l’Aïd
+          </Link>
+          <Link className="lnk" href="/tableau-salon">
+            Un tableau pour le salon
           </Link>
           <Link className="lnk" href="/affiches">
             Toutes les affiches sans cadre

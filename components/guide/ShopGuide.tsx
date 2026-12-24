@@ -11,11 +11,18 @@ const PAINTINGS: [string, React.ReactNode][] = [
   [
     'Au-dessus du canapé',
     <>
-      Un <Link href="/boutique/lots">trio</Link>. {fr('Il occupe un peu plus d’un mètre, la bonne largeur pour un canapé. Un seul tableau de 30 × 40 cm y paraît petit.')}
+      Un <Link href="/boutique/lots">trio</Link>. {fr('Il occupe un peu plus d’un mètre. Un seul tableau de 30 × 40 cm y paraît petit. ')}
+      <Link href="/tableau-salon">Voir les largeurs pour un salon</Link>
     </>,
   ],
   ['Dans l’entrée', 'Un seul mot, à hauteur des yeux. Salam, la paix, se lit en ouvrant la porte. Sabr, la patience, se lit en partant.'],
-  ['Dans une chambre', 'Hubb, l’amour, pour une chambre à deux. Hulm, le rêve, pour une chambre d’enfant ou un bureau.'],
+  [
+    'Dans une chambre',
+    <>
+      Hubb, l’amour, pour une chambre à deux. Hulm, le rêve, pour une chambre d’enfant ou un bureau.{' '}
+      <Link href="/tableau-chambre">Choisir pour une chambre</Link>
+    </>,
+  ],
   ['Noyer ou bois naturel', 'Le noyer est brun et veiné, il va avec des meubles foncés. Le bois naturel est clair et blond. Même prix.'],
   ['Doré ou aquarelle', 'Le doré attire l’œil dans une pièce sobre. Les tons d’aquarelle se fondent dans un salon clair.'],
   [
@@ -33,6 +40,22 @@ const PAINTINGS_FAQ: [string, string][] = [
     'Sabr : la patience. Hubb : l’amour. Hulm : le rêve. Salam : la paix. Chukr : la gratitude. Bismillah : au nom de Dieu. Subhanallah : gloire à Dieu. Allahu Akbar : Dieu est le plus grand.',
   ],
   ['Où accrocher un tableau islam avec le nom de Dieu ?', PLACE],
+  [
+    'Un tableau arabe est-il forcément religieux ?',
+    'Non. Hubb, Hulm et Salam sont des mots de tous les jours. Bismillah, Subhanallah et Allahu Akbar parlent de Dieu. Les uns et les autres vont dans un salon oriental comme dans un intérieur moderne.',
+  ],
+]
+
+const LOTS: [string, string][] = [
+  ['La place qu’il faut', 'Un trio occupe un peu plus d’un mètre, un duo environ 75 cm, avec 5 cm entre deux cadres.'],
+  ['La hauteur', 'Le milieu des tableaux à 1,50 m du sol environ. Au-dessus d’un canapé, laissez 15 à 20 cm entre le dossier et les cadres.'],
+  ['Dans quel ordre', 'Celui que vous aimez : chaque tableau se lit seul. Pour suivre le sens de l’arabe, le premier mot va à droite.'],
+  ['Pour qu’ils soient droits', 'Posez-les d’abord par terre. Plantez le clou du milieu, puis reportez la même distance de chaque côté, à la même hauteur.'],
+]
+
+const LOTS_FAQ: [string, string][] = [
+  ['Un triptyque, c’est quoi ?', 'Trois tableaux faits pour aller ensemble : le même format, les mêmes couleurs, le même cadre. Ici, chacun porte son mot.'],
+  ['Peut-on les séparer plus tard ?', 'Oui. Au prochain déménagement, deux vont au salon et un dans l’entrée : chaque mot se suffit.'],
 ]
 
 const SIZES: [Format, string, string][] = [
@@ -71,6 +94,35 @@ export function PaintingsGuide() {
           ))}
         </dl>
         <Faq items={PAINTINGS_FAQ.map(([q, a]) => [fr(q), fr(a)])} />
+      </div>
+    </section>
+  )
+}
+
+export function LotsGuide() {
+  return (
+    <section className="sec shop-guide" aria-labelledby="triosT">
+      <div className="wrap">
+        <div className="sec-head">
+          <h2 id="triosT">Bien accrocher un triptyque</h2>
+        </div>
+        <dl className="tips">
+          {LOTS.map(([t, d]) => (
+            <div key={t}>
+              <dt>{fr(t)}</dt>
+              <dd>{fr(d)}</dd>
+            </div>
+          ))}
+        </dl>
+        <Faq items={LOTS_FAQ.map(([q, a]) => [fr(q), fr(a)])} />
+        <p className="page-links">
+          <Link className="lnk" href="/tableau-salon">
+            Un tableau pour le salon
+          </Link>
+          <Link className="lnk" href="/tableau-chambre">
+            Un tableau pour la chambre
+          </Link>
+        </p>
       </div>
     </section>
   )

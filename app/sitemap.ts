@@ -3,6 +3,7 @@ import { shownAffiches } from '@/data/affiches'
 import { GUIDES } from '@/data/cadeaux'
 import { CALENDAR } from '@/data/calendrier'
 import { readyIdeas } from '@/data/ideas'
+import { PIECES } from '@/data/pieces'
 import { hrefOf, listedProducts, type Product } from '@/data/products'
 import { SITE_URL } from '@/lib/seo'
 
@@ -11,10 +12,20 @@ import { SITE_URL } from '@/lib/seo'
  * Google n'utilise ces dates que si elles sont exactes (developers.google.com, « Build and submit a sitemap », lu le
  * 24/12/2026). Donc jamais la date du jour partout : à la mise en ligne, changer seulement les pages modifiées.
  */
+/** Les pages par pièce, le calendrier, le cadeau de l'Aïd, la crémaillère, la déco, les trios : mettre ici le jour de la mise en ligne */
+const ROOMS_ONLINE = '2026-12-24'
 const CHANGED: Record<string, string> = {
-  '': '2026-12-22',
-  '/calendrier-ramadan': '2026-12-24',
+  '': ROOMS_ONLINE,
+  '/boutique': ROOMS_ONLINE,
+  '/boutique/lots': ROOMS_ONLINE,
+  '/affiches': ROOMS_ONLINE,
+  '/idees-cadeaux': ROOMS_ONLINE,
+  '/calendrier-ramadan': ROOMS_ONLINE,
+  '/decoration-ramadan': ROOMS_ONLINE,
+  '/idees-cadeaux/ramadan-aid': ROOMS_ONLINE,
+  '/idees-cadeaux/maison': ROOMS_ONLINE,
   '/mentions-legales': '2026-12-22',
+  ...Object.fromEntries(PIECES.map((r) => [r.path, ROOMS_ONLINE])),
 }
 /** Toutes les autres pages datent de la nouvelle boutique */
 const SHOP_ONLINE = '2026-12-20'
@@ -40,6 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [CALENDAR.colored, CALENDAR.blank, CALENDAR.list].map((src) => `${SITE_URL}${src}`),
     },
     page('/decoration-ramadan', 0.9, 'weekly'),
+    ...PIECES.map((r) => ({ ...page(r.path, 0.9, 'monthly'), images: [`${SITE_URL}${r.image.src}`] })),
     page('/faq', 0.6, 'monthly'),
     page('/a-propos', 0.5, 'monthly'),
     page('/contact', 0.5, 'monthly'),

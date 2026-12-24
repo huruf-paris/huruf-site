@@ -142,14 +142,17 @@ export const GUIDES: Record<string, GiftGuide> = {
   },
 
   maison: {
-    h1: 'Cadeau pour une nouvelle maison',
-    seo: 'Cadeau nouvelle maison : un mot arabe pour l’entrée',
-    desc: 'Crémaillère, emménagement, premier appartement : quel mot en calligraphie arabe pour l’entrée, à quelle hauteur l’accrocher, et quoi écrire sur la carte.',
+    h1: 'Cadeau de crémaillère',
+    seo: 'Idée cadeau crémaillère : un mot arabe pour l’entrée',
+    desc: 'Crémaillère, nouvelle maison, premier appartement : quel mot en calligraphie arabe offrir à un couple ou à une famille, à plusieurs ou non, et quoi écrire sur la carte.',
     sub: 'Le premier cadre que l’on accroche, on s’en souvient.',
     intro: [
       'Le premier soir, il y a des cartons partout, on mange par terre et chaque pièce résonne. Les murs, on verra plus tard. Six mois après, ils sont toujours vides.',
+      'À la crémaillère, tout le monde apporte une plante ou une bougie. Un mot pour l’entrée, il n’y en aura qu’un.',
     ],
     tips: [
+      ['Pour un couple', 'Hubb, l’amour, et Sabr, la patience : deux tableaux assortis. Ils vont dans une entrée comme au-dessus du lit.'],
+      ['Vous venez à plusieurs', `À quatre, un trio encadré revient à ${each(4)} € par personne au plus, livraison comprise.`],
       ['À la hauteur des yeux', 'Le centre du tableau à 1,50 m du sol environ. C’est plus bas que ce que l’on croit.'],
       ['Si c’est une location', 'Une affiche sans cadre tient avec des languettes adhésives, sans percer. Un tableau encadré demande un clou.'],
       ['Pour la cuisine', 'La grenade, la figue, l’olive ou le raisin : des fruits nommés dans le Coran, en affiche.'],
@@ -173,20 +176,23 @@ export const GUIDES: Record<string, GiftGuide> = {
 
   'ramadan-aid': {
     h1: 'Cadeau Aïd et Ramadan 2027',
-    seo: 'Cadeau Aïd 2027 : idées pour la famille et les amis',
-    desc: 'L’Aïd el-Fitr est annoncé pour le 9 mars 2027 : des idées pour les parents, les amis et ceux qui reçoivent, quand commander, et les mots pour la carte.',
+    seo: 'Cadeau Aïd 2027 : idées homme, femme et maman',
+    desc: 'Quoi offrir pour l’Aïd el-Fitr, le 9 mars 2027 ? Des idées de cadeau pour un homme, une femme, une maman ou des amis, quand commander, et les mots pour la carte.',
     sub: 'L’Aïd el-Fitr est annoncé pour le mardi 9 mars 2027.',
     intro: [
       'À l’Aïd, les enfants ont leurs cadeaux. Les adultes se partagent les gâteaux, et c’est tout. Pourtant, quelqu’un a cuisiné tous les soirs pendant un mois.',
       'Offrez avant la fête plutôt que le jour même : le mur est prêt quand les invités arrivent.',
     ],
     tips: [
+      ['Pour un homme', 'Un mari, un frère, un père : Tawakkul, la confiance en Dieu, en affiche face au bureau. Ou Allahu Akbar sur fond doré, déjà encadré, pour le salon.'],
+      ['Pour une femme', 'Une épouse, une sœur, une amie : Hubb, l’amour, en tableau pour la chambre. Ou Nour, la lumière, en affiche jaune et bleue.'],
+      ['Pour maman', 'Rahma, la miséricorde : le mot vient de la même racine que « rahim », le ventre de la mère. Ou Chukr, Sabr et Hubb en trio, avec vos frères et sœurs.'],
       ['Pour ceux qui reçoivent', 'Un trio au-dessus du canapé. C’est là que tout le monde s’assoit, et c’est ce que l’on voit sur les photos.'],
       ['Pour des amis, des voisins', 'Une affiche sans cadre en petite taille, 21 × 30 cm. Dans un petit cadre, elle tient sur une étagère.'],
       ['Pour les enfants', 'Notre calendrier du Ramadan à colorier : une fenêtre par soir. Il est gratuit et s’imprime à la maison.'],
       ['Pour chez vous', 'Un seul cadre et deux affiches de la même taille : Ramadan pendant le mois, Alhamdulillah le reste de l’année.'],
     ],
-    posters: ['ramadan', 'alhamdulillah-nuit', 'alhamdulillah', 'ahlan-wa-sahlan'],
+    posters: ['alhamdulillah', 'rahma', 'tawakkul', 'nour', 'ramadan', 'ahlan-wa-sahlan', 'alhamdulillah-nuit', 'doua'],
     card: [
       {
         when: 'Le jour de l’Aïd',

@@ -70,7 +70,7 @@ const IDEAS: Idea[] = [
   {
     id: 'maison',
     title: 'Pour une nouvelle maison',
-    tab: 'Nouvelle maison',
+    tab: 'Crémaillère',
     line: 'La paix, dès la porte d’entrée.',
     text: 'Des cartons dans le couloir et des murs encore vides. Salam, la paix, est le premier mot que l’on se dit en ouvrant la porte.',
     product: 'salam',

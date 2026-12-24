@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import Icon from './Icon'
 import CookieSettingsLink from './CookieSettingsLink'
+import { PIECES } from '@/data/pieces'
 import { CONTACT_EMAIL, SHIP_ZONE, SOCIALS } from '@/data/site'
 
 export default function Footer() {
@@ -25,7 +26,7 @@ export default function Footer() {
                   <Link href="/affiches">Affiches sans cadre</Link>
                 </li>
                 <li>
-                  <Link href="/boutique/lots">Lots de tableaux</Link>
+                  <Link href="/boutique/lots">Triptyques et duos</Link>
                 </li>
                 <li>
                   <Link href="/sur-mesure">Trouver un mot</Link>
@@ -51,10 +52,13 @@ export default function Footer() {
                   <Link href="/idees-cadeaux/naissance">Cadeau de naissance</Link>
                 </li>
                 <li>
+                  <Link href="/idees-cadeaux/maison">Cadeau de crémaillère</Link>
+                </li>
+                <li>
                   <Link href="/idees-cadeaux/ramadan-aid">Cadeau pour l’Aïd</Link>
                 </li>
                 <li>
-                  <Link href="/decoration-ramadan">Décoration Ramadan</Link>
+                  <Link href="/decoration-ramadan">Déco Ramadan</Link>
                 </li>
                 <li>
                   <Link href="/calendrier-ramadan">Calendrier à colorier, gratuit</Link>
@@ -79,7 +83,15 @@ export default function Footer() {
               </ul>
             </div>
             <div>
-              <h2>Nous suivre</h2>
+              <h2>Par pièce</h2>
+              <ul>
+                {PIECES.map((r) => (
+                  <li key={r.path}>
+                    <Link href={r.path}>{r.short}</Link>
+                  </li>
+                ))}
+              </ul>
+              <h2 className="f2">Nous suivre</h2>
               <div className="socials">
                 <a href={SOCIALS.instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer">
                   <Icon name="ig" />

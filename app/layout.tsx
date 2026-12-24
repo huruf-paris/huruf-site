@@ -55,7 +55,7 @@ const arabic = localFont({
 
 const TITLE = 'Hurûf Paris : tableaux et affiches de calligraphie arabe'
 const DESCRIPTION =
-  'Tableaux islam en calligraphie arabe, livrés dans leur cadre en bois, et affiches sans cadre en cinq tailles. Dès 17,99 €, livraison offerte en Europe.'
+  'Décoration murale en calligraphie arabe : tableaux islam livrés dans leur cadre en bois, et affiches sans cadre. Dès 17,99 €, livraison offerte en Europe.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
