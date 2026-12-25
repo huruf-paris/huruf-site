@@ -40,6 +40,22 @@ const securityHeaders = [
   },
 ]
 
+// Photos remplacées : l'ancienne adresse mène à la nouvelle, pour Google Images et pour une page restée ouverte
+const PHOTOS_REMPLACEES = {
+  'allah-akbar-2.png': 'allahu-akbar-peche',
+  'subhanallah.png': 'subhanallah-peche',
+  'bismillah-dore-1.webp': 'bismillah-peche-1',
+  'bismillah-dore-2.webp': 'bismillah-peche-2',
+  'duo-bismi-1.png': 'duo-bismillah-peche-1',
+  'duo-bismi-2.png': 'duo-bismillah-peche-2',
+  'duo-bismi-3.png': 'duo-bismillah-peche-3',
+  'trio-bismi.png': 'trio-bismillah-peche',
+}
+const remplacees = Object.entries(PHOTOS_REMPLACEES).flatMap(([avant, apres]) => [
+  { source: `/images/products/${avant}`, destination: `/images/products/${apres}.webp`, permanent: true },
+  { source: `/photos/products-${avant.split('.')[0]}-:fin(\\d+\\.(?:webp|avif))`, destination: `/photos/products-${apres}-:fin`, permanent: true },
+])
+
 const leger = (source, destination) => ({ source, destination, has: [{ type: 'header', key: 'accept', value: '.*image/avif.*' }] })
 
 const nextConfig = {
@@ -59,9 +75,12 @@ const nextConfig = {
       ],
     }
   },
-  // Le premier tableau Allahu Akbar, remplacé par deux éditions : Google garde encore sa vieille adresse
   async redirects() {
-    return [{ source: '/boutique/allahu-akbar-grandeur', destination: '/boutique/allahu-akbar-fond-dore', permanent: true }]
+    return [
+      // Le premier tableau Allahu Akbar, remplacé par deux éditions : Google garde encore sa vieille adresse
+      { source: '/boutique/allahu-akbar-grandeur', destination: '/boutique/allahu-akbar-fond-dore', permanent: true },
+      ...remplacees,
+    ]
   },
   async headers() {
     return [

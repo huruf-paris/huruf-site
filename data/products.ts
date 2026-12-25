@@ -21,7 +21,7 @@ export interface FormatPrice {
 export type Wood = 'noyer' | 'naturel'
 
 /** Filtres de la boutique. */
-export type Tag = 'seul' | 'lot' | 'mini' | 'dore' | 'aqua'
+export type Tag = 'seul' | 'lot' | 'mini' | 'peche' | 'aqua'
 
 /** Films du studio (public/films/<clé>.mp4 et <clé>.webp). */
 export type FilmKey = 'accueil' | 'montage' | 'journee' | 'trio' | 'tournante'
@@ -155,14 +155,15 @@ export const products: Product[] = [
   {
     id: 'allah-akbar-dore',
     slug: 'allahu-akbar-fond-dore',
-    nameFr: 'Allahu Akbar — Édition Dorée',
+    // L'adresse et l'id gardent l'ancien nom de l'édition : les liens et les commandes passées marchent toujours.
+    nameFr: 'Allahu Akbar — Édition Pêche',
     name: 'Allahu Akbar',
-    subtitle: 'Édition dorée',
+    subtitle: 'Édition pêche',
     nameAr: 'الله أكبر',
     transliteration: 'Allahu Akbar',
     meaning: 'Dieu est le plus Grand',
     description:
-      'Allahu Akbar, « Dieu est le plus grand », ouvre chaque prière. Au mur, ces mots remettent le reste à sa place. Ici sur fond doré.',
+      'Allahu Akbar, « Dieu est le plus grand », ouvre chaque prière. Au mur, ces mots remettent le reste à sa place. Ici sur fond pêche.',
     calligraphyDescription: '',
     hook: 'Dieu est plus grand que ce qui vous inquiète.',
     say: 'Je m’inquiète pour tout.',
@@ -171,10 +172,10 @@ export const products: Product[] = [
     gift: 'Pour le Ramadan ou pour l’Aïd',
     place: 'Le salon, ou le coin de la maison où l’on prie',
     moments: ['ramadan', 'aid'],
-    seoTitle: 'Tableau Allahu Akbar doré avec cadre, calligraphie arabe',
-    tags: ['seul', 'dore'],
-    cover: '/images/products/allah-akbar-2.png',
-    images: ['/images/products/allah-akbar-2.png'],
+    seoTitle: 'Tableau Allahu Akbar avec cadre, calligraphie arabe',
+    tags: ['seul', 'peche'],
+    cover: '/images/products/allahu-akbar-peche.webp',
+    images: ['/images/products/allahu-akbar-peche.webp'],
     featured: true,
     prices: {
       '30x40': { single: 37.99 },
@@ -255,7 +256,7 @@ export const products: Product[] = [
     transliteration: 'Subhanallah',
     meaning: 'Gloire à Dieu',
     description:
-      'Subhanallah, « gloire à Dieu », est ce que l’on dit devant ce qui émerveille. Un tableau pour garder ce regard à la maison. Ici sur fond doré.',
+      'Subhanallah, « gloire à Dieu », est ce que l’on dit devant ce qui émerveille. Un tableau pour garder ce regard à la maison. Ici sur fond pêche.',
     calligraphyDescription: '',
     hook: 'Gloire à Dieu, devant ce qui est beau.',
     say: 'Je passe à côté des belles choses.',
@@ -265,9 +266,9 @@ export const products: Product[] = [
     place: 'Le salon, face au canapé',
     moments: ['ramadan', 'aid'],
     seoTitle: 'Tableau Subhanallah avec cadre, calligraphie arabe',
-    tags: ['seul', 'dore'],
-    cover: '/images/products/subhanallah.png',
-    images: ['/images/products/subhanallah.png'],
+    tags: ['seul', 'peche'],
+    cover: '/images/products/subhanallah-peche.webp',
+    images: ['/images/products/subhanallah-peche.webp'],
     featured: true,
     prices: {
       '30x40': { single: 34.99 },
@@ -392,29 +393,30 @@ export const products: Product[] = [
   {
     id: 'bismillah-dore',
     slug: 'bismillah-fond-dore',
-    nameFr: 'Bismillah — Édition Dorée',
+    // L'adresse et l'id gardent l'ancien nom de l'édition, comme pour Allahu Akbar
+    nameFr: 'Bismillah — Édition Pêche',
     name: 'Bismillah',
-    subtitle: 'Édition dorée',
+    subtitle: 'Édition pêche',
     nameAr: 'بسم الله',
     transliteration: 'Bismillah',
     meaning: 'Au nom de Dieu',
     description:
-      'Bismillah, « au nom de Dieu », est ce que l’on dit avant de commencer. Au salon ou près de la table, on l’a sous les yeux au bon moment. Ici sur fond doré.',
+      'Bismillah, « au nom de Dieu », est ce que l’on dit avant de commencer. Au salon ou près de la table, on l’a sous les yeux au bon moment. Ici sur fond pêche.',
     calligraphyDescription: '',
     hook: 'Au nom de Dieu, avant de commencer.',
     say: 'Je commence tout en courant.',
     scene: 'Le café est encore chaud, la journée attend déjà. On s’y jette sans respirer.',
     answer: 'Un mot, avant de se lancer : Bismillah.',
-    sceneImg: '/images/products/bismillah-dore-2.webp',
+    sceneImg: '/images/products/bismillah-peche-2.webp',
     gift: 'Pour le Ramadan, pour une nouvelle maison',
     place: 'Le salon, la salle à manger',
     moments: ['ramadan', 'aid'],
-    seoTitle: 'Tableau Bismillah doré avec cadre, calligraphie arabe',
-    tags: ['seul', 'dore'],
-    cover: '/images/products/bismillah-dore-1.webp',
+    seoTitle: 'Tableau Bismillah avec cadre, calligraphie arabe',
+    tags: ['seul', 'peche'],
+    cover: '/images/products/bismillah-peche-1.webp',
     images: [
-      '/images/products/bismillah-dore-1.webp',
-      '/images/products/bismillah-dore-2.webp',
+      '/images/products/bismillah-peche-1.webp',
+      '/images/products/bismillah-peche-2.webp',
     ],
     featured: true,
     prices: {
@@ -501,17 +503,17 @@ export const products: Product[] = [
     say: 'Un seul cadre se perd sur mon mur.',
     scene: 'On l’accroche, on recule de trois pas, et il a l’air tout petit.',
     answer: 'Deux mots, côte à côte.',
-    sceneImg: '/images/products/duo-bismi-1.png',
+    sceneImg: '/images/products/duo-bismillah-peche-1.webp',
     gift: 'Pour une nouvelle maison',
     place: 'Au-dessus d’un bureau ou d’un canapé : environ 75 cm de mur',
     moments: ['ramadan', 'aid'],
     seoTitle: 'Duo Bismillah et Subhanallah, 2 tableaux encadrés',
-    tags: ['lot', 'dore'],
-    cover: '/images/products/duo-bismi-2.png',
+    tags: ['lot', 'peche'],
+    cover: '/images/products/duo-bismillah-peche-2.webp',
     images: [
-      '/images/products/duo-bismi-2.png',
-      '/images/products/duo-bismi-3.png',
-      '/images/products/duo-bismi-1.png',
+      '/images/products/duo-bismillah-peche-2.webp',
+      '/images/products/duo-bismillah-peche-3.webp',
+      '/images/products/duo-bismillah-peche-1.webp',
     ],
     featured: true,
     isBundle: true,
@@ -565,12 +567,12 @@ export const products: Product[] = [
     slug: 'trio-bismillah-subhanallah-allahuakbar',
     nameFr: 'Trio Bismillah · Subhanallah · Allahu Akbar',
     name: 'Trio Bismillah · Subhanallah · Allahu Akbar',
-    subtitle: 'Édition dorée',
+    subtitle: 'Édition pêche',
     nameAr: 'بسم الله · سبحان الله · الله أكبر',
     transliteration: 'Bismillah · Subhanallah · Allahu Akbar',
     meaning: 'Au nom de Dieu · Gloire à Dieu · Dieu est le plus Grand',
     description:
-      'Trois tableaux déjà assortis sur fond doré : Bismillah (« au nom de Dieu »), Subhanallah (« gloire à Dieu ») et Allahu Akbar (« Dieu est le plus grand »).',
+      'Trois tableaux déjà assortis sur fond pêche : Bismillah (« au nom de Dieu »), Subhanallah (« gloire à Dieu ») et Allahu Akbar (« Dieu est le plus grand »).',
     calligraphyDescription: '',
     hook: 'Ce que l’on dit chaque jour, enfin au mur.',
     say: 'Mon salon n’est jamais fini.',
@@ -579,10 +581,10 @@ export const products: Product[] = [
     gift: 'Pour le Ramadan et pour l’Aïd',
     place: 'Au-dessus d’un canapé : un peu plus d’un mètre de mur, côte à côte',
     moments: ['ramadan', 'aid'],
-    seoTitle: 'Trio Bismillah, Subhanallah, Allahu Akbar doré',
-    tags: ['lot', 'dore'],
-    cover: '/images/products/trio-bismi.png',
-    images: ['/images/products/trio-bismi.png'],
+    seoTitle: 'Trio Bismillah, Subhanallah, Allahu Akbar encadré',
+    tags: ['lot', 'peche'],
+    cover: '/images/products/trio-bismillah-peche.webp',
+    images: ['/images/products/trio-bismillah-peche.webp'],
     featured: false,
     isBundle: true,
     bundleSize: 3,
@@ -712,23 +714,23 @@ const WALL_ZONES: Record<string, [number, number, number]> = {
   'hulm.png': [0.21, 0.81, 0.7568],
   'trio-chukr-1.png': [0.17, 0.57, 0.7568],
   'trio-chukr-2.png': [0.37, 0.72, 0.7568],
-  'allah-akbar-2.png': [0.14, 0.58, 0.7566],
+  'allahu-akbar-peche.webp': [0.14, 0.58, 0.7566],
   'allah-akbar-1.png': [0.25, 0.77, 0.7568],
   'salam-1.png': [0.21, 0.69, 0.7568],
   'salam-3.png': [0.28, 0.62, 0.7568],
-  'subhanallah.png': [0.19, 0.86, 0.7566],
+  'subhanallah-peche.webp': [0.19, 0.86, 0.7566],
   'bismillah-aquarelle-1.webp': [0.17, 0.55, 0.75],
-  'bismillah-dore-1.webp': [0.16, 0.58, 0.75],
-  'bismillah-dore-2.webp': [0.15, 0.54, 0.75],
+  'bismillah-peche-1.webp': [0.16, 0.58, 0.75],
+  'bismillah-peche-2.webp': [0.15, 0.54, 0.75],
   'subhanallah-aquarelle-1.webp': [0.15, 0.59, 0.75],
   'trio-aquarelle-1.webp': [0.17, 0.52, 0.8],
-  'duo-bismi-1.png': [0.17, 0.54, 0.7566],
-  'duo-bismi-2.png': [0.23, 0.58, 0.7566],
-  'duo-bismi-3.png': [0.22, 0.52, 0.7566],
-  'trio-bismi.png': [0.36, 0.76, 0.7566],
+  'duo-bismillah-peche-1.webp': [0.17, 0.54, 0.7566],
+  'duo-bismillah-peche-2.webp': [0.23, 0.58, 0.7566],
+  'duo-bismillah-peche-3.webp': [0.22, 0.52, 0.7566],
+  'trio-bismillah-peche.webp': [0.36, 0.76, 0.7566],
 }
 /** Le tableau est sur la droite de la photo : à moitié de largeur, dans un duo, on garde ce côté-là */
-export const photoFocus = (src: string) => (src.endsWith('/allah-akbar-2.png') ? '100% 50%' : undefined)
+export const photoFocus = (src: string) => (src.endsWith('/allahu-akbar-peche.webp') ? '100% 50%' : undefined)
 
 export function wallZone(src: string): Record<string, number> | undefined {
   const z = isLegacyImage(src) ? WALL_ZONES[src.split('/').pop()!] : undefined
@@ -746,7 +748,7 @@ export const photoFor = (p: Product, wood: Wood) => (wood === 'naturel' && p.gal
 /** Vrai si les photos montrent vraiment ce cadre-là. */
 export const showsWood = (p: Product, wood: Wood) => Boolean(p.gallery?.[wood])
 
-const STYLE_TAGS: Tag[] = ['mini', 'dore', 'aqua']
+const STYLE_TAGS: Tag[] = ['mini', 'peche', 'aqua']
 export const styleOf = (p: Product) => p.tags.find((t) => STYLE_TAGS.includes(t))
 
 /** « Complétez votre mur » : les lots (pour un tableau seul), puis le même style. */

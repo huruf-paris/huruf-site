@@ -46,13 +46,13 @@ const PAIRS: Pair[] = [
     id: 'dores',
     ids: ['bismillah-dore', 'subhanallah'],
     title: 'Bismillah et Subhanallah',
-    line: 'Le même fond doré, côte à côte.',
+    line: 'Le même fond pêche, côte à côte.',
   },
   {
     id: 'dores-akbar',
     ids: ['allah-akbar-dore', 'bismillah-dore'],
     title: 'Allahu Akbar et Bismillah',
-    line: 'Le même fond doré, sur le même mur.',
+    line: 'Le même fond pêche, sur le même mur.',
   },
   {
     id: 'aquarelles',

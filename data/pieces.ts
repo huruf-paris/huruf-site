@@ -93,7 +93,7 @@ export const SALON: Room = {
       ['Le milieu du mur', 'Centrez le trio sur le mur, pas sur la banquette. Mesurez à partir du haut des coussins, pas de l’assise.'],
       ['Plus bas que dans un couloir', 'On regarde ce mur assis, et une banquette est plus basse qu’un canapé. Le milieu du cadre à 1,40 m du sol environ, au lieu de 1,50 m.'],
       ['Des tissus à motifs', 'Un fond uni et une seule couleur. Les lettres se lisent, les coussins gardent leurs dessins.'],
-      ['Du bois foncé, des tissus dorés', 'Avec le bois foncé, le cadre en noyer. Avec des tissus dorés, le trio à fond doré.'],
+      ['Du bois foncé, des tissus dorés', 'Avec le bois foncé, le cadre en noyer. Avec des tissus dorés, le trio à fond pêche, dans les mêmes tons chauds.'],
     ],
   },
   colors: {

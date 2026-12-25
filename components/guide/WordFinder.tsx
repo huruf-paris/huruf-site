@@ -30,8 +30,8 @@ interface Word {
   text: string
 }
 
-/** « Édition dorée » → « , doré », pour un mot qui existe en plusieurs tableaux */
-const edition = (p: Product) => (p.subtitle.startsWith('Édition ') ? `, ${p.subtitle.slice(8).replace('dorée', 'doré')}` : '')
+/** « Édition pêche » → « , fond pêche », pour un mot qui existe en plusieurs tableaux */
+const edition = (p: Product) => (p.subtitle.startsWith('Édition ') ? `, ${p.subtitle.slice(8).replace('pêche', 'fond pêche')}` : '')
 
 /** Tous les mots que nous avons, un par ligne, dans l'ordre de l'alphabet. Les lots n'y sont pas : leurs mots y sont déjà. */
 function allWords(): Word[] {
@@ -40,7 +40,7 @@ function allWords(): Word[] {
     const name = p.name.split(',')[0]
     const w = words.get(name) ?? { name, meaning: '', framed: [], posters: [], text: '' }
     w[kind].push(p)
-    // Le sens du mot : « La patience ». Celui d'une édition (« Édition dorée ») ne dit rien du mot
+    // Le sens du mot : « La patience ». Celui d'une édition (« Édition pêche ») ne dit rien du mot
     if (!w.meaning || /^Édition/.test(w.meaning)) w.meaning = /^Édition/.test(p.subtitle) ? p.meaning : p.subtitle
     w.text = bare([w.text, p.name, p.subtitle, p.meaning, SPELLINGS[p.name] ?? ''].join(' '))
     words.set(name, w)

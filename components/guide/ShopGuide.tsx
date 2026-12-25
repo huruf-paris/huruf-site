@@ -24,7 +24,7 @@ const PAINTINGS: [string, React.ReactNode][] = [
     </>,
   ],
   ['Noyer ou bois naturel', 'Le noyer est brun et veiné, il va avec des meubles foncés. Le bois naturel est clair et blond. Même prix.'],
-  ['Doré ou aquarelle', 'Le doré attire l’œil dans une pièce sobre. Les tons d’aquarelle se fondent dans un salon clair.'],
+  ['Pêche ou aquarelle', 'Le fond pêche réchauffe une pièce sobre. Les tons d’aquarelle se fondent dans un salon clair.'],
   [
     'Pour offrir',
     <>

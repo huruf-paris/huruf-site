@@ -26,7 +26,7 @@ export const frameLabel = (p: Product, wood: Wood) => (p.poster ? NO_FRAME : woo
 /**
  * Nom de l'article sur la page de paiement et dans les mails, sans tiret long :
  * « Hubb · L’amour », « Trio Chukr · Sabr · Hubb »,
- * « Trio Bismillah · Subhanallah · Allahu Akbar, édition dorée »,
+ * « Trio Bismillah · Subhanallah · Allahu Akbar, édition pêche »,
  * « Affiche Nour · La lumière », « Lot de 3 affiches : Nour · Rahma · Sabr ».
  */
 export function orderName(p: Product): string {
@@ -61,5 +61,8 @@ export const stripeImagePath = (p: Product, wood: Wood) =>
 /** Référence courte d'une commande, la même dans les mails et dans Google Analytics : la fin du numéro de Stripe */
 export const orderRef = (sessionId: string) => sessionId.slice(-12).toUpperCase()
 
-/** Adresse complète (https, site en ligne) : Stripe va chercher l'image lui-même. */
-export const stripeImageUrl = (p: Product, wood: Wood) => `${SITE_URL}${stripeImagePath(p, wood)}`
+/**
+ * Adresse complète (https, site en ligne) : Stripe va chercher l'image lui-même, et peut garder la sienne longtemps.
+ * Le chiffre change quand une photo est remplacée.
+ */
+export const stripeImageUrl = (p: Product, wood: Wood) => `${SITE_URL}${stripeImagePath(p, wood)}?v=2`

@@ -24,7 +24,7 @@ export function fitSentences(text: string, maxLength: number): string {
     out += s
   }
   if (out.trim()) return out.trim()
-  // Pas de phrase entière : la partie avant « : », si elle tient (« Trois tableaux assortis sur fond doré. »)
+  // Pas de phrase entière : la partie avant « : », si elle tient (« Trois tableaux assortis sur fond pêche. »)
   const colon = text.indexOf(' : ')
   if (colon > 0 && colon < maxLength) return `${text.slice(0, colon).trim()}.`
   return truncateAtWord(text, maxLength)

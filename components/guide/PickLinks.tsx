@@ -8,8 +8,8 @@ import { listedProducts, priceOf, type Product } from '@/data/products'
 import { priceNow } from '@/lib/aov'
 import { eur } from '@/lib/format'
 
-/** « Allahu Akbar doré » : un mot qui existe en plusieurs tableaux */
-const full = (p: Product) => (p.subtitle.startsWith('Édition ') && !p.isBundle ? `${p.name} ${p.subtitle.slice(8).replace('dorée', 'doré')}` : p.name)
+/** « Allahu Akbar sur fond pêche » : un mot qui existe en plusieurs tableaux */
+const full = (p: Product) => (p.subtitle.startsWith('Édition ') && !p.isBundle ? `${p.name} ${p.subtitle.slice(8).replace('pêche', 'sur fond pêche')}` : p.name)
 
 /** Sous un conseil : le tableau ou l'affiche dont on vient de parler, avec son prix du moment. Un article épuisé disparaît. */
 export default function PickLinks({ hrefs }: { hrefs: string[] }) {

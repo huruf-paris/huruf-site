@@ -69,7 +69,7 @@ export const COLORS: Record<string, string[]> = {
  */
 export const FEED_TITLES: Record<string, string> = {
   // Tableaux encadrés
-  'allahu-akbar-fond-dore': 'Tableau islam Allahu Akbar doré, calligraphie arabe',
+  'allahu-akbar-fond-dore': 'Tableau islam Allahu Akbar, fond pêche, calligraphie arabe',
   'allahu-akbar-fond-sombre': 'Tableau islam Allahu Akbar aquarelle, calligraphie arabe',
   'salam-paix': 'Tableau islam Salam, la paix, calligraphie arabe',
   'subhanallah-gloire': 'Tableau islam Subhanallah, gloire à Dieu, calligraphie arabe',
@@ -77,12 +77,12 @@ export const FEED_TITLES: Record<string, string> = {
   'hubb-amour': 'Tableau Hubb, l’amour en arabe, calligraphie arabe',
   'hulm-reve': 'Tableau Hulm, le rêve en arabe, calligraphie arabe',
   'bismillah-aquarelle': 'Tableau islam Bismillah aquarelle, calligraphie arabe',
-  'bismillah-fond-dore': 'Tableau islam Bismillah doré, calligraphie arabe',
+  'bismillah-fond-dore': 'Tableau islam Bismillah, fond pêche, calligraphie arabe',
   'subhanallah-aquarelle': 'Tableau islam Subhanallah aquarelle, calligraphie arabe',
   'trio-aquarelle-bismillah-subhanallah-allahuakbar': 'Lot de 3 tableaux islam Bismillah, Subhanallah, Allahu Akbar, aquarelle',
   'duo-bismillah-subhanallah': 'Lot de 2 tableaux islam Bismillah et Subhanallah, calligraphie arabe',
   'trio-chukr-sabr-hubb': 'Lot de 3 tableaux Chukr (shukr), Sabr et Hubb, calligraphie arabe',
-  'trio-bismillah-subhanallah-allahuakbar': 'Lot de 3 tableaux islam Bismillah, Subhanallah, Allahu Akbar, doré',
+  'trio-bismillah-subhanallah-allahuakbar': 'Lot de 3 tableaux islam Bismillah, Subhanallah, Allahu Akbar, fond pêche',
   'trio-sabr-chukr-tawakkul': 'Lot de 3 tableaux islam Sabr, Chukr et Tawakkul, calligraphie arabe',
   // Affiches sans cadre
   nour: 'Affiche islam Nour, la lumière, calligraphie arabe',

@@ -189,7 +189,7 @@ export const GUIDES: Record<string, GiftGuide> = {
       'Offrez avant la fête plutôt que le jour même : le mur est prêt quand les invités arrivent.',
     ],
     tips: [
-      ['Pour un homme', 'Un mari, un frère, un père : Tawakkul, la confiance en Dieu, en affiche face au bureau. Ou Allahu Akbar sur fond doré, déjà encadré, pour le salon.', ['/affiches/tawakkul', '/boutique/allahu-akbar-fond-dore']],
+      ['Pour un homme', 'Un mari, un frère, un père : Tawakkul, la confiance en Dieu, en affiche face au bureau. Ou Allahu Akbar sur fond pêche, déjà encadré, pour le salon.', ['/affiches/tawakkul', '/boutique/allahu-akbar-fond-dore']],
       ['Pour une femme', 'Une épouse, une sœur, une amie : Hubb, l’amour, en tableau pour la chambre. Ou Nour, la lumière, en affiche jaune et bleue.', ['/boutique/hubb-amour', '/affiches/nour']],
       ['Pour maman', 'Rahma, la miséricorde : le mot vient de la même racine que « rahim », le ventre de la mère. Ou Chukr, Sabr et Hubb en trio, avec vos frères et sœurs.', ['/affiches/rahma', '/boutique/trio-chukr-sabr-hubb']],
       ['Pour ceux qui reçoivent', 'Un trio au-dessus du canapé. C’est là que tout le monde s’assoit, et c’est ce que l’on voit sur les photos.', ['/boutique/trio-bismillah-subhanallah-allahuakbar']],

@@ -35,7 +35,7 @@ export const CATEGORIES: [Tag | 'tous', string][] = [
   ['seul', 'Tableaux seuls'],
   ['lot', 'Lots de 2 ou 3'],
   ['mini', 'Minimalistes'],
-  ['dore', 'Dorés'],
+  ['peche', 'Fond pêche'],
   ['aqua', 'Aquarelles'],
 ]
 
