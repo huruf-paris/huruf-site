@@ -30,5 +30,11 @@ export function setOptedOut(out: boolean) {
   window.dispatchEvent(new Event(COUNT_EVENT))
 }
 
-/** Le vrai site seulement : ni les essais sur l'ordinateur, ni les aperçus de Vercel */
-export const isCounted = () => window.location.hostname === new URL(SITE_URL).hostname && !isOptedOut()
+/**
+ * Les robots qui ouvrent la page comme un vrai téléphone : le contrôle d'une page dans Google, l'aperçu d'un lien par
+ * Meta. Ils arrivaient dans les visites, depuis les États-Unis.
+ */
+const ROBOT = /Google-InspectionTool|Googlebot|bingbot|facebookexternalhit|meta-externalagent/i
+
+/** Le vrai site seulement : ni les essais sur l'ordinateur, ni les aperçus de Vercel, ni les robots */
+export const isCounted = () => window.location.hostname === new URL(SITE_URL).hostname && !ROBOT.test(navigator.userAgent) && !isOptedOut()

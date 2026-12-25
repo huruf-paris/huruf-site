@@ -18,24 +18,29 @@ import { SITE_URL } from '@/lib/seo'
  */
 /** Les pages par pièce, le Ramadan ville par ville, le calendrier, le cadeau de l'Aïd, la crémaillère, la déco, les trios : mettre ici le jour de la mise en ligne */
 const ROOMS_ONLINE = '2026-12-24'
+/** Les dernières nuits du Ramadan, l'Aïd, et les pages qui y mènent ; les idées cadeaux revues : mettre ici le jour de la mise en ligne */
+const NIGHTS_ONLINE = '2026-12-26'
 const CHANGED: Record<string, string> = {
-  '': ROOMS_ONLINE,
+  '': NIGHTS_ONLINE,
   '/boutique': ROOMS_ONLINE,
   '/boutique/lots': ROOMS_ONLINE,
   '/affiches': ROOMS_ONLINE,
-  '/idees-cadeaux': ROOMS_ONLINE,
+  '/idees-cadeaux': NIGHTS_ONLINE,
   '/calendrier-ramadan': ROOMS_ONLINE,
-  '/decoration-ramadan': ROOMS_ONLINE,
-  '/idees-cadeaux/ramadan-aid': ROOMS_ONLINE,
-  '/idees-cadeaux/maison': ROOMS_ONLINE,
+  '/decoration-ramadan': NIGHTS_ONLINE,
+  ...Object.fromEntries(Object.keys(GUIDES).map((id) => [`/idees-cadeaux/${id}`, NIGHTS_ONLINE])),
   '/mentions-legales': ROOMS_ONLINE,
-  [RAMADAN.path]: ROOMS_ONLINE,
+  [RAMADAN.path]: NIGHTS_ONLINE,
+  '/nuit-du-destin': NIGHTS_ONLINE,
+  '/aid-moubarak': NIGHTS_ONLINE,
   '/ayat-al-kursi': ROOMS_ONLINE,
   [CALLI]: ROOMS_ONLINE,
   [ALPHABET]: ROOMS_ONLINE,
   ...Object.fromEntries(['ayat-al-kursi', 'duo-kursi-hasbunallah', 'trio-versets', 'ar-rahman', 'ahlan-wa-sahlan', 'ramadan', 'grenade', 'waw'].map((s) => [`/affiches/${s}`, ROOMS_ONLINE])),
-  ...Object.fromEntries(VILLES.map((v) => [villePath(v), ROOMS_ONLINE])),
+  '/affiches/ayat-al-kursi': NIGHTS_ONLINE,
+  ...Object.fromEntries(VILLES.map((v) => [villePath(v), NIGHTS_ONLINE])),
   ...Object.fromEntries(PIECES.map((r) => [r.path, ROOMS_ONLINE])),
+  '/tableau-salon': NIGHTS_ONLINE,
 }
 /** Toutes les autres pages datent de la nouvelle boutique */
 const SHOP_ONLINE = '2026-12-20'
@@ -62,6 +67,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     page('/decoration-ramadan', 0.9, 'weekly'),
     page(RAMADAN.path, 0.9, 'weekly'),
+    {
+      ...page('/nuit-du-destin', 0.9, 'weekly'),
+      images: [`${SITE_URL}/images/nuit-du-destin/nuit-du-destin-${RAMADAN.year}.webp`],
+    },
+    {
+      ...page('/aid-moubarak', 0.9, 'weekly'),
+      images: ['soleil', 'mosaique', 'nuit', 'tissus'].map((n) => `${SITE_URL}/images/aid-moubarak/carte-aid-moubarak-${n}.webp`),
+    },
     {
       ...page('/ayat-al-kursi', 0.8, 'monthly'),
       images: ['ayat-al-kursi-arabe', 'ayat-al-kursi-phonetique-francais', 'ayat-al-kursi-telephone'].map((n) => `${SITE_URL}/images/ayat-al-kursi/${n}.webp`),

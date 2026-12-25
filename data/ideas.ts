@@ -1,7 +1,7 @@
 import { getAffiche } from './affiches'
 import { priceOf, products, type Product, type Wood } from './products'
 import { getPair, photosOf, type ReadyPair } from './pairs'
-import { nextMoment, orderLine } from './moments'
+import { nextMoment, openMoments, orderLine } from './moments'
 import { priceNow } from '@/lib/aov'
 import { parisDay } from '@/lib/dates'
 
@@ -127,20 +127,23 @@ export interface ReadyIdea extends Omit<Idea, 'posters'> {
   duo?: ReadyPair
   /** « Pour l'Aïd, commandez avant le… », tant que la date n'est pas passée */
   order?: string
+  /** La même ligne pour chaque moment qui vient encore : sur la page de l'idée */
+  orders: string[]
 }
 
 const ready = (idea: Idea, day: string, now: number): ReadyIdea | undefined => {
   const moment = idea.moments && nextMoment(idea.moments, day)
   const order = moment && orderLine(moment)
+  const orders = openMoments(idea.moments ?? [], day).map(orderLine)
   const posters = (idea.posters ?? []).flatMap((slug) => getAffiche(slug) ?? [])
   if (idea.pair) {
     const duo = getPair(idea.pair, now)
-    return duo && { ...idea, posters, order, duo, products: duo.products, names: duo.products.map((p) => p.name).join(' et '), price: duo.price, was: duo.was, pieces: duo.pieces }
+    return duo && { ...idea, posters, order, orders, duo, products: duo.products, names: duo.products.map((p) => p.name).join(' et '), price: duo.price, was: duo.was, pieces: duo.pieces }
   }
   const p = products.find((x) => x.id === idea.product && !x.outOfStock)
   if (!p) return undefined
   const { now: price, was } = priceNow(priceOf(p, now), now)
-  return { ...idea, posters, order, products: [p], names: p.name, price, was, pieces: p.bundleSize ?? 1 }
+  return { ...idea, posters, order, orders, products: [p], names: p.name, price, was, pieces: p.bundleSize ?? 1 }
 }
 
 /** Les idées dont les tableaux sont en stock, la saison d'abord. */

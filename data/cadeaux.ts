@@ -24,8 +24,8 @@ export interface GiftGuide {
   /** Le moment vécu, avant le tableau */
   sub: string
   intro: string[]
-  /** Des conseils, du plus utile au moins utile */
-  tips: [string, string][]
+  /** Des conseils, du plus utile au moins utile. À la fin : les fiches des mots nommés, montrées dessous avec leur prix */
+  tips: [string, string, string[]?][]
   /** Des pages utiles pour ce moment-là, sous les conseils : adresse, texte */
   links?: [string, string][]
   posters: string[]
@@ -52,6 +52,8 @@ export const GUIDES: Record<string, GiftGuide> = {
       'Un mot au mur du salon, ils le voient tous les jours. Et ceux qui passent les voir demandent d’où il vient.',
     ],
     tips: [
+      ['Pour maman', 'Hubb, l’amour, déjà encadré. Ou Rahma, la miséricorde : en arabe, ce mot vient de la même racine que « rahim », le ventre de la mère.', ['/boutique/hubb-amour', '/affiches/rahma']],
+      ['Pour papa', 'Sabr, la patience : il en a fallu pour nous élever. Ou Alhamdulillah, en affiche.', ['/boutique/sabr-patience', '/affiches/alhamdulillah']],
       ['Regardez leur mur', 'Retrouvez une photo prise chez eux. Au-dessus du canapé, il faut un trio : un seul petit cadre s’y perd. Près d’une porte ou d’une commode, un tableau suffit.'],
       ['Prenez-le déjà encadré', 'Ils n’auront rien à acheter ni à monter. L’attache est fournie, il ne manque qu’un clou.'],
       ['Accordez le bois aux meubles', 'Des meubles foncés : le noyer. Des meubles clairs : le bois naturel. Les deux sont au même prix.'],
@@ -68,7 +70,6 @@ export const GUIDES: Record<string, GiftGuide> = {
       },
     ],
     faq: [
-      ['Et pour votre mère seulement ?', 'Hubb, l’amour, en tableau ou en affiche. Ou Rahma, la miséricorde : en arabe, ce mot vient de la même racine que « rahim », le ventre de la mère.'],
       ['À quelle occasion ?', 'L’Aïd, un retour de voyage, la fête des mères (dimanche 30 mai 2027), un déménagement. Ou un jour ordinaire : c’est souvent celui qui surprend le plus.'],
     ],
   },
@@ -84,7 +85,7 @@ export const GUIDES: Record<string, GiftGuide> = {
     ],
     tips: [
       ['Vous ne connaissez pas leur appartement', 'Restez sur deux tableaux de 30 × 40 cm. Ils trouvent leur place partout : dans une entrée, au-dessus d’une commode, dans un couloir.'],
-      ['Vous avez vu leur salon', 'Au-dessus du canapé, prenez un trio. Il faut un peu plus d’un mètre de mur.'],
+      ['Vous avez vu leur salon', 'Au-dessus du canapé, prenez un trio. Il faut un peu plus d’un mètre de mur.', ['/boutique/trio-chukr-sabr-hubb']],
       ['Vous êtes un groupe d’amis', `À quatre, un trio encadré revient à ${each(4)} € par personne au plus, livraison comprise.`],
       ['Vous tenez à l’enveloppe', 'Glissez-la dans la carte. L’un n’empêche pas l’autre.'],
     ],
@@ -122,7 +123,7 @@ export const GUIDES: Record<string, GiftGuide> = {
     ],
     tips: [
       ['Attendez deux ou trois semaines', 'Les visites sont finies, les parents soufflent un peu. Un paquet qui arrive à ce moment-là fait encore plus plaisir.'],
-      ['Un mot qui est aussi un prénom', 'Nour, Rahma et Tawfiq sont aussi des prénoms. Si c’est celui du bébé, le choix est fait.'],
+      ['Un mot qui est aussi un prénom', 'Nour, Rahma et Tawfiq sont aussi des prénoms. Si c’est celui du bébé, le choix est fait.', ['/affiches/nour', '/affiches/rahma', '/affiches/tawfiq']],
       ['Jamais juste au-dessus du lit', 'Accrochez-le sur le mur d’en face : le bébé le voit, et rien ne peut tomber dans le lit.'],
       ['Le format', 'Dans une petite chambre, 30 × 40 cm suffit. Au-dessus d’une commode à langer, deux cadres côte à côte remplissent le mur.'],
     ],
@@ -153,12 +154,14 @@ export const GUIDES: Record<string, GiftGuide> = {
       'À la crémaillère, tout le monde apporte une plante ou une bougie. Un mot pour l’entrée, il n’y en aura qu’un.',
     ],
     tips: [
-      ['Pour un couple', 'Hubb, l’amour, et Sabr, la patience : deux tableaux assortis. Ils vont dans une entrée comme au-dessus du lit.'],
+      ['Vous ne connaissez pas leurs goûts', 'Darna, « chez nous », ou Ahlan wa sahlan, « bienvenue ». Ce ne sont pas des prières : ces mots vont dans toutes les maisons.', ['/affiches/darna', '/affiches/ahlan-wa-sahlan']],
+      ['Pour un couple', 'Hubb, l’amour, et Sabr, la patience : deux tableaux assortis. Ils vont dans une entrée comme au-dessus du lit.', ['/boutique/hubb-amour', '/boutique/sabr-patience']],
+      ['Pour un couple musulman', 'Alhamdulillah, « la louange est à Allah » : on le dit en posant le dernier carton. Ou Bismillah, « au nom de Dieu », pour commencer.', ['/affiches/alhamdulillah', '/boutique/bismillah-fond-dore']],
       ['Vous venez à plusieurs', `À quatre, un trio encadré revient à ${each(4)} € par personne au plus, livraison comprise.`],
       ['À la hauteur des yeux', 'Le centre du tableau à 1,50 m du sol environ. C’est plus bas que ce que l’on croit.'],
       ['Si c’est une location', 'Une affiche sans cadre tient avec des languettes adhésives, sans percer. Un tableau encadré demande un clou.'],
-      ['Pour la cuisine', 'La grenade, la figue, l’olive ou le raisin : des fruits nommés dans le Coran, en affiche.'],
-      ['Pour un commerce qui ouvre', 'Bismillah, « au nom de Dieu » : ce sont les mots avec lesquels on commence.'],
+      ['Pour la cuisine', 'La grenade, la figue, l’olive ou le raisin : des fruits nommés dans le Coran, en affiche.', ['/affiches/grenade', '/affiches/lot-verger']],
+      ['Pour un commerce qui ouvre', 'Bismillah, « au nom de Dieu » : ce sont les mots avec lesquels on commence.', ['/boutique/bismillah-fond-dore']],
     ],
     posters: ['darna', 'ahlan-wa-sahlan', 'alhamdulillah', 'lot-verger'],
     card: [
@@ -186,16 +189,17 @@ export const GUIDES: Record<string, GiftGuide> = {
       'Offrez avant la fête plutôt que le jour même : le mur est prêt quand les invités arrivent.',
     ],
     tips: [
-      ['Pour un homme', 'Un mari, un frère, un père : Tawakkul, la confiance en Dieu, en affiche face au bureau. Ou Allahu Akbar sur fond doré, déjà encadré, pour le salon.'],
-      ['Pour une femme', 'Une épouse, une sœur, une amie : Hubb, l’amour, en tableau pour la chambre. Ou Nour, la lumière, en affiche jaune et bleue.'],
-      ['Pour maman', 'Rahma, la miséricorde : le mot vient de la même racine que « rahim », le ventre de la mère. Ou Chukr, Sabr et Hubb en trio, avec vos frères et sœurs.'],
-      ['Pour ceux qui reçoivent', 'Un trio au-dessus du canapé. C’est là que tout le monde s’assoit, et c’est ce que l’on voit sur les photos.'],
-      ['Pour des amis, des voisins', 'Une affiche sans cadre en petite taille, 21 × 30 cm. Dans un petit cadre, elle tient sur une étagère.'],
+      ['Pour un homme', 'Un mari, un frère, un père : Tawakkul, la confiance en Dieu, en affiche face au bureau. Ou Allahu Akbar sur fond doré, déjà encadré, pour le salon.', ['/affiches/tawakkul', '/boutique/allahu-akbar-fond-dore']],
+      ['Pour une femme', 'Une épouse, une sœur, une amie : Hubb, l’amour, en tableau pour la chambre. Ou Nour, la lumière, en affiche jaune et bleue.', ['/boutique/hubb-amour', '/affiches/nour']],
+      ['Pour maman', 'Rahma, la miséricorde : le mot vient de la même racine que « rahim », le ventre de la mère. Ou Chukr, Sabr et Hubb en trio, avec vos frères et sœurs.', ['/affiches/rahma', '/boutique/trio-chukr-sabr-hubb']],
+      ['Pour ceux qui reçoivent', 'Un trio au-dessus du canapé. C’est là que tout le monde s’assoit, et c’est ce que l’on voit sur les photos.', ['/boutique/trio-bismillah-subhanallah-allahuakbar']],
+      ['Pour des amis, des voisins', 'Ahlan wa sahlan, « bienvenue », en petite taille : 21 × 30 cm. Dans un petit cadre, l’affiche tient sur une étagère.', ['/affiches/ahlan-wa-sahlan']],
       ['Pour les enfants', 'Notre calendrier du Ramadan à colorier : une fenêtre par soir. Il est gratuit et s’imprime à la maison.'],
-      ['Pour chez vous', 'Un seul cadre et deux affiches de la même taille : Ramadan pendant le mois, Alhamdulillah le reste de l’année.'],
+      ['Pour chez vous', 'Un seul cadre et deux affiches de la même taille : Ramadan pendant le mois, Alhamdulillah le reste de l’année.', ['/affiches/ramadan', '/affiches/alhamdulillah']],
     ],
     links: [
       ['/calendrier-ramadan', 'Le calendrier à colorier'],
+      ['/aid-moubarak', 'Aïd moubarak : quoi répondre, et quatre cartes gratuites'],
       ['/ramadan', 'Les horaires du Ramadan 2027, par ville'],
     ],
     posters: ['alhamdulillah', 'rahma', 'tawakkul', 'nour', 'ramadan', 'ahlan-wa-sahlan', 'alhamdulillah-nuit', 'doua'],
@@ -224,7 +228,7 @@ export const GUIDES: Record<string, GiftGuide> = {
     tips: [
       ['Un repas d’abord', 'Après un deuil, apportez un plat, pas un cadeau. Le tableau viendra plus tard, quand la maison se vide.'],
       ['Un seul, et sobre', 'Un tableau, pas un lot. Un mot que l’on peut regarder sans avoir à en parler.'],
-      ['Choisissez le mot', 'Sabr, la patience, pour ce qui dure. Yusr, la facilité, quand on voit un peu le bout. Hasbunallah, « Allah nous suffit », quand on a déjà tout essayé.'],
+      ['Choisissez le mot', 'Sabr, la patience, pour ce qui dure. Yusr, la facilité, quand on voit un peu le bout. Hasbunallah, « Allah nous suffit », quand on a déjà tout essayé.', ['/boutique/sabr-patience', '/affiches/yusr', '/affiches/hasbunallah']],
       ['Dans le doute', 'Écrivez seulement. Trois lignes à la main valent mieux qu’un cadeau qui tombe mal.'],
     ],
     posters: ['yusr', 'hasbunallah', 'sabr', 'tawakkul'],
@@ -269,7 +273,7 @@ export const GUIDES: Record<string, GiftGuide> = {
       ['Avant le départ', 'Des choses légères et utiles : une gourde qui se plie, un savon et une crème sans parfum, un petit carnet. Pas un tableau, il attendra le retour.'],
       ['Au retour', 'Laissez passer deux ou trois jours, le temps de dormir. Puis venez avec le tableau, et accrochez-le ensemble.'],
       ['Où le mettre', 'Au salon ou dans un coin calme, en hauteur.'],
-      ['Pour un grand mur', 'Makkah, en affiche sans cadre, existe jusqu’à 61 × 91 cm.'],
+      ['Pour un grand mur', 'Makkah, en affiche sans cadre, existe jusqu’à 61 × 91 cm.', ['/affiches/makkah']],
     ],
     posters: ['makkah', 'ayat-al-kursi', 'doua', 'alhamdulillah'],
     card: [
@@ -293,8 +297,8 @@ export const GUIDES: Record<string, GiftGuide> = {
       'C’est le mur que l’on regarde le plus de toute l’année. Autant y mettre un mot.',
     ],
     tips: [
-      ['Avant l’examen', 'Sabr, la patience. Ou Tawfiq, la réussite que l’on demande à Dieu.'],
-      ['Après les résultats', 'Alhamdulillah. Que ce soit gagné ou à refaire.'],
+      ['Avant l’examen', 'Sabr, la patience. Ou Tawfiq, la réussite que l’on demande à Dieu.', ['/boutique/sabr-patience', '/affiches/tawfiq']],
+      ['Après les résultats', 'Alhamdulillah. Que ce soit gagné ou à refaire.', ['/affiches/alhamdulillah']],
       ['À la bonne hauteur', 'Assis, les yeux sont à 1,20 m du sol environ. Accrochez-le là, pas plus haut.'],
       ['Pour une petite chambre', 'Une affiche sans cadre tient sans percer, et elle suit au prochain déménagement.'],
     ],

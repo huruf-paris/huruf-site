@@ -15,6 +15,8 @@ export interface Moment {
   text: string
   /** « Pour le début du Ramadan, commandez avant le… » */
   lead: string
+  /** « Au mur le premier soir : commandez jusqu'au… » */
+  wall: string
 }
 
 const MOMENTS: Moment[] = [
@@ -24,14 +26,16 @@ const MOMENTS: Moment[] = [
     from: '2026-12-01',
     text: 'Le Ramadan commence. Il est déjà au mur.',
     lead: 'Pour le début du Ramadan, commandez avant le',
+    wall: 'Au mur le premier soir',
   },
-  { id: 'aid', day: '2027-03-09', from: '2027-01-11', text: 'C’est l’Aïd. Il est déjà au mur.', lead: 'Pour l’Aïd, commandez avant le' },
+  { id: 'aid', day: '2027-03-09', from: '2027-01-11', text: 'C’est l’Aïd. Il est déjà au mur.', lead: 'Pour l’Aïd, commandez avant le', wall: 'Au mur pour l’Aïd' },
   {
     id: 'meres',
     day: '2027-05-30',
     from: '2027-04-12',
     text: 'C’est la fête des mères. Le cadeau est prêt.',
     lead: 'Pour la fête des mères, commandez avant le',
+    wall: 'Pour la fête des mères',
   },
 ]
 
@@ -44,8 +48,17 @@ export const lastOrderDay = (m: Moment, poster?: unknown) => addDays(orderBefore
 export const nextMoment = (ids: string[], day: string, poster?: unknown): Moment | undefined =>
   MOMENTS.find((m) => ids.includes(m.id) && day >= m.from && day < orderBefore(m, poster))
 
+/** Tous ceux pour lesquels il est encore temps, même si l'on n'en parle pas encore ailleurs : pour une page de cadeaux */
+export const openMoments = (ids: string[], day: string, poster?: unknown) => MOMENTS.filter((m) => ids.includes(m.id) && day < orderBefore(m, poster))
+
 /** « 25 janvier » : le jour avant lequel il faut commander */
 export const orderDay = (m: Moment, poster?: unknown) => dayText(orderBefore(m, poster))
+
+/** Le Ramadan, puis l'Aïd dès qu'il est trop tard pour le Ramadan, puis plus rien : pour les pages du mois */
+export const monthMoment = (day: string, poster?: unknown) => nextMoment(['ramadan', 'aid'], day, poster)
+
+/** « Au mur le premier soir : commandez jusqu'au 17 janvier inclus. » */
+export const untilLine = (m: Moment, poster?: unknown) => `${m.wall} : commandez jusqu’au ${dayText(lastOrderDay(m, poster))} inclus.`
 
 /** « Pour le début du Ramadan, commandez avant le 25 janvier. » */
 export const orderLine = (m: Moment) => `${m.lead} ${orderDay(m)}.`

@@ -1,6 +1,7 @@
 import Image from '@/components/Img'
 import Link from 'next/link'
 import localFont from 'next/font/local'
+import Away from '@/components/Away'
 import Faq from '@/components/Faq'
 import Icon from '@/components/Icon'
 import ShareButton from '@/components/ShareButton'
@@ -68,12 +69,6 @@ const QUESTIONS: [string, string][] = [
 
 /** Un rond de couleur : la 1 a la couleur de la 9, la 2 celle de la 8… */
 const Rond = ({ n }: { n: number }) => <span className={`kn k${Math.min(n, 10 - n)}`}>{n}</span>
-
-const Away = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} target="_blank" rel="noopener">
-    {children}
-  </a>
-)
 
 export default function KursiPage() {
   const posters = ['ayat-al-kursi', 'duo-kursi-hasbunallah', 'trio-versets'].flatMap((slug) => getAffiche(slug) ?? [])

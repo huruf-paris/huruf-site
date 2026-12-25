@@ -32,7 +32,7 @@ export default function GiftSection({ idea, priority = false, alone = false }: {
         <Photos srcs={ideaPhotos(idea, wood)} alts={products.map((p) => `${p.name}, calligraphie arabe encadrée`)} sizes="(max-width: 899px) 100vw, 560px" priority={priority} />
       </div>
       <div className="gift-txt">
-        <h2 id={`${idea.id}-t`}>{alone ? idea.names : idea.title}</h2>
+        <h2 id={`${idea.id}-t`}>{alone ? `Notre choix\u00a0: ${idea.names}` : idea.title}</h2>
         <p>{idea.text}</p>
         <p className="gift-what">
           {!alone && <b>{idea.names}</b>}
@@ -50,7 +50,7 @@ export default function GiftSection({ idea, priority = false, alone = false }: {
           )}
           {pieces === 3 && <small>{eurShort(perPiece(idea.price, 3))} le tableau</small>}
         </p>
-        {idea.order && <p className="gift-by">{idea.order}</p>}
+        {alone ? idea.orders.map((o) => <p className="gift-by" key={o}>{o}</p>) : idea.order && <p className="gift-by">{idea.order}</p>}
         <WoodPicker wood={wood} onPick={setWood} />
         <AddButton className="btn block" products={duo?.lot ? [duo.lot] : products} wood={wood} list="Idées cadeaux" data-gift={idea.id}>
           {pieces === 1 ? 'Ajouter au panier' : pieces === 2 ? 'Ajouter les deux' : 'Ajouter les trois'}

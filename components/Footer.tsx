@@ -73,6 +73,12 @@ export default function Footer() {
                   <Link href="/calendrier-ramadan">Calendrier à colorier, gratuit</Link>
                 </li>
                 <li>
+                  <Link href="/nuit-du-destin">Nuit du destin 2027</Link>
+                </li>
+                <li>
+                  <Link href="/aid-moubarak">Aïd moubarak, cartes gratuites</Link>
+                </li>
+                <li>
                   <Link href="/ayat-al-kursi">Ayat al-Kursi, à imprimer</Link>
                 </li>
               </ul>

@@ -94,6 +94,14 @@ const nextConfig = {
         headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/alphabet-arabe>; rel="canonical"' }],
       },
       {
+        source: '/telechargements/:fichier(nuit-du-destin.*)',
+        headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/nuit-du-destin>; rel="canonical"' }],
+      },
+      {
+        source: '/telechargements/:fichier(cartes?-aid-moubarak.*)',
+        headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/aid-moubarak>; rel="canonical"' }],
+      },
+      {
         // Les feuilles d'une ville : la page de référence est celle de la ville
         source: '/calendriers/:ville/:fichier*',
         headers: [{ key: 'Link', value: '<https://www.huruf-paris.fr/calendrier-ramadan/:ville>; rel="canonical"' }],

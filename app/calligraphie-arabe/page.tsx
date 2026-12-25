@@ -1,5 +1,6 @@
 import Image from '@/components/Img'
 import Link from 'next/link'
+import Away from '@/components/Away'
 import Faq from '@/components/Faq'
 import Icon from '@/components/Icon'
 import ShareButton from '@/components/ShareButton'
@@ -51,12 +52,6 @@ const QUESTIONS: [string, string][] = [
     'Oui. Elles s’ouvrent tout de suite, nous ne demandons ni compte ni e-mail. Imprimez-les autant de fois que vous voulez, pour vous ou pour une classe. Merci de ne pas les vendre.',
   ],
 ]
-
-const Away = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} target="_blank" rel="noopener">
-    {children}
-  </a>
-)
 
 export default function CalligraphiePage() {
   const posters = ['sabr', 'hubb', 'nour', 'ayat-al-kursi', 'ahlan-wa-sahlan', 'grenade'].flatMap((slug) => getAffiche(slug) ?? [])

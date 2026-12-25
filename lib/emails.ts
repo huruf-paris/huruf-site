@@ -307,6 +307,9 @@ ${p(`<a href="${stripeUrl}" style="color:${C.ink};">Voir le paiement dans Stripe
 
 /* ── 3. Demande d'avis, programmée après la livraison ── */
 
+/** Une photo de client ne se montre jamais sans son accord */
+const PHOTO = 'Une photo de votre mur nous ferait très plaisir\u00a0: répondez à cet email. Nous ne la montrons jamais sans votre accord.'
+
 export function reviewRequestEmail(customerName: string | null, reviewUrl: string, lines: OrderLine[] | null = null): Email {
   const hello = customerName ? `Bonjour ${customerName},` : 'Bonjour,'
   const w = words(lines)
@@ -314,6 +317,7 @@ export function reviewRequestEmail(customerName: string | null, reviewUrl: strin
     `${h1(w.like)}
 ${p(`${esc(hello)}<br>${w.liked}, un avis sur Google nous aide beaucoup&nbsp;: c’est ainsi que d’autres personnes nous découvrent.`)}
 <p style="margin:22px 0;"><a href="${esc(reviewUrl)}" style="display:inline-block;background:${C.ink};color:#ffffff;padding:13px 22px;font-family:${SANS};font-size:15px;font-weight:bold;text-decoration:none;">Laisser un avis sur Google</a></p>
+${p(PHOTO)}
 ${p(`Un souci avec votre commande&nbsp;? Répondez à cet email ou écrivez à <a href="mailto:${CONTACT_EMAIL}" style="color:${C.ink};">${CONTACT_EMAIL}</a>.`)}`,
     `Hurûf Paris · <a href="${SITE_URL}" style="color:${C.text2};">huruf-paris.fr</a>`
   )
@@ -324,6 +328,8 @@ ${p(`Un souci avec votre commande&nbsp;? Répondez à cet email ou écrivez à <
     `${w.liked}, un avis sur Google nous aide beaucoup : c’est ainsi que d’autres personnes nous découvrent.`,
     '',
     `Laisser un avis sur Google : ${reviewUrl}`,
+    '',
+    PHOTO,
     '',
     `Un souci avec votre commande ? Répondez à cet email ou écrivez à ${CONTACT_EMAIL}.`,
   ].join('\n')

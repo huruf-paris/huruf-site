@@ -7,10 +7,10 @@ import Compte from '@/components/ramadan/Compte'
 import Feuille from '@/components/ramadan/Feuille'
 import { getAffiche } from '@/data/affiches'
 import { CALENDAR } from '@/data/calendrier'
-import { lastOrderDay, nextMoment } from '@/data/moments'
+import { monthMoment, untilLine } from '@/data/moments'
 import { fichiers, joursDe, minutes, NOM_METHODE, RAMADAN, villePath } from '@/data/ramadan'
 import { cap, MOSQUEES, MOSQUEES_LUES, VILLES } from '@/data/ramadan-villes'
-import { dayText, parisDay } from '@/lib/dates'
+import { parisDay } from '@/lib/dates'
 import { fr } from '@/lib/format'
 import { pageMeta, trail } from '@/lib/seo'
 
@@ -22,13 +22,14 @@ export const metadata = pageMeta({
   image: { url: fichiers('paris', 16).partage, width: 1200, height: 630, alt: `Calendrier du Ramadan ${RAMADAN.year}, avec la forme de la lune chaque soir` },
 })
 
-const DATES: [string, string][] = [
+/** Le jour, ce qui se passe, et la page qui en parle */
+const DATES: [string, string, string?][] = [
   ['Dimanche 7 février', 'Première nuit, et première prière de tarawih après l’Isha'],
   ['Lundi 8 février', 'Premier jour de jeûne'],
-  ['Samedi 27 février', 'Au soir commencent les dix dernières nuits'],
+  ['Samedi 27 février', 'Au soir commencent les dix dernières nuits', '/nuit-du-destin'],
   ['Vendredi 5 mars', 'Au soir, la 27e nuit'],
   ['Lundi 8 mars', 'Dernier jour de jeûne'],
-  ['Mardi 9 mars', 'Aïd el-Fitr'],
+  ['Mardi 9 mars', 'Aïd el-Fitr', '/aid-moubarak'],
 ]
 
 const POSTERS = ['ramadan', 'ahlan-wa-sahlan', 'nour', 'alhamdulillah', 'ayat-al-kursi', 'trio-nour-rahma-sabr']
@@ -57,7 +58,7 @@ const QUESTIONS: [string, string | string[]][] = [
 ]
 
 export default function RamadanPage() {
-  const order = nextMoment(['ramadan'], parisDay(Date.now()), true)
+  const order = monthMoment(parisDay(Date.now()), true)
   const names = [...VILLES].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   return (
     <div className="wrap page guide">
@@ -93,13 +94,13 @@ export default function RamadanPage() {
           <h2 id="datesT">Les dates du Ramadan 2027</h2>
         </div>
         <div className="dl wide">
-          {DATES.map(([d, t]) => (
+          {DATES.map(([d, t, href]) => (
             <p key={d}>
               <b>
                 {fr(d)}
                 <span className="sr"> : </span>
               </b>{' '}
-              {fr(t)}
+              {href ? <Link href={href}>{fr(t)}</Link> : fr(t)}
             </p>
           ))}
         </div>
@@ -155,7 +156,7 @@ export default function RamadanPage() {
         </div>
         <p className="sub sec-sub">
           {fr('Nous dessinons des affiches en calligraphie arabe, vendues sans cadre.')}
-          {order && fr(` Pour en avoir une au mur le premier soir, commandez jusqu’au ${dayText(lastOrderDay(order, true))} inclus.`)}
+          {order && fr(` ${untilLine(order, true)}`)}
         </p>
         <div className="hscroll by3">
           {POSTERS.flatMap((s) => getAffiche(s) ?? []).map((p) => (
@@ -219,7 +220,7 @@ export default function RamadanPage() {
           <a href="https://www.mosquee-proche.com/" target="_blank" rel="noopener">
             Mosquée Proche
           </a>
-          . Une mosquée peut changer ses heures : la sienne passe avant la nôtre.
+          {fr('. Une mosquée peut changer ses heures : la sienne passe avant la nôtre.')}
         </p>
       </section>
 
@@ -229,6 +230,12 @@ export default function RamadanPage() {
         </div>
         <Faq items={QUESTIONS.map(([q, a]) => [fr(q), Array.isArray(a) ? a.map(fr) : fr(a)])} />
         <p className="page-links">
+          <Link className="lnk" href="/nuit-du-destin">
+            La nuit du destin, heure par heure
+          </Link>
+          <Link className="lnk" href="/aid-moubarak">
+            Aïd moubarak : quoi répondre, et des cartes
+          </Link>
           <Link className="lnk" href="/decoration-ramadan">
             Décorer la maison pour le Ramadan
           </Link>

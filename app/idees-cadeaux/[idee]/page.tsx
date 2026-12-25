@@ -5,10 +5,11 @@ import Faq from '@/components/Faq'
 import PosterCard from '@/components/affiches/PosterCard'
 import Budget from '@/components/guide/Budget'
 import GiftOf from '@/components/guide/GiftOf'
+import PickLinks from '@/components/guide/PickLinks'
 import { getAffiche } from '@/data/affiches'
 import { GUIDES } from '@/data/cadeaux'
 import { IDEA_TABS, readyIdeas } from '@/data/ideas'
-import { nextMoment, orderDay } from '@/data/moments'
+import { openMoments, orderDay } from '@/data/moments'
 import { parisDay, shipDays } from '@/lib/dates'
 import { fr } from '@/lib/format'
 import { pageMeta, trail } from '@/lib/seo'
@@ -38,16 +39,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** « Pour l'Aïd, commandez avant le… » : les vraies dates, pour un tableau et pour une affiche, tant qu'elles ne sont pas passées */
-function lastDays(moments: string[] | undefined): [string, string][] {
-  const m = moments && nextMoment(moments, parisDay(Date.now()), true)
-  if (!m) return []
-  return [
-    [
+/** « Pour l'Aïd, commandez avant le… » : les vraies dates, pour un tableau et pour une affiche, tant qu'elles ne sont pas passées. L'Aïd d'abord. */
+function lastDays(moments: string[] = []): [string, string][] {
+  const day = parisDay(Date.now())
+  const posters = openMoments(moments, day, true)
+  return openMoments(moments, day)
+    .reverse()
+    .map((m) => [
       `Jusqu’à quand commander ${m.id === 'aid' ? 'pour l’Aïd' : 'pour le début du Ramadan'} ?`,
-      `Une affiche sans cadre : avant le ${orderDay(m, true)}, elle est imprimée à la commande. Un tableau encadré : avant le ${orderDay(m)}. Ces dates valent pour la France ; comptez quelques jours de plus ailleurs en Europe.`,
-    ],
-  ]
+      `${posters.includes(m) ? `Une affiche sans cadre : avant le ${orderDay(m, true)}, elle est imprimée à la commande. ` : ''}Un tableau encadré : avant le ${orderDay(m)}. ${
+        posters.includes(m) ? 'Ces dates valent' : 'Cette date vaut'
+      } pour la France ; comptez quelques jours de plus ailleurs en Europe.`,
+    ])
 }
 
 export default async function IdeaPage({ params }: Props) {
@@ -94,10 +97,13 @@ export default async function IdeaPage({ params }: Props) {
           <h2 id="conseilsT">Avant de choisir</h2>
         </div>
         <dl className="tips">
-          {guide.tips.map(([t, d]) => (
+          {guide.tips.map(([t, d, hrefs]) => (
             <div key={t}>
               <dt>{fr(t)}</dt>
-              <dd>{fr(d)}</dd>
+              <dd>
+                {fr(d)}
+                {hrefs && <PickLinks hrefs={hrefs} />}
+              </dd>
             </div>
           ))}
         </dl>

@@ -4,12 +4,12 @@ import Faq from '@/components/Faq'
 import ProductCard from '@/components/ProductCard'
 import PosterCard from '@/components/affiches/PosterCard'
 import Budget from '@/components/guide/Budget'
-import { getAffiche } from '@/data/affiches'
+import { getAffiche, startPrice } from '@/data/affiches'
 import { CALENDAR } from '@/data/calendrier'
-import { lastOrderDay, nextMoment } from '@/data/moments'
+import { lastOrderDay, monthMoment, untilLine } from '@/data/moments'
 import { listedProducts } from '@/data/products'
 import { dayText, parisDay } from '@/lib/dates'
-import { fr } from '@/lib/format'
+import { eur, fr } from '@/lib/format'
 import { pageMeta, trail } from '@/lib/seo'
 
 const PATH = '/decoration-ramadan'
@@ -18,24 +18,24 @@ const HERO = getAffiche('ramadan')!
 export const metadata = pageMeta({
   title: 'Déco Ramadan 2027 : des idées pour la maison',
   description:
-    'Idées de déco pour le Ramadan 2027, pièce par pièce : entrée, salon, table de l’iftar, coin calme, chambre des enfants. Avec une ville à colorier, gratuite, à imprimer.',
+    'Idées de déco pour le Ramadan 2027, pièce par pièce : salon, entrée, table de l’iftar, coin calme, chambre des enfants. Avec une ville à colorier, gratuite, à imprimer.',
   path: PATH,
   image: { url: HERO.cover, width: 1254, height: 1254, alt: 'Une affiche Ramadan au-dessus d’un meuble en bois, avec un bol de dattes' },
 })
 
-/** Pièce par pièce : ce qui change tout, ce qui ne coûte rien, puis les affiches qui y vont */
+/** Pièce par pièce, le salon d'abord : ce qui change tout, ce qui ne coûte rien, puis les affiches qui y vont */
 const ROOMS: { title: string; text: string; free: string; posters: string[] }[] = [
+  {
+    title: 'Le salon',
+    text: 'Décorez un seul mur, celui que l’on voit depuis le canapé. Prenez grand : au-dessus d’un canapé, une affiche de 50 × 70 cm ou trois affiches côte à côte. Une petite affiche seule s’y perd. Dans un salon moderne, trente lunes sur un fond bleu-vert remplacent les guirlandes.',
+    free: 'Enlevez pour un mois ce qui est déjà sur ce mur. Le vide autour fait la moitié de la décoration.',
+    posters: ['ramadan', 'alhamdulillah', 'trio-nour-rahma-sabr', 'alhamdulillah-nuit'],
+  },
   {
     title: 'L’entrée',
     text: 'C’est la porte que l’on pousse juste avant l’iftar, et la première chose que voient les invités. Une seule idée suffit : un mot d’accueil au mur, et rien sur le meuble en dessous, à part ce qu’il faut pour poser les clés.',
     free: 'Une petite lampe que l’on allume au coucher du soleil, un bol de dattes près de la porte.',
     posters: ['ahlan-wa-sahlan', 'darna'],
-  },
-  {
-    title: 'Le salon',
-    text: 'Décorez un seul mur, celui que l’on voit depuis le canapé. Prenez grand : au-dessus d’un canapé, une affiche de 50 × 70 cm ou trois affiches côte à côte. Une petite affiche seule s’y perd.',
-    free: 'Enlevez pour un mois ce qui est déjà sur ce mur. Le vide autour fait la moitié de la décoration.',
-    posters: ['ramadan', 'alhamdulillah', 'alhamdulillah-nuit', 'trio-nour-rahma-sabr'],
   },
   {
     title: 'La table et la cuisine',
@@ -53,16 +53,44 @@ const ROOMS: { title: string; text: string; free: string; posters: string[] }[] 
 
 const FRAMED = ['trio-aquarelle', 'bismillah-dore', 'salam', 'allah-akbar-dore']
 
+/** Un coin de la maison : le conseil, puis les affiches */
+function Coin({ i }: { i: number }) {
+  const r = ROOMS[i]
+  return (
+    <section className="sec room" aria-labelledby={`piece${i}`}>
+      <div className="room-txt">
+        <h2 id={`piece${i}`}>{fr(r.title)}</h2>
+        <p>{fr(r.text)}</p>
+        <p className="free">
+          <b>Sans rien acheter.</b> {fr(r.free)}
+        </p>
+      </div>
+      <div className={r.posters.length > 2 ? 'hscroll' : 'grid'}>
+        {r.posters
+          .flatMap((slug) => getAffiche(slug) ?? [])
+          .map((p) => (
+            <PosterCard key={p.id} product={p} />
+          ))}
+      </div>
+    </section>
+  )
+}
+
 export default function DecorationPage() {
   const day = parisDay(Date.now())
-  const start = nextMoment(['ramadan'], day, true)
-  const framedUntil = nextMoment(['ramadan'], day)
-  const dates: [string, string][] = [
-    ...(start ? [[dayText(lastOrderDay(start, true)), 'Dernier jour pour commander une affiche sans cadre et l’avoir au mur à temps, en France'] as [string, string]] : []),
-    ...(framedUntil ? [[dayText(lastOrderDay(framedUntil)), 'Dernier jour pour commander un tableau déjà encadré'] as [string, string]] : []),
-    ['8 février', 'Premier jour du Ramadan 2027, selon le CFCM'],
-    ['9 mars', 'Aïd el-Fitr, selon le CFCM'],
-  ]
+  // Les deux dates de commande, pour le premier soir puis pour l'Aïd, à leur place dans le mois
+  const [poster, framedUntil] = [monthMoment(day, true), monthMoment(day)]
+  const before = { ramadan: 'l’avoir au mur le premier soir', aid: 'l’avoir pour l’Aïd' }
+  const dates = (
+    [
+      ...(poster ? [[lastOrderDay(poster, true), `Dernier jour pour commander une affiche sans cadre et ${before[poster.id as 'ramadan' | 'aid']}, en France`]] : []),
+      ...(framedUntil ? [[lastOrderDay(framedUntil), `Dernier jour pour commander un tableau déjà encadré et ${before[framedUntil.id as 'ramadan' | 'aid']}`]] : []),
+      ['2027-02-08', 'Premier jour du Ramadan 2027, selon le CFCM'],
+      ['2027-03-09', 'Aïd el-Fitr, selon le CFCM'],
+    ] as [string, string][]
+  )
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([d, t]) => [dayText(d), t])
   const questions: [string, string][] = [
     ['Quand commence le Ramadan 2027 ?', 'Lundi 8 février 2027, selon le CFCM. L’Aïd el-Fitr est annoncé pour le mardi 9 mars. Votre mosquée peut commencer un autre jour.'],
     ['Où ne faut-il pas accrocher un verset ?', 'On évite les toilettes et la salle de bains. Ailleurs, on le place en hauteur, dans un endroit propre.'],
@@ -89,10 +117,18 @@ export default function DecorationPage() {
             <p>{fr('Un coin par week-end en janvier, et tout est prêt le 8 février.')}</p>
           </div>
         </div>
-        <div className="guide-fig sq">
-          <Image src={HERO.cover} alt="L’affiche Ramadan encadrée au-dessus d’un meuble en bois, avec un bol de dattes" fill sizes="(max-width: 899px) 100vw, 560px" priority />
+        <div>
+          <div className="guide-fig sq">
+            <Image src={HERO.cover} alt="L’affiche Ramadan encadrée au-dessus d’un meuble en bois, avec un bol de dattes" fill sizes="(max-width: 899px) 100vw, 560px" priority />
+          </div>
+          <p className="small">
+            Sur la photo : <Link href={`/affiches/${HERO.slug}`}>{HERO.name}</Link>, une affiche vendue sans cadre, dès {eur(startPrice(HERO))}.
+            {poster && ` ${fr(untilLine(poster, true))}`}
+          </p>
         </div>
       </div>
+
+      <Coin i={0} />
 
       <section className="sec" aria-labelledby="datesT">
         <div className="sec-head">
@@ -100,7 +136,7 @@ export default function DecorationPage() {
         </div>
         <div className="dl">
           {dates.map(([d, t]) => (
-            <p key={d}>
+            <p key={d + t}>
               <b>
                 {fr(d)}
                 <span className="sr"> : </span>
@@ -111,23 +147,8 @@ export default function DecorationPage() {
         </div>
       </section>
 
-      {ROOMS.map((r, i) => (
-        <section className="sec room" key={r.title} aria-labelledby={`piece${i}`}>
-          <div className="room-txt">
-            <h2 id={`piece${i}`}>{fr(r.title)}</h2>
-            <p>{fr(r.text)}</p>
-            <p className="free">
-              <b>Sans rien acheter.</b> {fr(r.free)}
-            </p>
-          </div>
-          <div className={r.posters.length > 2 ? 'hscroll' : 'grid'}>
-            {r.posters
-              .flatMap((slug) => getAffiche(slug) ?? [])
-              .map((p) => (
-                <PosterCard key={p.id} product={p} />
-              ))}
-          </div>
-        </section>
+      {ROOMS.slice(1).map((r, i) => (
+        <Coin key={r.title} i={i + 1} />
       ))}
 
       <section className="sec cal-band" aria-labelledby="enfantsT">
@@ -151,7 +172,7 @@ export default function DecorationPage() {
             Tout voir
           </Link>
         </div>
-        <p className="sub sec-sub">{fr('Pour ouvrir le colis et accrocher : des tableaux de 30 × 40 cm, livrés dans leur cadre en bois.')}</p>
+        <p className="sub sec-sub">{fr('Pour ouvrir le colis et accrocher : des tableaux islamiques de 30 × 40 cm, livrés dans leur cadre en bois.')}</p>
         <div className="hscroll">
           {framed.map((p) => (
             <ProductCard key={p.id} product={p} />

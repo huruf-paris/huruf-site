@@ -13,6 +13,7 @@ import Words from '@/components/home/Words'
 import EmptyWall from '@/components/home/EmptyWall'
 import FromPrice from '@/components/home/FromPrice'
 import LastCall from '@/components/home/LastCall'
+import OrderBy from '@/components/home/OrderBy'
 import FreeCalendar from '@/components/home/FreeCalendar'
 import Posters from '@/components/home/Posters'
 import Compare from '@/components/Compare'
@@ -42,6 +43,7 @@ export default function HomePage() {
             <Link className="btn" href="/boutique">
               Voir les tableaux
             </Link>
+            <OrderBy />
           </div>
         </div>
       </section>

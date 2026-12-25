@@ -4,6 +4,14 @@
  * Largeurs : les deux tiers du meuble environ, 5 cm entre deux cadres, 15 à 20 cm au-dessus du dossier (guides de
  * décoration lus le 24/12/2026). Mesures sans les cadres. Aucune promesse, rien que l'on ne vende pas.
  */
+import { getAffiche } from './affiches'
+import { listedProducts } from './products'
+import { eur } from '@/lib/format'
+
+/** Les prix cités dans les textes suivent le catalogue : le tableau d'un mot le plus cher, à la dizaine du dessus, et une affiche de 50 × 70 cm */
+const UN_MOT = Math.ceil(Math.max(...listedProducts().filter((p) => !p.isBundle).map((p) => p.prices['30x40']!.single)) / 10) * 10
+const GRANDE = eur(getAffiche('alhamdulillah')!.prices['50x70']!.single)
+
 export interface Room {
   path: string
   h1: string
@@ -107,6 +115,10 @@ export const SALON: Room = {
     ],
   },
   faq: [
+    [
+      'Quel tableau islamique moderne pour moins de 50 € ?',
+      `Un mot seul, déjà encadré : Allahu Akbar, Subhanallah, Bismillah ou Sabr, en 30 × 40 cm, à moins de ${UN_MOT} €, cadre et livraison compris. Ou une affiche sans cadre de 50 × 70 cm, à ${GRANDE} : Alhamdulillah, Makkah ou Ayat al-Kursi.`,
+    ],
     [
       'Un grand tableau ou plusieurs ?',
       'Une grande affiche remplit un mur étroit à elle seule. Au-dessus d’un canapé, plusieurs cadres assortis couvrent mieux la largeur, et on peut en changer un sans refaire toute la déco du mur.',

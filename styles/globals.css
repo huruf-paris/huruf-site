@@ -100,6 +100,9 @@ nav.main{display:none}
 .hero h1{font-size:clamp(31px,8.9vw,66px);margin:0}
 .hero h1 small{display:block;margin-top:9px;font:400 17px/1.4 var(--sans);letter-spacing:0;color:var(--texte2)}
 .hero .btn{width:100%;margin-top:16px}
+/* le dernier jour pour commander, tant qu'un moment approche : la photo lui laisse la place */
+.hero-by{display:block;margin-top:5px;padding:6px 0;text-align:center;font:500 15.5px/1.3 var(--sans);color:var(--encre);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.hero:has(.hero-by) .hero-photo{height:min(100vw,max(280px,calc(100svh - 350px)),560px)}
 
 /* sections */
 .sec{padding:40px 0}
@@ -757,6 +760,7 @@ footer a{text-decoration:none}
 .tips{margin:0;display:grid;gap:18px}
 .tips dt{font:600 22px/1.15 var(--serif);color:var(--encre)}
 .tips dd{margin:4px 0 0;font-size:16.5px;line-height:1.45}
+.picks{margin-top:4px;font-size:15.5px;line-height:1.3}
 .cards-say{display:grid;gap:12px}
 .cards-say figure{margin:0;border:1px solid var(--trait);border-radius:4px;padding:15px 16px 14px}
 .cards-say blockquote{margin:9px 0 0;font:600 23px/1.2 var(--serif);color:var(--encre);text-wrap:pretty}
@@ -814,6 +818,48 @@ footer a{text-decoration:none}
 .hor.mosq td{width:18%;vertical-align:top}
 .hor.mosq thead th+th{width:18%;line-height:1.15;vertical-align:bottom}
 .hor.cities a{text-underline-offset:3px;text-decoration-color:var(--sable)}
+/* la nuit du destin (Nuits.tsx) : les nuits impaires en foncé */
+.invoc-ph{margin-top:10px;font-size:17.5px;font-weight:700;line-height:1.35;color:var(--encre);text-align:center;text-wrap:balance}
+.invoc-fr{margin-top:5px;font-size:16.5px;line-height:1.4;color:var(--texte2);text-align:center;text-wrap:balance}
+.ancre{display:block;height:0}
+.choix-ville{display:flex;align-items:center;gap:12px;margin-bottom:4px;font-size:16px}
+.choix-ville label{color:var(--texte2)}
+.choix-ville select{flex:1;max-width:280px;min-height:46px;border:1px solid #CFC6B8;border-radius:6px;background:#fff;padding:0 10px;font:700 17px var(--sans);color:var(--encre)}
+.hor.nuits th:first-child{white-space:normal}
+.hor.nuits thead th{vertical-align:bottom;line-height:1.15}
+.hor.nuits tbody th{padding:8px 6px 9px 0;color:var(--texte2)}
+.hor.nuits tbody th b{display:block;font:600 24px/1 var(--serif);font-variant-numeric:lining-nums}
+.hor.nuits tbody th span{display:block;margin-top:3px;font-size:14.5px;line-height:1.25}
+.hor.nuits td{width:18%;color:var(--texte2)}
+.hor.nuits .imp td,.hor.nuits .imp th b{color:var(--encre)}
+.hor.nuits .imp td{font-weight:700}
+.hor.nuits .imp th span{color:var(--texte)}
+.basmala{margin:0 0 20px;font-size:25px;line-height:2;text-align:center}
+/* Aïd moubarak : le mot en grand, les cartes à envoyer, les messages à copier, les autres façons de le dire */
+.souhait{margin:14px 0 6px;font-size:clamp(54px,17vw,70px);line-height:1.5;text-align:center}
+.cartes-t{font:600 28px/1.1 var(--serif);color:var(--encre);margin-bottom:12px}
+.cartes{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:2px var(--pad) 12px}
+.cartes::-webkit-scrollbar{display:none}
+.cartes figure{margin:0;scroll-snap-align:start}
+.cartes figcaption{margin-top:14px;font-size:15.5px;line-height:1.35;color:var(--texte2)}
+.cartes figcaption b{display:block;font:600 22px/1.15 var(--serif);color:var(--encre);margin-bottom:2px}
+.cartes figcaption a{color:inherit;text-underline-offset:3px}
+.envoi{display:flex;align-items:center;gap:16px;margin-top:12px}
+.guide-fig .envoi .btn{margin-top:0;min-height:46px;padding:0 18px}
+.guide-fig .envoi .btn.ghost{color:var(--encre)}
+.cartes+.small{margin-top:8px}
+.phrase{display:block;margin:2px 0 6px;font-size:25px;line-height:1.7;text-align:left}
+.cards-say.copies figure{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;padding:4px 6px 17px 16px}
+.copies blockquote{grid-column:1/-1;grid-row:2;margin:3px 10px 0 0}
+.copies blockquote.ar{font:700 38px/1.4 var(--ar);margin:0;justify-self:start}
+.copier{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:0;background:none;font:500 15.5px var(--sans);color:var(--encre);cursor:pointer}
+.copier svg{width:18px;height:18px}
+.formules{margin:0;border-top:1px solid var(--trait)}
+.formules>div{padding:12px 0 13px;border-bottom:1px solid var(--trait)}
+.formules dt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px;font:600 21px/1.2 var(--serif);color:var(--encre)}
+.formules .ar{font-size:23px;line-height:1.5}
+.formules dd{margin:2px 0 0;font-size:16px;line-height:1.4;color:var(--texte2)}
+.formules+.small{margin-top:14px}
 .around{display:grid;gap:18px}
 .around h3{font-size:21px}
 .around p{margin-top:4px;font-size:16.5px;line-height:1.5}
@@ -958,6 +1004,8 @@ footer a{text-decoration:none}
  .hero h1{font-size:68px}
  .hero .sub{font-size:19px}
  .hero .btn{width:auto;margin-top:26px;padding:0 30px}
+ .hero-by{margin-top:14px;text-align:left}
+ .hero:has(.hero-by) .hero-photo{height:auto}
  .sec{padding:64px 0}
  .sec-head h2,.h2{font-size:42px}
  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 22px}
@@ -1051,6 +1099,11 @@ footer a{text-decoration:none}
  .aumur>span{font-size:16px}
  .aumur b{font-size:26px}
  .kursi-ar{font-size:31px;margin:18px 0 0}
+ .souhait{font-size:92px;margin:18px 0 10px}
+ .cartes-t{font-size:32px;margin-bottom:18px}
+ .cartes{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;gap:32px 24px;overflow:visible;margin:0;padding:0}
+ .cartes+.small{margin-top:24px}
+ .formules{max-width:760px}
  .kursi li{grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr);gap:0 26px;align-items:center;padding:16px 0}
  .kursi .kn{grid-row:1/span 2;margin:0}
  .kursi .ka{grid-column:3;grid-row:1/span 2;font-size:31px;line-height:2}

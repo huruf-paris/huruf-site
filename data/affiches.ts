@@ -459,7 +459,7 @@ const SHEETS: Sheet[] = [
     answer: 'Au mur, un ciel à lire d’abord\u00a0: Ayat al-Kursi.',
     room: 1,
     look: '80 étoiles, une par point',
-    idea: 'Le verset est écrit en entier, une ligne par phrase, comme un ciel de nuit. Chaque étoile est le point d’une lettre : il y en a 80. Un hadith conseille de le réciter avant de dormir (Boukhari, 5010).',
+    idea: 'Le verset est écrit en entier, et chaque lettre a été comparée au texte du Coran. L’écriture est très ancienne, le koufi ; le dessin, lui, est moderne : un ciel de nuit, une ligne par phrase, une étoile pour chaque point. Il y en a 80. Un hadith conseille de le réciter avant de dormir (Boukhari, 5010).',
     why: 'Beaucoup le connaissent par cœur et le récitent le soir. À encadrer comme un tableau, pour le relire en passant.',
     says: [{ q: 'Son Trône s’étend sur les cieux et la terre.', from: 'Coran, sourate 2, extrait du verset 255' }],
     guide: ['/ayat-al-kursi', 'Lire le verset en arabe, en phonétique et en français'],

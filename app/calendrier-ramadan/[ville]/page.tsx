@@ -7,10 +7,11 @@ import MurRamadan from '@/components/ramadan/MurRamadan'
 import Horaires from '@/components/ramadan/Horaires'
 import { getAffiche } from '@/data/affiches'
 import { CALENDAR } from '@/data/calendrier'
-import { lastOrderDay, nextMoment } from '@/data/moments'
+import { nuitsDe, serre } from '@/data/destin'
+import { monthMoment, untilLine } from '@/data/moments'
 import { deVille, duree, fichiers, joursDe, minutes, RAMADAN, villePath } from '@/data/ramadan'
 import { cap, comparer, depart, ecole, getVille, heuresDe, MOSQUEES, MOSQUEES_LUES, VILLES, type Ville } from '@/data/ramadan-villes'
-import { dayText, parisDay } from '@/lib/dates'
+import { parisDay } from '@/lib/dates'
 import { fr } from '@/lib/format'
 import { pageMeta, trail } from '@/lib/seo'
 
@@ -60,10 +61,12 @@ export default async function CityPage({ params }: Props) {
   const late = minutes(last.iftar) - minutes(first.iftar)
   const near = VILLES.filter((x) => x.slug !== v.slug).sort((a, b) => km(v, a) - km(v, b)).slice(0, 6)
   const posters = SETS[VILLES.indexOf(v) % SETS.length].flatMap((s) => getAffiche(s) ?? [])
-  const order = nextMoment(['ramadan'], parisDay(Date.now()), true)
+  const order = monthMoment(parisDay(Date.now()), true)
   const mosquees = MOSQUEES[v.slug] ?? []
   const fajr = v.methodes.map((m) => joursDe(v, m)[0].fajr)
   const dix = v.defaut === 18 || v.defaut === 16
+
+  const n27 = nuitsDe(serre(v)).find((x) => x.n === 27)!
 
   const facts: [string, string][] = [
     ['Premier jour', `Lundi 8 février. Imsak à ${first.imsak}, iftar à ${first.iftar}`],
@@ -71,6 +74,7 @@ export default async function CityPage({ params }: Props) {
     ['Durée du jeûne', `De ${duree(first.fajr, first.iftar)} le premier jour à ${duree(last.fajr, last.iftar)} le dernier, du Fajr à l’iftar`],
     ...(v.slug === 'paris' ? [] : [['Par rapport à Paris', d1 === d2 ? `L’iftar arrive ${versus(d1)}` : `L’iftar arrive ${versus(d1)} le premier jour, ${versus(d2)} le dernier`] as [string, string]]),
     ['École', ecole(v.slug)],
+    ['27e nuit', `Le vendredi 5 mars, de ${n27.debut} à ${n27.fin}. Dernier tiers dès ${n27.tiers}`],
     ['Aïd el-Fitr', 'Mardi 9 mars, un jour d’école'],
   ]
 
@@ -157,7 +161,7 @@ export default async function CityPage({ params }: Props) {
         </div>
         <p className="sub sec-sub">
           {fr('Nous dessinons des affiches en calligraphie arabe, vendues sans cadre.')}
-          {order && fr(` Pour en avoir une au mur le premier soir, commandez jusqu’au ${dayText(lastOrderDay(order, true))} inclus.`)}
+          {order && fr(` ${untilLine(order, true)}`)}
         </p>
         <div className="hscroll by3">
           {posters.map((p) => (
@@ -238,6 +242,9 @@ export default async function CityPage({ params }: Props) {
           ))}
         </ul>
         <p className="page-links">
+          <Link className="lnk" href={`/nuit-du-destin#${v.slug}`}>
+            Les dernières nuits, heure par heure
+          </Link>
           <Link className="lnk" href={CALENDAR.path}>
             Un calendrier à colorier pour les enfants
           </Link>
