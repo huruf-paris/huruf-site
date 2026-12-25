@@ -19,7 +19,7 @@ import { SITE_URL } from '@/lib/seo'
 /** Les pages par pièce, le Ramadan ville par ville, le calendrier, le cadeau de l'Aïd, la crémaillère, la déco, les trios : mettre ici le jour de la mise en ligne */
 const ROOMS_ONLINE = '2026-12-24'
 /** Les dernières nuits du Ramadan, l'Aïd, et les pages qui y mènent ; les idées cadeaux revues : mettre ici le jour de la mise en ligne */
-const NIGHTS_ONLINE = '2026-12-26'
+const NIGHTS_ONLINE = '2026-12-25'
 const CHANGED: Record<string, string> = {
   '': NIGHTS_ONLINE,
   '/boutique': ROOMS_ONLINE,
