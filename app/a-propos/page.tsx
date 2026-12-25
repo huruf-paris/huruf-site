@@ -22,7 +22,7 @@ export default function AProposPage() {
     <div className="wrap page">
       <div className="page-head">
         <h1>À propos</h1>
-        <p className="sub">Hurûf veut dire « lettres » en arabe.</p>
+        <p className="sub">Hurûf veut dire «&nbsp;lettres&nbsp;» en arabe.</p>
       </div>
 
       <div className="about">

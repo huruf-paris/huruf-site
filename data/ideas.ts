@@ -125,7 +125,7 @@ export interface ReadyIdea extends Omit<Idea, 'posters'> {
   was: number
   pieces: number
   duo?: ReadyPair
-  /** « Pour l'Aïd, commandez avant le… », tant que la date n'est pas passée */
+  /** « Pour l'Aïd, commandez jusqu'au… », tant que la date n'est pas passée */
   order?: string
   /** La même ligne pour chaque moment qui vient encore : sur la page de l'idée */
   orders: string[]

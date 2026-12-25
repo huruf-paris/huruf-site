@@ -136,7 +136,7 @@ export default function AlphabetPage() {
 
       <section className="sec" aria-labelledby="affichesT">
         <div className="sec-head">
-          <h2 id="affichesT">Hurûf veut dire « les lettres »</h2>
+          <h2 id="affichesT">Hurûf veut dire «&nbsp;les lettres&nbsp;»</h2>
           <Link className="lnk" href="/affiches">
             Tout voir
           </Link>

@@ -24,7 +24,7 @@ export default function CGVPage() {
           <h2>1. Objet</h2>
           <p>
             Les présentes Conditions Générales de Vente (CGV) régissent l’ensemble des ventes conclues entre Hurûf
-            (ci-après « le Vendeur ») et tout client (ci-après « l’Acheteur ») passant commande sur le site
+            (ci-après «&nbsp;le Vendeur&nbsp;») et tout client (ci-après «&nbsp;l’Acheteur&nbsp;») passant commande sur le site
             www.huruf-paris.fr.
           </p>
         </section>
@@ -117,7 +117,7 @@ export default function CGVPage() {
         <section>
           <h2>7. Garantie légale</h2>
           <p>
-            Tous nos produits bénéficient des garanties légales françaises : garantie légale de conformité (article
+            Tous nos produits bénéficient des garanties légales françaises&nbsp;: garantie légale de conformité (article
             L217-4 du Code de la consommation) et garantie contre les vices cachés (articles 1641 à 1648 du Code
             civil).
           </p>

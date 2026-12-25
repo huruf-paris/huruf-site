@@ -5,6 +5,53 @@ import CookieSettingsLink from './CookieSettingsLink'
 import { PIECES } from '@/data/pieces'
 import { CONTACT_EMAIL, SHIP_ZONE, SOCIALS } from '@/data/site'
 
+type Lien = [href: string, texte: string]
+
+const BOUTIQUE: Lien[] = [
+  ['/boutique', 'Tableaux encadrés'],
+  ['/affiches', 'Affiches sans cadre'],
+  ['/boutique/lots', 'Triptyques et duos'],
+  ['/sur-mesure', 'Trouver un mot'],
+  ['/#films', 'Nos films'],
+  ['/a-propos', 'À propos'],
+]
+
+const IDEES: Lien[] = [
+  ['/idees-cadeaux', 'Idées cadeaux'],
+  ['/idees-cadeaux/mariage', 'Cadeau de mariage'],
+  ['/idees-cadeaux/naissance', 'Cadeau de naissance'],
+  ['/idees-cadeaux/maison', 'Cadeau de crémaillère'],
+  ['/idees-cadeaux/ramadan-aid', 'Cadeau pour l’Aïd'],
+  ['/decoration-ramadan', 'Déco Ramadan'],
+]
+
+/** Les pages qu'on vient lire ou imprimer, sans rien acheter */
+const GRATUIT: Lien[] = [
+  ['/ramadan', 'Horaires du Ramadan 2027'],
+  ['/calendrier-ramadan', 'Calendrier à colorier'],
+  ['/nuit-du-destin', 'Nuit du destin 2027'],
+  ['/aid-moubarak', 'Cartes Aïd moubarak'],
+  ['/ayat-al-kursi', 'Ayat al-Kursi, à imprimer'],
+  ['/alphabet-arabe', 'Alphabet arabe à imprimer'],
+  ['/calligraphie-arabe', 'Calligraphie arabe'],
+]
+
+const AIDE: Lien[] = [
+  ['/faq', 'Questions'],
+  ['/faq#livraison', 'Livraison et retours'],
+  ['/contact', 'Nous écrire'],
+]
+
+const Liens = ({ de }: { de: Lien[] }) => (
+  <ul>
+    {de.map(([href, texte]) => (
+      <li key={href}>
+        <Link href={href}>{texte}</Link>
+      </li>
+    ))}
+  </ul>
+)
+
 export default function Footer() {
   return (
     <footer className="site">
@@ -18,97 +65,24 @@ export default function Footer() {
           <div className="fcols">
             <div>
               <h2>Boutique</h2>
-              <ul>
-                <li>
-                  <Link href="/boutique">Tableaux encadrés</Link>
-                </li>
-                <li>
-                  <Link href="/affiches">Affiches sans cadre</Link>
-                </li>
-                <li>
-                  <Link href="/boutique/lots">Triptyques et duos</Link>
-                </li>
-                <li>
-                  <Link href="/sur-mesure">Trouver un mot</Link>
-                </li>
-                <li>
-                  <Link href="/#films">Nos films</Link>
-                </li>
-                <li>
-                  <Link href="/a-propos">À propos</Link>
-                </li>
-              </ul>
+              <Liens de={BOUTIQUE} />
             </div>
             <div>
               <h2>Idées</h2>
-              <ul>
-                <li>
-                  <Link href="/idees-cadeaux">Idées cadeaux</Link>
-                </li>
-                <li>
-                  <Link href="/idees-cadeaux/mariage">Cadeau de mariage</Link>
-                </li>
-                <li>
-                  <Link href="/idees-cadeaux/naissance">Cadeau de naissance</Link>
-                </li>
-                <li>
-                  <Link href="/idees-cadeaux/maison">Cadeau de crémaillère</Link>
-                </li>
-                <li>
-                  <Link href="/idees-cadeaux/ramadan-aid">Cadeau pour l’Aïd</Link>
-                </li>
-                <li>
-                  <Link href="/decoration-ramadan">Déco Ramadan</Link>
-                </li>
-                <li>
-                  <Link href="/calligraphie-arabe">Calligraphie arabe, sept styles</Link>
-                </li>
-                <li>
-                  <Link href="/alphabet-arabe">Alphabet arabe à imprimer</Link>
-                </li>
-                <li>
-                  <Link href="/ramadan">Horaires du Ramadan 2027</Link>
-                </li>
-                <li>
-                  <Link href="/calendrier-ramadan">Calendrier à colorier, gratuit</Link>
-                </li>
-                <li>
-                  <Link href="/nuit-du-destin">Nuit du destin 2027</Link>
-                </li>
-                <li>
-                  <Link href="/aid-moubarak">Aïd moubarak, cartes gratuites</Link>
-                </li>
-                <li>
-                  <Link href="/ayat-al-kursi">Ayat al-Kursi, à imprimer</Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h2>Aide</h2>
-              <ul>
-                <li>
-                  <Link href="/faq">Questions</Link>
-                </li>
-                <li>
-                  <Link href="/faq#livraison">Livraison et retours</Link>
-                </li>
-                <li>
-                  <Link href="/contact">Nous écrire</Link>
-                </li>
-                <li>
-                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-                </li>
-              </ul>
+              <Liens de={IDEES} />
             </div>
             <div>
               <h2>Par pièce</h2>
-              <ul>
-                {PIECES.map((r) => (
-                  <li key={r.path}>
-                    <Link href={r.path}>{r.short}</Link>
-                  </li>
-                ))}
-              </ul>
+              <Liens de={PIECES.map((r) => [r.path, r.short])} />
+              <h2 className="f2">Aide</h2>
+              <Liens de={AIDE} />
+              <a className="mail" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+            <div>
+              <h2>Gratuit</h2>
+              <Liens de={GRATUIT} />
               <h2 className="f2">Nous suivre</h2>
               <div className="socials">
                 <a href={SOCIALS.instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer">

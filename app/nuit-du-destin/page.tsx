@@ -107,7 +107,7 @@ export default function NuitDuDestinPage() {
             alt={`La feuille à imprimer : l’invocation de la nuit du destin, et les neuf dernières nuits du Ramadan ${RAMADAN.year} avec leur lune`}
             width={1200}
             height={1697}
-            loading="lazy"
+            fetchPriority="high"
             decoding="async"
           />
           <ShareButton path={PATH} text={`La nuit du destin ${RAMADAN.year} : les dates, les heures et l’invocation :`}>

@@ -74,7 +74,7 @@ export default function MentionsLegalesPage() {
         <section id="donnees">
           <h2>4. Données personnelles (RGPD)</h2>
           <p>
-            Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez des droits suivants :
+            Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez des droits suivants&nbsp;:
           </p>
           <ul>
             <li>Droit d’accès à vos données personnelles</li>
@@ -115,7 +115,7 @@ export default function MentionsLegalesPage() {
             mois.
           </p>
           <p>
-            Vous pouvez changer d’avis à tout moment avec le lien « Cookies » en bas de chaque page, ou ici :{" "}
+            Vous pouvez changer d’avis à tout moment avec le lien «&nbsp;Cookies&nbsp;» en bas de chaque page, ou ici&nbsp;:{" "}
             <CookieSettingsLink className="linkbtn lnk">changer mon choix</CookieSettingsLink>.
           </p>
           <p>Sur sa page de paiement, Stripe utilise ses propres cookies, nécessaires à la sécurité du paiement.</p>

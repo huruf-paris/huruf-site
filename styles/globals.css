@@ -276,6 +276,7 @@ footer.site{background:var(--papier);border-top:1px solid var(--trait);padding:3
 footer h2{font:500 12px/1.2 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--texte2);margin:0 0 10px}
 footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 footer .f2{margin-top:24px}
+footer .mail{display:inline-block;margin-top:8px}
 .forwho dt a{color:inherit}
 footer a{text-decoration:none}
 .socials{display:flex;gap:8px}
@@ -1025,7 +1026,7 @@ footer a{text-decoration:none}
  .revs .rev:nth-child(n+4){display:none}
  .welcome .wrap{display:flex;align-items:center;justify-content:space-between;gap:40px}
  .ticket{margin-top:0;min-width:360px}
- .fgrid{grid-template-columns:1.2fr 2fr}
+ .fgrid{grid-template-columns:1fr 2fr}
  .pp{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:start}
  .gal{position:sticky;top:88px;margin:0}
  .slide{border-radius:3px;overflow:hidden}
@@ -1159,7 +1160,7 @@ footer a{text-decoration:none}
  .freecal h2{font-size:42px}
  .freecal p{font-size:18px}
  .wlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;border-top:0}
- .fcols{grid-template-columns:repeat(4,1fr)}
+ .fcols{grid-template-columns:repeat(4,auto);justify-content:space-between}
 }
 
 /* ---------- mouvement 2 : passages entre pages, apparitions ---------- */

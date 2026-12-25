@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useNow } from '../NowProvider'
-import { lastOrderDay, nextMoment } from '@/data/moments'
-import { dayText, parisDay } from '@/lib/dates'
+import { nextMoment, orderDay } from '@/data/moments'
+import { parisDay } from '@/lib/dates'
 
 /** Où mène la ligne, et comment on nomme le moment */
 const MOMENT: Record<string, [string, string]> = {
@@ -20,7 +20,7 @@ export default function OrderBy() {
   const [name, href] = MOMENT[m.id]
   return (
     <Link className="hero-by" href={href}>
-      {name}, commandez jusqu’au {dayText(lastOrderDay(m))}
+      {name}, commandez jusqu’au {orderDay(m)}
     </Link>
   )
 }

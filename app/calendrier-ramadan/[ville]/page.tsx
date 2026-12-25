@@ -197,7 +197,7 @@ export default async function CityPage({ params }: Props) {
             ))}
           </div>
           <p className="small">
-            Relevé le 24 décembre 2026. Une mosquée peut changer ses heures : la sienne passe avant la nôtre.{' '}
+            Relevé le 24 décembre 2026. Une mosquée peut changer ses heures&nbsp;: la sienne passe avant la nôtre.{' '}
             <Link href={`${RAMADAN.path}#fajr`}>Pourquoi les heures de Fajr changent d’une mosquée à l’autre</Link>
           </p>
         </section>

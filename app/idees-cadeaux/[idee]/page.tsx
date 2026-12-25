@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** « Pour l'Aïd, commandez avant le… » : les vraies dates, pour un tableau et pour une affiche, tant qu'elles ne sont pas passées. L'Aïd d'abord. */
+/** « Jusqu'à quand commander pour l'Aïd ? » : les vraies dates, pour un tableau et pour une affiche, tant qu'elles ne sont pas passées. L'Aïd d'abord. */
 function lastDays(moments: string[] = []): [string, string][] {
   const day = parisDay(Date.now())
   const posters = openMoments(moments, day, true)
@@ -47,7 +47,7 @@ function lastDays(moments: string[] = []): [string, string][] {
     .reverse()
     .map((m) => [
       `Jusqu’à quand commander ${m.id === 'aid' ? 'pour l’Aïd' : 'pour le début du Ramadan'} ?`,
-      `${posters.includes(m) ? `Une affiche sans cadre : avant le ${orderDay(m, true)}, elle est imprimée à la commande. ` : ''}Un tableau encadré : avant le ${orderDay(m)}. ${
+      `${posters.includes(m) ? `Une affiche sans cadre : jusqu’au ${orderDay(m, true)} inclus, elle est imprimée à la commande. ` : ''}Un tableau encadré : jusqu’au ${orderDay(m)} inclus. ${
         posters.includes(m) ? 'Ces dates valent' : 'Cette date vaut'
       } pour la France ; comptez quelques jours de plus ailleurs en Europe.`,
     ])
@@ -179,7 +179,7 @@ export default async function IdeaPage({ params }: Props) {
       </section>
 
       <nav className="others" aria-labelledby="autresT">
-        <h2 id="autresT">Vous pensez à quelqu’un d’autre ?</h2>
+        <h2 id="autresT">Vous pensez à quelqu’un d’autre&nbsp;?</h2>
         <p className="page-links">
           {others.map((i) => (
             <Link className="lnk" key={i.id} href={`/idees-cadeaux/${i.id}`}>
